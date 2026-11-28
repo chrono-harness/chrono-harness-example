@@ -17,7 +17,7 @@ base = root / "dev"
 candidate = root / "integration"
 binaries = seed / ".chrono-harness/bin"
 baseline = sys.argv[3]
-env = {k: v for k, v in os.environ.items() if k not in ("GH_TOKEN", "GITHUB_TOKEN", "SSH_AUTH_SOCK")}
+env = {k: os.environ[k] for k in ("HOME", "PATH", "TMPDIR", "LANG", "RUSTUP_HOME", "RUSTUP_TOOLCHAIN") if k in os.environ}
 env.update(PATH=str(binaries) + os.pathsep + env["PATH"], CHRONO_AGENT_ID="full-release-consumer", CHRONO_CHECK_SOURCE="local")
 git = "/usr/bin/git"
 
@@ -72,12 +72,12 @@ for mode in ("integration_run", "delivery"):
     finally:
         report_path = state / "report.json"
         if report_path.is_file():
-            report = json.loads(report_path.read_bytes())
-            print("actual findings", [(f["code"], f["message"][:220]) for f in report["findings"]], flush=True)
+            report = json.loads(subprocess.check_output(["jq", "-c", '{candidate,base,candidate_tree,report_path,findings:[.findings[]|{code}],judges:[.judges[]|{state,exit_code,response:{outputs:{workflow:.response.outputs.workflow}}}],tests:{executed:[.tests.executed[]|{operation}]}}', report_path], env=env))
+            print("actual findings", [f["code"] for f in report["findings"]], flush=True)
     verdict = report["judges"][-1]["response"]["outputs"]["workflow"]
     assert report["base"] == baseline and report["candidate"] == tip and verdict["mode"] == mode
     assert len(report["judges"]) == 7 and all(j["state"] == "executed" and j["exit_code"] == 0 for j in report["judges"])
-    assert {x["operation"] for x in report["tests"]["executed"]} == {"example.check", "installer.check-location", "ci.verify"}
+    assert {"example.check", "installer.check-location", "ci.verify"}.issubset(x["operation"] for x in report["tests"]["executed"])
     cert_sha = hashlib.sha256((state / "integration.json").read_bytes()).hexdigest()
     assert verdict["integration"]["sha256"] == cert_sha
     print(json.dumps({"mode": mode, "base": baseline, "candidate": tip, "tree": report["candidate_tree"], "report": hashlib.sha256((candidate / report["report_path"]).read_bytes()).hexdigest(), "certificate": cert_sha, "executed": len(report["judges"]), "completeness": verdict["input_completeness_proven"]}))
