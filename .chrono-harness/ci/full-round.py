@@ -10,6 +10,8 @@ import subprocess
 import tempfile
 import zipfile
 
+from host_decisions import accepted, require, rules
+
 host = Path.cwd()
 transfer = host / ".chrono-harness/startup"
 bin_dir = host / ".chrono-harness/bin"
@@ -34,44 +36,54 @@ def digest(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
+def require_full(rule, observed, error, expected=None):
+    require("full", rule, observed, error, expected)
+
+
 def materialize(rel):
     path = Path(rel)
-    if path.is_absolute() or ".." in path.parts or path.parts[:3] != (".chrono-harness", "state", "inputs"):
-        raise ValueError(f"unregistered snapshot location {rel}")
+    error = f"unregistered snapshot location {rel}"
+    require_full("snapshot-parent", ".." in path.parts, error)
+    require_full("snapshot-prefix", path.parts, error)
     return path
+
+
+def select_artifact(artifacts, name, candidate, base):
+    live = [item for item in artifacts["artifacts"]
+            if accepted("full", "live-name", item["name"], name)
+            and accepted("full", "live-expired", item["expired"])]
+    error = f"expected one live worktree context for {candidate} at {base}, found {len(live)}"
+    require_full("live-count", len(live), error)
+    require_full("page-limit", artifacts["total_count"], error)
+    return live[0]
 
 
 def produce():
     # The workflow token is provided only to this bootstrap action.
     repo = os.environ["GITHUB_REPOSITORY"]
     candidate = os.environ["GITHUB_SHA"]
-    if os.environ["GITHUB_EVENT_NAME"] != "push" or not os.environ["GITHUB_REF"].startswith("refs/heads/integration/"):
-        raise ValueError("automatic full input requires a submitted context for the integration push")
+    error = "automatic full input requires a submitted context for the integration push"
+    require_full("event", os.environ["GITHUB_EVENT_NAME"], error)
+    prefix = json.loads(rules("full")["branch-prefix"])
+    require_full("branch-prefix", os.environ["GITHUB_REF"][:len(prefix)], error)
     base = command(["git", "ls-remote", "--exit-code", "origin", "refs/heads/dev"]).decode().split()[0]
     command(["git", "fetch", "--quiet", "--no-tags", "origin", base])
-    name = f"full-round-{candidate}-{base}"
+    name = json.loads(rules("full")["artifact-prefix"]) + f"{candidate}-{base}"
     artifacts = json.loads(api(repo, f"actions/artifacts?name={name}&per_page=100"))
-    live = [item for item in artifacts["artifacts"] if item["name"] == name and not item["expired"]]
-    if len(live) != 1 or artifacts["total_count"] > 100:
-        raise ValueError(f"expected one live worktree context for {candidate} at {base}, found {len(live)}")
-    artifact = live[0]
+    artifact = select_artifact(artifacts, name, candidate, base)
     run = json.loads(api(repo, f"actions/runs/{artifact['workflow_run']['id']}"))
-    if (run["path"], run["event"], run["head_branch"], run["status"], run["conclusion"]) != (
-        ".github/workflows/full-round.yml", "workflow_dispatch", "dev", "completed", "success"
-    ):
-        raise ValueError("context was not submitted by the registered development workflow")
+    require_full("producer", [run[key] for key in ("path", "event", "head_branch", "status", "conclusion")],
+                 "context was not submitted by the registered development workflow")
     raw_zip = api(repo, f"actions/artifacts/{artifact['id']}/zip")
-    if artifact["digest"] != "sha256:" + digest(raw_zip):
-        raise ValueError("original artifact digest differs")
+    require_full("archive-digest", artifact["digest"], "original artifact digest differs",
+                 "sha256:" + digest(raw_zip))
     with zipfile.ZipFile(io.BytesIO(raw_zip)) as archive:
-        if archive.namelist() != ["context.json"]:
-            raise ValueError("expected one original context")
+        require_full("archive-members", archive.namelist(), "expected one original context")
         raw = archive.read("context.json")
     ctx = json.loads(raw)
-    if (ctx["base"], ctx["candidate"], ctx["dev_tip"], ctx["branch_ref"]) != (
-        base, candidate, base, os.environ["GITHUB_REF_NAME"]
-    ):
-        raise ValueError("submitted context differs from the native endpoint and branch")
+    require_full("endpoints", (ctx["base"], ctx["candidate"], ctx["dev_tip"], ctx["branch_ref"]),
+                 "submitted context differs from the native endpoint and branch",
+                 (base, candidate, base, os.environ["GITHUB_REF_NAME"]))
     pair = materialize(ctx["retained_inputs"])
     # Secrets belong only to artifact acquisition. The installed input producer
     # records the business environment for the two actual checked-out endpoints.
@@ -125,24 +137,25 @@ def produce():
 
 def install(slot):
     binding = json.loads(os.environ["CHRONO_STARTUP_BINDING"])
-    if (binding["run"], binding["attempt"]) != (os.environ["GITHUB_RUN_ID"], os.environ["GITHUB_RUN_ATTEMPT"]):
-        raise ValueError("full input belongs to another native attempt")
+    require_full("attempt", (binding["run"], binding["attempt"]),
+                 "full input belongs to another native attempt",
+                 (os.environ["GITHUB_RUN_ID"], os.environ["GITHUB_RUN_ATTEMPT"]))
     raw = (transfer / "context.json").read_bytes()
     pair_raw = (transfer / "pair.json").read_bytes()
-    if (digest(raw), digest(pair_raw)) != (binding["context"], binding["pair"]):
-        raise ValueError("full startup input differs from its detector receipt")
+    require_full("startup-digests", (digest(raw), digest(pair_raw)),
+                 "full startup input differs from its detector receipt", (binding["context"], binding["pair"]))
     ctx = json.loads(raw)
     path = host / materialize(ctx["retained_inputs"])
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(pair_raw)
     for role, endpoint in json.loads(pair_raw).items():
-        if endpoint["commit"] != ctx[role]:
-            raise ValueError(f"snapshot differs from submitted {role}")
+        require_full("snapshot-commit", endpoint["commit"], f"snapshot differs from submitted {role}", ctx[role])
         for identity in endpoint["files"].values():
             if "blob" in identity:
                 source = transfer / "blobs" / identity["sha256"]
-                if digest(source.read_bytes()) != identity["sha256"] or source.stat().st_size != identity["length"]:
-                    raise ValueError("retained snapshot blob differs")
+                error = "retained snapshot blob differs"
+                require_full("blob-digest", digest(source.read_bytes()), error, identity["sha256"])
+                require_full("blob-length", source.stat().st_size, error, identity["length"])
                 target = host / materialize(identity["blob"])
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(source, target)
@@ -153,7 +166,7 @@ def install(slot):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("slot", choices=("produce", "collection", "example", "harness"))
+    parser.add_argument("slot", choices=json.loads(rules("full")["slots"]))
     args = parser.parse_args()
     if args.slot == "produce":
         produce()

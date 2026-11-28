@@ -76,7 +76,8 @@
       "TMPDIR",
       "CHRONO_CHECK_SOURCE",
       "GH_TOKEN",
-      "SSH_AUTH_SOCK"
+      "SSH_AUTH_SOCK",
+      "RUSTUP_HOME"
     ],
     "values": {},
     "inputs": [
@@ -103,6 +104,12 @@
         "presence": "present",
         "location": ".chrono-harness/bin/chrono-ci",
         "sha256": "4c28c97205a71b515227a4c5ab02b2034673c8c1bac742297490072b1e343ba9"
+      },
+      {
+        "id": "verus-executable",
+        "presence": "present",
+        "location": ".chrono-harness/bin/verus",
+        "sha256": "f11f8a863103a3c8fcaf27e6189edfdba31081516591365b5e29b0a66f570451"
       }
     ]
   },
@@ -192,7 +199,10 @@
           "environment:TMPDIR",
           "environment:PATH",
           "input:python-executable",
-          "input:ci-executable"
+          "input:ci-executable",
+          "tool:verus",
+          "environment:RUSTUP_HOME",
+          "input:verus-executable"
         ]
       },
       {
@@ -519,6 +529,15 @@
         "--version"
       ],
       "expected_version": "chrono-judge-routes 0.1.0"
+    },
+    {
+      "id": "verus",
+      "program": ".chrono-harness/bin/verus",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "Verus\n  Version: 0.2026.04.24.f8e1704\n  Profile: release\n  Platform: macos_aarch64\n  Toolchain: 1.95.0-aarch64-apple-darwin"
     }
   ],
   "semantic_fields": [

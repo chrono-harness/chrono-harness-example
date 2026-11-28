@@ -20,9 +20,42 @@ SSSSSSSSSSSSSSSSOOOOOOOOBBBBCCT+
 "# };
 }
 
+macro_rules! admission_projection {
+    () => { r#"decision ra
+"# };
+}
+
+macro_rules! full_projection {
+    () => { r#"event "push"
+branch-prefix "refs/heads/integration/"
+artifact-prefix "full-round-"
+live-name equal
+live-expired falsy
+live-count 1
+page-limit at-most 100
+producer [".github/workflows/full-round.yml","workflow_dispatch","dev","completed","success"]
+archive-digest equal
+archive-members ["context.json"]
+endpoints equal
+snapshot-prefix prefix [".chrono-harness","state","inputs"]
+snapshot-parent false
+attempt equal
+startup-digests equal
+snapshot-commit equal
+blob-digest equal
+blob-length equal
+slots ["produce","collection","example","harness"]
+installer-links ccccrrkk
+"# };
+}
+
+macro_rules! full_examples {
+    () => { r#"[["live-count",0,false],["live-count",1,true],["live-count",2,false],["page-limit",100,true],["page-limit",101,false],["producer",[".github/workflows/full-round.yml","workflow_dispatch","profile/full","completed","success"],false],["archive-members",["context.json","context.json"],false],["archive-members",["context.json"],true],["snapshot-prefix",[".chrono-harness","state","inputs","pair"],true],["snapshot-prefix",[".chrono-harness","state","inputs-a","pair"],false],["snapshot-parent",true,false]]"# };
+}
+
 verus! {
 
-pub fn policy_inputs() -> [&'static str; 8] {
+pub fn policy_inputs() -> [&'static str; 13] {
     [
         host_projection!(),
         include_str!("install.sh"),
@@ -32,7 +65,48 @@ pub fn policy_inputs() -> [&'static str; 8] {
         include_str!("../../.github/workflows/full-round.yml"),
         include_str!("../../message.py"),
         include_str!("../../check.py"),
+        admission_projection!(),
+        full_projection!(),
+        full_examples!(),
+        include_str!("full-round.py"),
+        include_str!("full-detector.sh"),
     ]
+}
+
+spec fn accepts(equal_or_matches: bool) -> bool {
+    equal_or_matches
+}
+
+proof fn admission_outcome(equal_or_matches: bool)
+    ensures admission_projection!()@[9 + bit(equal_or_matches)] ==
+        if accepts(equal_or_matches) { 'a' } else { 'r' },
+{
+    reveal_strlit(admission_projection!());
+}
+
+// Full delegates a non-link destination to ln, including directories. Only
+// an existing symbolic link can be kept or replaced by the installer.
+spec fn full_link_choice(symlink: bool, same: bool) -> char {
+    if !symlink { 'c' } else if same { 'k' } else { 'r' }
+}
+
+proof fn all_full_link_observations(symlink: bool, same: bool, occupied: bool)
+    ensures full_projection!()@[561 + 4 * bit(symlink) + 2 * bit(same) + bit(occupied)] ==
+        full_link_choice(symlink, same),
+{
+    reveal_strlit(full_projection!());
+}
+
+// These restrictions apply to the producer facts and the three consumers
+// of the exact detector receipt. Python performs the external comparisons.
+proof fn full_transfer_policy() {
+    reveal_strlit(full_projection!());
+    reveal_strlit("live-count 1\npage-limit at-most 100\n");
+    assert(full_projection!()@.subrange(118, 154) =~= "live-count 1\npage-limit at-most 100\n"@);
+    reveal_strlit("producer [\".github/workflows/full-round.yml\",\"workflow_dispatch\",\"dev\",\"completed\",\"success\"]\n");
+    assert(full_projection!()@.subrange(154, 248) =~= "producer [\".github/workflows/full-round.yml\",\"workflow_dispatch\",\"dev\",\"completed\",\"success\"]\n"@);
+    reveal_strlit("slots [\"produce\",\"collection\",\"example\",\"harness\"]\n");
+    assert(full_projection!()@.subrange(494, 545) =~= "slots [\"produce\",\"collection\",\"example\",\"harness\"]\n"@);
 }
 
 spec fn storage_choice(explicit: bool, mise: bool, xdg: bool) -> char {

@@ -205,7 +205,16 @@
           "kind": "test-execution",
           "to": "test:harness"
         }
-      ]
+      ],
+      "verification": {
+        "role": "program",
+        "roots": [
+          {
+            "path": ".chrono-harness/ci/installer_storage.rs",
+            "operation": "verify.installer-storage"
+          }
+        ]
+      }
     },
     {
       "path": ".chrono-harness/ci/check-install-location.py",
@@ -217,7 +226,16 @@
           "kind": "test-execution",
           "to": "test:harness"
         }
-      ]
+      ],
+      "verification": {
+        "role": "program",
+        "roots": [
+          {
+            "path": ".chrono-harness/ci/installer_storage.rs",
+            "operation": "verify.installer-storage"
+          }
+        ]
+      }
     },
     {
       "path": ".github/workflows/chrono-ci.yml",
@@ -516,7 +534,16 @@
           "kind": "test-execution",
           "to": "test:harness"
         }
-      ]
+      ],
+      "verification": {
+        "role": "program",
+        "roots": [
+          {
+            "path": ".chrono-harness/ci/installer_storage.rs",
+            "operation": "verify.installer-storage"
+          }
+        ]
+      }
     },
     {
       "path": ".chrono-harness/ci/full-detector.sh",
@@ -528,7 +555,16 @@
           "kind": "test-execution",
           "to": "test:harness"
         }
-      ]
+      ],
+      "verification": {
+        "role": "program",
+        "roots": [
+          {
+            "path": ".chrono-harness/ci/installer_storage.rs",
+            "operation": "verify.installer-storage"
+          }
+        ]
+      }
     },
     {
       "path": ".github/workflows/full-round.yml",
@@ -559,8 +595,21 @@
         {
           "kind": "runtime-input",
           "to": "script:example"
+        },
+        {
+          "kind": "test-execution",
+          "to": "test:harness"
         }
-      ]
+      ],
+      "verification": {
+        "role": "program",
+        "roots": [
+          {
+            "path": ".chrono-harness/ci/installer_storage.rs",
+            "operation": "verify.installer-storage"
+          }
+        ]
+      }
     },
     {
       "path": ".chrono-harness/ci/installer_storage.rs",
@@ -579,8 +628,21 @@
         {
           "kind": "runtime-input",
           "to": "script:example"
+        },
+        {
+          "kind": "test-execution",
+          "to": "test:harness"
         }
-      ]
+      ],
+      "verification": {
+        "role": "specification",
+        "roots": [
+          {
+            "path": ".chrono-harness/ci/installer_storage.rs",
+            "operation": "verify.installer-storage"
+          }
+        ]
+      }
     },
     {
       "path": ".chrono-harness/ci/archive-context.py",
@@ -591,8 +653,21 @@
         {
           "kind": "test-execution",
           "to": "test:example"
+        },
+        {
+          "kind": "test-execution",
+          "to": "test:harness"
         }
-      ]
+      ],
+      "verification": {
+        "role": "program",
+        "roots": [
+          {
+            "path": ".chrono-harness/ci/installer_storage.rs",
+            "operation": "verify.installer-storage"
+          }
+        ]
+      }
     }
   ],
   "project_edges": [
@@ -760,6 +835,21 @@
       "from": "script:installer",
       "kind": "test-execution",
       "to": "test:harness"
+    },
+    {
+      "from": "tool:verus",
+      "to": "test:harness",
+      "kind": "test-execution"
+    },
+    {
+      "from": "environment:RUSTUP_HOME",
+      "to": "test:harness",
+      "kind": "test-execution"
+    },
+    {
+      "from": "input:verus-executable",
+      "to": "test:harness",
+      "kind": "test-execution"
     }
   ],
   "cost_models": {
@@ -791,6 +881,7 @@
     },
     "test:harness": {
       "operations": [
+        "verify.installer-storage",
         "installer.check-location",
         "ci.verify"
       ],
