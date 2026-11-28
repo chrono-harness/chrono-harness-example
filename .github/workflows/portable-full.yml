@@ -1,7 +1,7 @@
 name: Portable full developer check
 on:
   push:
-    branches: [probe/89-filemap-stable-landing-80f1e9e17549]
+    branches: [probe/workflow-83-stable-post-3e251d2b63e2]
 permissions:
   contents: read
 jobs:
@@ -19,7 +19,7 @@ jobs:
           path: acceptance
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 80f1e9e17549e8c6651e168643cec6432e8dd790
+          ref: 3e251d2b63e2eaea35ce7450ebd085eb9254ad04
           fetch-depth: 0
           persist-credentials: false
           path: example
