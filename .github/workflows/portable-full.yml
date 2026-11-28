@@ -1,7 +1,7 @@
 name: Portable full developer check
 on:
   push:
-    branches: [probe/portable-full-612-registered]
+    branches: [probe/portable-full-612-bound]
 permissions:
   contents: read
 jobs:
@@ -19,7 +19,7 @@ jobs:
           path: acceptance
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: f56ff71382b1bf11cb9c332cef8d44892f40868d
+          ref: 6a51f7f70c2c3be4215f66f8fee466b04d55e4e4
           fetch-depth: 0
           persist-credentials: false
           path: example
