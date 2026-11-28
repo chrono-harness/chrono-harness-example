@@ -1,7 +1,7 @@
 name: Portable full developer check
 on:
   push:
-    branches: [probe/portable-full-612-bound]
+    branches: [probe/portable-full-612-landed]
 permissions:
   contents: read
 jobs:
@@ -19,7 +19,7 @@ jobs:
           path: acceptance
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 6a51f7f70c2c3be4215f66f8fee466b04d55e4e4
+          ref: a9b298e2eb1556f27a44cf255778a2315969e0a6
           fetch-depth: 0
           persist-credentials: false
           path: example
@@ -27,7 +27,7 @@ jobs:
         working-directory: example
         run: GITHUB_JOB=unit_harness sh .chrono-harness/ci/install.sh
       - name: Run the captured development and delivery checks
-        run: /usr/bin/python3 acceptance/.github/full-native.py example "$RUNNER_TEMP" bf7635520cb2c15ea5d344bec3adb4e513a2fbcf
+        run: /usr/bin/python3 acceptance/.github/full-native.py example "$RUNNER_TEMP" 7054df7e92d194c729925513689647bc4b3bf164
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
