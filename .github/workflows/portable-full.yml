@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 jobs:
-  full:
+  unit_harness:
     strategy:
       fail-fast: false
       matrix:
