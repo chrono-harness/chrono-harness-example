@@ -866,6 +866,7 @@
     },
     "test:harness": {
       "operations": [
+        "verify.installer-storage",
         "installer.check-location",
         "ci.verify"
       ],
