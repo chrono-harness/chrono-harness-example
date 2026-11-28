@@ -7,23 +7,33 @@ import subprocess
 import sys
 import tempfile
 import time
+import zlib
 
 seed = Path(sys.argv[1]).resolve()
 stage = Path(sys.argv[2]).resolve()
-root = Path(tempfile.mkdtemp(dir=stage, prefix="full-public-"))
+case = sys.argv[4]
+expected_binary = sys.argv[5]
+assert case in {"normal", "missing-operation", "recovered"}
+root = Path(tempfile.mkdtemp(dir=stage, prefix="full-" + case + "-"))
 origin = root / "origin.git"
 base = root / "dev"
 candidate = root / "integration"
 binaries = seed / ".chrono-harness/bin"
 baseline = sys.argv[3]
-env = {k: v for k, v in os.environ.items() if k not in ("GH_TOKEN", "GITHUB_TOKEN", "SSH_AUTH_SOCK")}
+env = {key: os.environ[key] for key in ("PATH", "HOME", "TMPDIR", "RUSTUP_HOME", "CARGO_HOME", "MISE_DATA_DIR", "MISE_CACHE_DIR", "MISE_STATE_DIR", "MISE_TRUSTED_CONFIG_PATHS") if key in os.environ}
 env.update(PATH=str(binaries) + os.pathsep + env["PATH"], CHRONO_AGENT_ID="full-release-consumer", CHRONO_CHECK_SOURCE="local")
 git = "/usr/bin/git"
 
 def run(program, cwd, *, summary=False):
     result = subprocess.run(program, cwd=cwd, env=env, capture_output=True, text=True, timeout=300)
     if result.returncode:
-        print(result.stderr[-3000:], result.stdout[-3700:], file=sys.stderr)
+        for line in result.stdout.splitlines():
+            if line.startswith(("error | ", "Original report: ", "check: ")):
+                print(line, file=sys.stderr)
+                if line.startswith("Original report: "):
+                    report = cwd / line.removeprefix("Original report: ")
+                    (stage / "example-rejected.report.json").write_bytes(report.read_bytes())
+        print(result.stderr[-3000:], file=sys.stderr)
         raise RuntimeError(f"{program[0]} returned {result.returncode}")
     if summary:
         print(result.stdout[-1500:], flush=True)
@@ -42,17 +52,33 @@ def head(repo):
     return run([git, "rev-parse", "HEAD"], repo).strip()
 
 tip = head(seed)
-print(f"base {baseline} candidate {tip} temporary host {root}", flush=True)
-run([git, "clone", "--bare", "--no-local", seed, origin], root)
+print(f"base {baseline} candidate {tip} case {case}", flush=True)
+run([git, "init", "--bare", origin], root)
+upstream = "https://github.com/chrono-harness/chrono-harness-example.git"
+run([git, "fetch", "--no-tags", upstream, baseline, tip], origin)
+run([git, "update-ref", "refs/heads/seed", tip], origin)
 run([git, "update-ref", "refs/heads/dev", baseline], origin)
 run([git, "clone", "-b", "dev", origin, base], root)
 installed(base)
 birth = json.loads(run([binaries / "chrono-worktree", "start", "--host-root", base, "--config", ".chrono-harness/worktree.json", "--path", candidate, "--kind", "integration", "--name", "public-full"], base))
 assert birth["status"] == "created"
-run([git, "fetch", seed, tip], candidate)
+run([git, "fetch", origin, tip], candidate)
 run([git, "merge", "--ff-only", tip], candidate)
 installed(candidate)
 assert head(base) == baseline and head(candidate) == tip
+declared_tip = tip
+if case == "missing-operation":
+    path = candidate / ".chrono-harness/projects.json"
+    registry = json.loads(path.read_bytes())
+    harness, = (row for row in registry["scripts"] if row["id"] == "harness")
+    helpers = harness["assertion_helpers"]["test:harness"]
+    assert helpers == ["installer.check-location"]
+    helpers.append("example.check")
+    path.write_text(json.dumps(registry, ensure_ascii=False, indent=2) + "\n")
+    run([git, "add", "--", str(path)], candidate)
+    run([git, "-c", "user.name=Chrono Harness acceptance", "-c", "user.email=acceptance@localhost",
+         "commit", "-qm", "test(full): require an operation absent from the selected harness plan"], candidate)
+    tip = head(candidate)
 purpose = ".chrono-harness/state/inputs/" + str(time.time_ns())
 for repo, endpoint in ((base, "base"), (candidate, "candidate")):
     run([binaries / "chrono-inputs", "capture", "--host-root", repo, "--config", ".chrono-harness/config.json", "--commit", head(repo), "--output", purpose + "-" + endpoint + ".json"], repo)
@@ -62,21 +88,78 @@ origin_file = state / "origin.json"
 current = json.loads(origin_file.read_bytes())
 current["retained_inputs"] = purpose + "-pair.json"
 origin_file.write_text(json.dumps(current) + "\n")
-for mode in ("integration_run", "delivery"):
-    try:
-        run([".chrono-harness/bin/chrono-harness", "check"], candidate, summary=True)
-    finally:
-        report_path = state / "report.json"
-        if report_path.is_file():
-            report = json.loads(report_path.read_bytes())
-            print("actual findings", [(f["code"], f["message"][:220]) for f in report["findings"]], flush=True)
-    verdict = report["judges"][-1]["response"]["outputs"]["workflow"]
-    assert report["base"] == baseline and report["candidate"] == tip and verdict["mode"] == mode
-    assert len(report["judges"]) == 7 and all(j["state"] == "executed" and j["exit_code"] == 0 for j in report["judges"])
-    assert {x["operation"] for x in report["tests"]["executed"]} == {"example.check", "installer.check-location", "ci.verify"}
-    cert_sha = hashlib.sha256((state / "integration.json").read_bytes()).hexdigest()
-    assert verdict["integration"]["sha256"] == cert_sha
-    print(json.dumps({"mode": mode, "base": baseline, "candidate": tip, "tree": report["candidate_tree"], "report": hashlib.sha256((candidate / report["report_path"]).read_bytes()).hexdigest(), "certificate": cert_sha, "executed": len(report["judges"]), "completeness": verdict["input_completeness_proven"]}))
-    if mode == "integration_run":
-        current.update(run_kind="delivery", integration_evidence=cert_sha)
-        origin_file.write_text(json.dumps(current) + "\n")
+def sha(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+def read_report(output):
+    reports = [line.removeprefix("Original report: ") for line in output.splitlines()
+               if line.startswith("Original report: ")]
+    assert reports, output[-2400:]
+    path = (candidate / reports[-1]).resolve()
+    assert path.is_relative_to(state)
+    raw = path.read_bytes()
+    report = json.loads(raw)
+    assert report["base"] == baseline and report["candidate"] == tip
+    projects, = [row for row in report["judges"] if row["id"] == "projects"]
+    process = projects["process"]
+    binary = candidate / ".chrono-harness/bin/chrono-judge-projects"
+    assert sha(binary.read_bytes()) == expected_binary
+    assert process["sha256"] == projects["binding"]["sha256"] == expected_binary
+    assert projects["state"] == "executed" and process["owned_work_joined"]
+    assert process["stdout_complete"] and process["stdin_sha256"] == projects["request_digest"]
+    wire = zlib.decompress(bytes.fromhex(process["stdout_zlib_hex"]))
+    assert len(wire) == process["stdout_length"] and sha(wire) == process["stdout_sha256"]
+    response = json.loads(wire)
+    assert response == projects["response"] and response["request_id"] == projects["request_id"]
+    return raw, report, projects, response, wire
+
+def write_result(rows):
+    path = stage / ("projects-" + case + ".json")
+    path.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n")
+    print("PROJECTS_EVIDENCE " + json.dumps(rows, ensure_ascii=False), flush=True)
+
+observations = []
+modes = ("integration_run",) if case == "missing-operation" else ("integration_run", "delivery")
+for mode in modes:
+    check = subprocess.run([".chrono-harness/bin/chrono-harness", "check"], cwd=candidate,
+                           env=env, capture_output=True, text=True, timeout=300)
+    raw, report, projects, response, wire = read_report(check.stdout)
+    row = dict(base=baseline, candidate=tip, declared_candidate=declared_tip, mode=mode,
+               exit=check.returncode, report_status=report["status"], report_sha256=sha(raw),
+               projects_request=projects["request_id"], projects_request_sha256=projects["request_digest"],
+               projects_stdout_sha256=sha(wire), projects_status=response["status"],
+               binary_sha256=expected_binary, findings=response["findings"])
+    if case == "missing-operation":
+        (stage / "projects-rejection.stdout").write_text(check.stdout)
+        (stage / "projects-rejection.stderr").write_text(check.stderr)
+        rejected = "E_TEST_BINDING: test:harness assertion helper example.check is absent from its registered execution plan"
+        assert check.returncode != 0 and response["status"] == "fail", row
+        assert any(rejected in finding["message"] for finding in response["findings"]), row
+    else:
+        assert check.returncode == 0 and response["status"] in {"pass", "warn"}, row
+        assert report["impact"]["tests"] == ["test:harness"]
+        plans, = [r["response"]["outputs"]["execution_plan"] for r in report["judges"]
+                  if r["id"] == "routes"]
+        operations = plans["selected"]["test:harness"]["operations"]
+        outputs = response["outputs"]
+        helper, = outputs["assertion_helpers"]
+        recorded, = [op for op in report["tests"]["executed"] if op["operation"] == "installer.check-location"]
+        receipt = recorded["receipt"]
+        assert recorded["status"] == "passed" and receipt["plan"] == plans["identity"]
+        assert helper["test"] == "test:harness" and helper["operation"] == receipt["operation"]
+        assert helper["operation"] in operations and helper["receipt"] == receipt["digest"]
+        assert helper["method"] == receipt["method"] and receipt["process"]["exit_code"] == 0
+        verdict = report["judges"][-1]["response"]["outputs"]["workflow"]
+        row.update(helper=helper, operation_exit=receipt["process"]["exit_code"],
+                   plan=plans["identity"], selected=report["impact"]["tests"], operations=operations,
+                   workflow_mode=verdict["mode"])
+        if mode == "integration_run":
+            cert_sha = sha((state / "integration.json").read_bytes())
+            assert verdict["integration"]["sha256"] == cert_sha
+            current.update(run_kind="delivery", integration_evidence=cert_sha)
+            origin_file.write_text(json.dumps(current) + "\n")
+            row["certificate_sha256"] = cert_sha
+        else:
+            assert verdict["mode"] == "ordinary_delta"
+    observations.append(row)
+write_result(observations)
