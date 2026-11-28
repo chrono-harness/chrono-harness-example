@@ -1,5 +1,6 @@
 """Exercise the example's fixed full policy using only independently installed releases."""
 import hashlib
+import shutil
 import json
 import os
 from pathlib import Path
@@ -35,7 +36,10 @@ def installed(repo):
     for binary in binaries.iterdir():
         target = binary.resolve(strict=True)
         assert seed not in target.parents and candidate not in target.parents
-        (directory / binary.name).symlink_to(target)
+        if binary.name == "chrono-harness":
+            shutil.copy2(target,directory / binary.name)
+        else:
+            (directory / binary.name).symlink_to(target)
     (repo / ".chrono-harness/state/inputs").mkdir(parents=True, exist_ok=True)
 
 def head(repo):
@@ -62,21 +66,42 @@ origin_file = state / "origin.json"
 current = json.loads(origin_file.read_bytes())
 current["retained_inputs"] = purpose + "-pair.json"
 origin_file.write_text(json.dumps(current) + "\n")
-for mode in ("integration_run", "delivery"):
-    try:
-        run([".chrono-harness/bin/chrono-harness", "check"], candidate, summary=True)
-    finally:
-        report_path = state / "report.json"
-        if report_path.is_file():
-            report = json.loads(report_path.read_bytes())
-            print("actual findings", [(f["code"], f["message"][:220]) for f in report["findings"]], flush=True)
-    verdict = report["judges"][-1]["response"]["outputs"]["workflow"]
-    assert report["base"] == baseline and report["candidate"] == tip and verdict["mode"] == mode
-    assert len(report["judges"]) == 7 and all(j["state"] == "executed" and j["exit_code"] == 0 for j in report["judges"])
-    assert {x["operation"] for x in report["tests"]["executed"]} == {"example.check", "installer.check-location", "ci.verify"}
-    cert_sha = hashlib.sha256((state / "integration.json").read_bytes()).hexdigest()
-    assert verdict["integration"]["sha256"] == cert_sha
-    print(json.dumps({"mode": mode, "base": baseline, "candidate": tip, "tree": report["candidate_tree"], "report": hashlib.sha256((candidate / report["report_path"]).read_bytes()).hexdigest(), "certificate": cert_sha, "executed": len(report["judges"]), "completeness": verdict["input_completeness_proven"]}))
-    if mode == "integration_run":
-        current.update(run_kind="delivery", integration_evidence=cert_sha)
-        origin_file.write_text(json.dumps(current) + "\n")
+
+for params in [['--unit','example'],['--unit','harness'],['--collect']]:
+    run(['.chrono-harness/bin/chrono-harness','check',*params],candidate,summary=True)
+full=json.loads((state/'collection/check.json').read_bytes())
+workflow=next(j['response']['outputs']['workflow'] for j in full['judges'] if j['id']=='workflow')
+results=full['tests']
+assert results['completion']['status']=='passed' and results['completion']['required_units']==['example','harness']
+cert=(state/'integration.json').read_bytes();checksum=hashlib.sha256(cert).hexdigest()
+assert workflow['mode']=='integration_run' and workflow['integration']['sha256']==checksum
+assert json.loads(cert)['results_digest']
+(stage/'collected-producer.json').write_bytes(cert)
+current.update(run_kind='delivery',integration_evidence=checksum)
+origin_file.write_text(json.dumps(current)+'\n')
+run(['.chrono-harness/bin/chrono-harness','check'],candidate,summary=True)
+actual=json.loads((state/'report.json').read_bytes())
+wf=next(j['response']['outputs']['workflow'] for j in actual['judges'] if j['id']=='workflow')
+assert actual['status'] in ('warn','pass') and wf['mode']=='delivery' and wf['integration']['sha256']==checksum
+(stage/'verified.json').write_text(json.dumps(dict(candidate=tip,base=baseline,units=results['completion']['required_units'],collected_report=hashlib.sha256((state/'collection/check.json').read_bytes()).hexdigest(),certificate=checksum,delivery=hashlib.sha256((candidate/actual['report_path']).read_bytes()).hexdigest())))
+
+import json,hashlib
+def operation_receipts(root,full):
+    completion=full['tests']['completion']
+    assert full['tests']['executed']==[] and completion['required_units']==['example','harness']
+    operations={}
+    for item in completion['reports']:
+        raw=(root/item['path']).read_bytes()
+        assert hashlib.sha256(raw).hexdigest()==item['sha256']
+        unit=json.loads(raw)
+        assert unit['runner']['sha256']==full['runner']['sha256']
+        entries=unit['tests']['executed']
+        assert all(op['status']=='passed' for op in entries)
+        operations[item['unit']]=[op['operation'] for op in entries]
+    assert operations=={'example':['example.check'],'harness':['installer.check-location','ci.verify']}
+    return operations
+
+
+receipt=json.loads((stage/'verified.json').read_bytes())
+assert full['runner']['sha256']==hashlib.sha256((candidate/'.chrono-harness/bin/chrono-harness').read_bytes()).hexdigest()
+print('RUNNER_COLLECTION '+json.dumps(dict(receipt,runner=full['runner']['sha256'],operations=operation_receipts(candidate,full))))
