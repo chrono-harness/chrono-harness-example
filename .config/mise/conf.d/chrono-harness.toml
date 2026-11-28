@@ -19,11 +19,11 @@ macos-arm64 = { url = "https://github.com/chrono-harness/chrono-harness-ci/relea
 
 
 [tools."http:chrono-diagnostics"]
-version = "0.1.6"
+version = "0.1.7"
 bin = "chrono-diagnostics"
 [tools."http:chrono-diagnostics".platforms]
-linux-x64 = { url = "https://github.com/chrono-harness/chrono-harness-diagnostics/releases/download/v0.1.6/chrono-diagnostics-linux-x86_64", checksum = "sha256:a3137f47c2dbf230d874bd7539024aa836f35b155f23806029604e7d72ba3e39" }
-macos-arm64 = { url = "https://github.com/chrono-harness/chrono-harness-diagnostics/releases/download/v0.1.6/chrono-diagnostics-macos-aarch64", checksum = "sha256:0877dab4c0ef87f0ad50591064c2396899ee7027167fa70626ac300b4754dd02" }
+linux-x64 = { url = "https://github.com/chrono-harness/chrono-harness-diagnostics/releases/download/v0.1.7/chrono-diagnostics-linux-x86_64", checksum = "sha256:f5c926dc45b5602c80a7e9b9943721770c46e4d17fecf61f115370f28d1aa220" }
+macos-arm64 = { url = "https://github.com/chrono-harness/chrono-harness-diagnostics/releases/download/v0.1.7/chrono-diagnostics-macos-aarch64", checksum = "sha256:4de7dad4eee64744d59215e371d325e48c09867bd6963feb9c34108411596f56" }
 
 [tools."http:chrono-distribution"]
 version = "0.1.7"
