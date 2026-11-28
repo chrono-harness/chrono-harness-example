@@ -1,7 +1,7 @@
 name: Release process receipt qualification
 on:
   push:
-    branches: [probe/release-process-110-stable]
+    branches: [probe/release-process-140-preview]
 permissions:
   contents: read
 jobs:
@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           path: example
-          ref: 9c4041ac679f4c7bd7f7a09103de7532ca2d5036
+          ref: 35292768ccf6568cb1c0d10cf0a18f7e1d888c49
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -37,5 +37,5 @@ jobs:
           set -euo pipefail
           git -C host apply --index ../acceptance/.github/registered-launcher.patch
           git -C host -c user.name=Qualification -c user.email=qualification@example.invalid commit -qm 'Exercise the registered launcher operation'
-          python3 acceptance/.github/download-release.py example "$RUNNER_TEMP/chrono-host-release" v0.1.7
+          python3 acceptance/.github/download-release.py example "$RUNNER_TEMP/chrono-host-release" v0.1.13-alpha.1
           python3 acceptance/.github/stream_observation.py "$RUNNER_TEMP/chrono-host-release" example/.chrono-harness/bin host "$RUNNER_TEMP/receipt-observation" | sed 's/^/RECEIPT /'
