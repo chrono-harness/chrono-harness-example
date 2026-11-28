@@ -835,6 +835,16 @@
       "from": "script:installer",
       "kind": "test-execution",
       "to": "test:harness"
+    },
+    {
+      "from": "tool:verus",
+      "to": "test:harness",
+      "kind": "test-execution"
+    },
+    {
+      "from": "environment:RUSTUP_HOME",
+      "to": "test:harness",
+      "kind": "test-execution"
     }
   ],
   "cost_models": {

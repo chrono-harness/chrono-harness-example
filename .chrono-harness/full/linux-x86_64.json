@@ -530,7 +530,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": null
+      "expected_version": "Verus\n  Version: 0.2026.04.24.f8e1704\n  Profile: release\n  Platform: linux_x86_64\n  Toolchain: 1.95.0-x86_64-unknown-linux-gnu"
     }
   ],
   "semantic_fields": [
