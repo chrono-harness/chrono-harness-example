@@ -25,34 +25,32 @@ macro_rules! admission_projection {
 "# };
 }
 
-macro_rules! adoption_projection {
-    () => { r#"source "gh:chrono-harness/chrono-harness-copier"
-tag pattern v\d+\.\d+\.\d+(?:-alpha\.\d+)?
-ref equal
-commit pattern [0-9a-f]{40}
-guide "CLAUDE.md"
-guide-pair equal
-file equal
-local-retention literal-false
-native-retention 0
-standalone-retention false
-second-maintenance false
-setup equal
-auto-install literal-false
-tools equal
-executable equal
-usage true
-exact-names ["chrono-diagnostics"]
-exact-version equal
-trace ["\"ready\"","\"flush\"","{\"finished\":[]}"]
-stable-names ["chrono-diagnostics"]
-stable-version pattern [0-9]+[.][0-9]+[.][0-9]+
-checked-version equal
+macro_rules! full_projection {
+    () => { r#"event "push"
+branch-prefix "refs/heads/integration/"
+artifact-prefix "full-round-"
+live-name equal
+live-expired falsy
+live-count 1
+page-limit at-most 100
+producer [".github/workflows/full-round.yml","workflow_dispatch","dev","completed","success"]
+archive-digest equal
+archive-members ["context.json"]
+endpoints equal
+snapshot-prefix prefix [".chrono-harness","state","inputs"]
+snapshot-parent false
+attempt equal
+startup-digests equal
+snapshot-commit equal
+blob-digest equal
+blob-length equal
+slots ["produce","collection","example","harness"]
+installer-links ccccrrkk
 "# };
 }
 
-macro_rules! adoption_examples {
-    () => { r#"[["source","elsewhere",false],["tag","v1.2.3",true],["tag","v1.2.3-alpha.4",true],["tag","main",false],["commit","AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",false],["local-retention",0,false],["local-retention",false,true],["stable-version","1.2.3-alpha.4",false],["stable-version","1.2.3",true],["trace",["\"ready\"","\"flush\""],false],["trace",["\"ready\"","\"flush\"","{\"finished\":[]}"],true]]"# };
+macro_rules! full_examples {
+    () => { r#"[["live-count",0,false],["live-count",1,true],["live-count",2,false],["page-limit",100,true],["page-limit",101,false],["producer",[".github/workflows/full-round.yml","workflow_dispatch","profile/full","completed","success"],false],["archive-members",["context.json","context.json"],false],["archive-members",["context.json"],true],["snapshot-prefix",[".chrono-harness","state","inputs","pair"],true],["snapshot-prefix",[".chrono-harness","state","inputs-a","pair"],false],["snapshot-parent",true,false]]"# };
 }
 
 verus! {
@@ -68,10 +66,10 @@ pub fn policy_inputs() -> [&'static str; 13] {
         include_str!("../../message.py"),
         include_str!("../../check.py"),
         admission_projection!(),
-        adoption_projection!(),
-        adoption_examples!(),
-        include_str!("../../.github/verify-template.py"),
-        include_str!("../../.github/workflows/template-adoption.yml"),
+        full_projection!(),
+        full_examples!(),
+        include_str!("full-round.py"),
+        include_str!("full-detector.sh"),
     ]
 }
 
@@ -86,19 +84,29 @@ proof fn admission_outcome(equal_or_matches: bool)
     reveal_strlit(admission_projection!());
 }
 
-// The comparison and match rules operate on observations of Git, Copier,
-// TOML, YAML, the filesystem, and diagnostics replies. These tests of policy
-// constants state the accepted external identities independently.
-proof fn adoption_identities()
-    ensures
-        adoption_projection!()@.subrange(7, 48) == r##""gh:chrono-harness/chrono-harness-copier""##@,
-        adoption_projection!()@.subrange(136, 147) == r##""CLAUDE.md""##@,
+// Full delegates a non-link destination to ln, including directories. Only
+// an existing symbolic link can be kept or replaced by the installer.
+spec fn full_link_choice(symlink: bool, same: bool) -> char {
+    if !symlink { 'c' } else if same { 'k' } else { 'r' }
+}
+
+proof fn all_full_link_observations(symlink: bool, same: bool, occupied: bool)
+    ensures full_projection!()@[561 + 4 * bit(symlink) + 2 * bit(same) + bit(occupied)] ==
+        full_link_choice(symlink, same),
 {
-    reveal_strlit(adoption_projection!());
-    reveal_strlit(r##""gh:chrono-harness/chrono-harness-copier""##);
-    reveal_strlit(r##""CLAUDE.md""##);
-    assert(adoption_projection!()@.subrange(7, 48) =~= r##""gh:chrono-harness/chrono-harness-copier""##@);
-    assert(adoption_projection!()@.subrange(136, 147) =~= r##""CLAUDE.md""##@);
+    reveal_strlit(full_projection!());
+}
+
+// These restrictions apply to the producer facts and the three consumers
+// of the exact detector receipt. Python performs the external comparisons.
+proof fn full_transfer_policy() {
+    reveal_strlit(full_projection!());
+    reveal_strlit("live-count 1\npage-limit at-most 100\n");
+    assert(full_projection!()@.subrange(118, 154) =~= "live-count 1\npage-limit at-most 100\n"@);
+    reveal_strlit("producer [\".github/workflows/full-round.yml\",\"workflow_dispatch\",\"dev\",\"completed\",\"success\"]\n");
+    assert(full_projection!()@.subrange(154, 248) =~= "producer [\".github/workflows/full-round.yml\",\"workflow_dispatch\",\"dev\",\"completed\",\"success\"]\n"@);
+    reveal_strlit("slots [\"produce\",\"collection\",\"example\",\"harness\"]\n");
+    assert(full_projection!()@.subrange(494, 545) =~= "slots [\"produce\",\"collection\",\"example\",\"harness\"]\n"@);
 }
 
 spec fn storage_choice(explicit: bool, mise: bool, xdg: bool) -> char {

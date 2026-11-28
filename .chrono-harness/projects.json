@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "status": "proposed",
+  "status": "active",
   "owners": [
     "host",
     "message",
@@ -40,7 +40,12 @@
           ]
         }
       },
-      "language": "python"
+      "language": "python",
+      "assertion_helpers": {
+        "test:example": [
+          "example.check"
+        ]
+      }
     },
     {
       "id": "installer",
@@ -104,7 +109,12 @@
           }
         }
       },
-      "language": "python"
+      "language": "python",
+      "assertion_helpers": {
+        "test:harness": [
+          "installer.check-location"
+        ]
+      }
     }
   ]
 }
