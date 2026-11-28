@@ -76,7 +76,8 @@
       "TMPDIR",
       "CHRONO_CHECK_SOURCE",
       "GH_TOKEN",
-      "SSH_AUTH_SOCK"
+      "SSH_AUTH_SOCK",
+      "RUSTUP_HOME"
     ],
     "values": {},
     "inputs": [
@@ -192,7 +193,9 @@
           "environment:TMPDIR",
           "environment:PATH",
           "input:python-executable",
-          "input:ci-executable"
+          "input:ci-executable",
+          "tool:verus",
+          "environment:RUSTUP_HOME"
         ]
       },
       {
@@ -519,6 +522,15 @@
         "--version"
       ],
       "expected_version": "chrono-judge-routes 0.1.0"
+    },
+    {
+      "id": "verus",
+      "program": ".chrono-harness/bin/verus",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": null
     }
   ],
   "semantic_fields": [

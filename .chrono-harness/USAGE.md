@@ -15,3 +15,5 @@
 ## 本仓验证
 
 业务实现位于 [`message.py`](../message.py)，验收用例位于 [`check.py`](../check.py)。修改业务后运行 `python3 -B check.py`。修改 CI 登记后运行 `sh .chrono-harness/ci/install.sh` 和 `.chrono-harness/bin/chrono-ci verify --host-root . --config .chrono-harness/ci/units.json`。安装目录的测试入口是 `python3 -B .chrono-harness/ci/check-install-location.py`。
+
+完整配置的宿主证明使用 `verify.installer-storage`，由 harness 单元随受影响的安装和启动测试执行。安装器使用现有的 Verus 发行配置和 Rust 1.95.0。启动脚本的观察来自 GitHub 工件及运行回执、Git、Python JSON／ZIP 解码和 SHA-256，以及文件路径和长度。Verus 源码登记工件准入、启动匹配和安装选择，Python 和 shell 保留命令执行、原件读取与复制。full 的非符号链接目标由 `ln -s` 处理，dev 对已占用的非符号链接目标返回诊断。
