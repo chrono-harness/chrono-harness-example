@@ -1,7 +1,6 @@
 """Adapt Python, shell and GitHub observations to the verified host decisions."""
 import json
 import os
-import re
 import sys
 from functools import cache
 from pathlib import Path
@@ -78,18 +77,25 @@ def rules(group):
     return dict(line.split(" ", 1) for line in projection(group + "_projection").splitlines())
 
 
-def require(group, rule, observed, error, expected=None):
+def accepted(group, rule, observed, expected=None):
     """Apply the registered predicate to facts obtained by the adapter."""
     instruction = rules(group)[rule]
     if instruction == "equal":
         accepted = observed == expected
-    elif instruction == "literal-false":
-        accepted = observed is False
-    elif instruction.startswith("pattern "):
-        accepted = re.fullmatch(instruction.removeprefix("pattern "), observed)
+    elif instruction.startswith("at-most "):
+        accepted = not observed > int(instruction.removeprefix("at-most "))
+    elif instruction.startswith("prefix "):
+        prefix = json.loads(instruction.removeprefix("prefix "))
+        accepted = list(observed[:len(prefix)]) == prefix
+    elif instruction == "falsy":
+        accepted = not observed
     else:
         accepted = observed == json.loads(instruction)
-    if rules("admission")["decision"][bool(accepted)] != "a":
+    return rules("admission")["decision"][bool(accepted)] == "a"
+
+
+def require(group, rule, observed, error, expected=None):
+    if not accepted(group, rule, observed, expected):
         raise ValueError(error)
 
 
@@ -98,5 +104,5 @@ if __name__ == "__main__":
     data = storage()
     hosted = os.environ.get("GITHUB_ACTIONS") == "true"
     harness = os.environ.get("GITHUB_JOB") == "unit_harness"
-    print(RUST[2 * hosted + harness], LINKS)
+    print(RUST[2 * hosted + harness], rules("full")["installer-links"])
     print(data, end=".")
