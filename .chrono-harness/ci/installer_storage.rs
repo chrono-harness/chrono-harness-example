@@ -20,9 +20,44 @@ SSSSSSSSSSSSSSSSOOOOOOOOBBBBCCT+
 "# };
 }
 
+macro_rules! admission_projection {
+    () => { r#"decision ra
+"# };
+}
+
+macro_rules! adoption_projection {
+    () => { r#"source "gh:chrono-harness/chrono-harness-copier"
+tag pattern v\d+\.\d+\.\d+(?:-alpha\.\d+)?
+ref equal
+commit pattern [0-9a-f]{40}
+guide "CLAUDE.md"
+guide-pair equal
+file equal
+local-retention literal-false
+native-retention 0
+standalone-retention false
+second-maintenance false
+setup equal
+auto-install literal-false
+tools equal
+executable equal
+usage true
+exact-names ["chrono-diagnostics"]
+exact-version equal
+trace ["\"ready\"","\"flush\"","{\"finished\":[]}"]
+stable-names ["chrono-diagnostics"]
+stable-version pattern [0-9]+[.][0-9]+[.][0-9]+
+checked-version equal
+"# };
+}
+
+macro_rules! adoption_examples {
+    () => { r#"[["source","elsewhere",false],["tag","v1.2.3",true],["tag","v1.2.3-alpha.4",true],["tag","main",false],["commit","AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",false],["local-retention",0,false],["local-retention",false,true],["stable-version","1.2.3-alpha.4",false],["stable-version","1.2.3",true],["trace",["\"ready\"","\"flush\""],false],["trace",["\"ready\"","\"flush\"","{\"finished\":[]}"],true]]"# };
+}
+
 verus! {
 
-pub fn policy_inputs() -> [&'static str; 8] {
+pub fn policy_inputs() -> [&'static str; 13] {
     [
         host_projection!(),
         include_str!("install.sh"),
@@ -32,7 +67,38 @@ pub fn policy_inputs() -> [&'static str; 8] {
         include_str!("../../.github/workflows/full-round.yml"),
         include_str!("../../message.py"),
         include_str!("../../check.py"),
+        admission_projection!(),
+        adoption_projection!(),
+        adoption_examples!(),
+        include_str!("../../.github/verify-template.py"),
+        include_str!("../../.github/workflows/template-adoption.yml"),
     ]
+}
+
+spec fn accepts(equal_or_matches: bool) -> bool {
+    equal_or_matches
+}
+
+proof fn admission_outcome(equal_or_matches: bool)
+    ensures admission_projection!()@[9 + bit(equal_or_matches)] ==
+        if accepts(equal_or_matches) { 'a' } else { 'r' },
+{
+    reveal_strlit(admission_projection!());
+}
+
+// The comparison and match rules operate on observations of Git, Copier,
+// TOML, YAML, the filesystem, and diagnostics replies. These tests of policy
+// constants state the accepted external identities independently.
+proof fn adoption_identities()
+    ensures
+        adoption_projection!()@.subrange(7, 48) == r##""gh:chrono-harness/chrono-harness-copier""##@,
+        adoption_projection!()@.subrange(136, 147) == r##""CLAUDE.md""##@,
+{
+    reveal_strlit(adoption_projection!());
+    reveal_strlit(r##""gh:chrono-harness/chrono-harness-copier""##);
+    reveal_strlit(r##""CLAUDE.md""##);
+    assert(adoption_projection!()@.subrange(7, 48) =~= r##""gh:chrono-harness/chrono-harness-copier""##@);
+    assert(adoption_projection!()@.subrange(136, 147) =~= r##""CLAUDE.md""##@);
 }
 
 spec fn storage_choice(explicit: bool, mise: bool, xdg: bool) -> char {
