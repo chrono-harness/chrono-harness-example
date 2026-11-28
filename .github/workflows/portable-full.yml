@@ -19,7 +19,7 @@ jobs:
           path: acceptance
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 877c921b7dbada4e5859cc246c0dbcc9393d1eb0
+          ref: 2d342597807fec3f7cfa976b1a25eb9d8b3fcd7b
           fetch-depth: 0
           persist-credentials: false
           path: example
