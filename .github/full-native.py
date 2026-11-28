@@ -16,7 +16,7 @@ base = root / "dev"
 candidate = root / "integration"
 binaries = seed / ".chrono-harness/bin"
 baseline = sys.argv[3]
-env = {k: v for k, v in os.environ.items() if k not in ("GH_TOKEN", "GITHUB_TOKEN", "SSH_AUTH_SOCK")}
+env = {key: os.environ[key] for key in ("PATH", "HOME", "TMPDIR", "RUSTUP_HOME") if key in os.environ}
 env.update(PATH=str(binaries) + os.pathsep + env["PATH"], CHRONO_AGENT_ID="full-release-consumer", CHRONO_CHECK_SOURCE="local")
 git = "/usr/bin/git"
 
@@ -81,7 +81,10 @@ for mode in ("integration_run", "delivery"):
         (stage / "example-profile-context.json").write_bytes(context_path.read_bytes())
     assert actual == expected, (actual, expected, verdict)
     assert len(report["judges"]) == 7 and all(j["state"] == "executed" and j["exit_code"] == 0 for j in report["judges"])
-    assert {x["operation"] for x in report["tests"]["executed"]} == {"example.check"}
+    operations = {record["operation"] for record in report["tests"]["executed"]}
+    expected_operations = {"example.check", "verify.installer-storage", "installer.check-location", "ci.verify"}
+    print("full operations", sorted(operations), flush=True)
+    assert operations == expected_operations, (operations, expected_operations)
     cert_sha = hashlib.sha256((state / "integration.json").read_bytes()).hexdigest()
     assert verdict["integration_required"] is False
     if mode == "integration_run":
