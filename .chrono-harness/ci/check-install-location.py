@@ -14,6 +14,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from host_decisions import projection, require
+
 
 INSTALLER = Path(__file__).resolve().with_name("install.sh")
 
@@ -207,6 +209,17 @@ class ContextArchive(unittest.TestCase):
                     self.assertEqual(stream.getvalue(), f"Context SHA-256 {digest}\n")
                 finally:
                     os.chdir(original)
+
+
+class Adoption(unittest.TestCase):
+    def test_policy_observations(self):
+        for rule, value, expected in json.loads(projection("adoption_examples")):
+            with self.subTest(rule=rule, value=value):
+                if expected:
+                    require("adoption", rule, value, rule)
+                else:
+                    with self.assertRaisesRegex(ValueError, rule):
+                        require("adoption", rule, value, rule)
 
 
 if __name__ == "__main__":

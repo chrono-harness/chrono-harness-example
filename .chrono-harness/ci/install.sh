@@ -23,7 +23,7 @@ policy=${observed%%"$newline"*}
 MISE_DATA_DIR=${observed#*"$newline"}
 MISE_DATA_DIR=${MISE_DATA_DIR%.}
 export MISE_DATA_DIR
-rust_choices=${policy% *}
+install_rust=${policy% *}
 link_choices=${policy#* }
 
 # Hosted jobs have a fresh filesystem. Fetch mise there when it is absent.
@@ -54,7 +54,7 @@ if [ "${GITHUB_ACTIONS:-}" = true ]; then
     export MISE_TRUSTED_CONFIG_PATHS="$PWD"
 fi
 # Only the harness unit compiles the installed Verus root.
-if [ "${GITHUB_ACTIONS:-}" != true ] || [ "${GITHUB_JOB:-}" = unit_harness ]; then
+if [ "$install_rust" = 1 ]; then
     "$mise" install rust
 fi
 "$mise" install http:chrono-distribution http:chrono-diagnostics http:chrono-pr http:chrono-harness http:chrono-ci http:chrono-judge-ci http:chrono-worktree http:chrono-judge-registration http:chrono-judge-projects http:chrono-judge-filemap http:chrono-judge-routes http:verus
