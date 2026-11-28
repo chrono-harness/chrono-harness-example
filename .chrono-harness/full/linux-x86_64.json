@@ -104,6 +104,12 @@
         "presence": "present",
         "location": ".chrono-harness/bin/chrono-ci",
         "sha256": "6392ead03251272fe8e82b1ef97a0ed6f547c73c2cabb3d43e3bfd671dc10bb0"
+      },
+      {
+        "id": "verus-executable",
+        "presence": "present",
+        "location": ".chrono-harness/bin/verus",
+        "sha256": "c5911ee43c7a92c49a48d2c8646c604d252a38c71c87bda88ad4d33eb9e7e0fc"
       }
     ]
   },
@@ -195,7 +201,8 @@
           "input:python-executable",
           "input:ci-executable",
           "tool:verus",
-          "environment:RUSTUP_HOME"
+          "environment:RUSTUP_HOME",
+          "input:verus-executable"
         ]
       },
       {

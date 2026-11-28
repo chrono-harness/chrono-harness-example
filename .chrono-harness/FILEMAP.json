@@ -845,6 +845,11 @@
       "from": "environment:RUSTUP_HOME",
       "to": "test:harness",
       "kind": "test-execution"
+    },
+    {
+      "from": "input:verus-executable",
+      "to": "test:harness",
+      "kind": "test-execution"
     }
   ],
   "cost_models": {
