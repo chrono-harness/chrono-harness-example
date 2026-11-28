@@ -37,7 +37,7 @@
     {
       "id": "projects",
       "executable": ".chrono-harness/bin/chrono-judge-projects",
-      "sha256": "95a0d223408b4121ac4c72dcae0fc67ce12d7ac859b1734f25c40bbce44eb648",
+      "sha256": "5a266c537bb21177e4b86f5bfcf07696e96dd87d3af3cc348c5224f8e4dbdaa5",
       "argv": [
         "--protocol",
         "chrono-judge/v1"
@@ -51,7 +51,7 @@
       "modes": [
         "evaluate"
       ],
-      "version": "0.1.11"
+      "version": "0.1.12"
     },
     {
       "id": "routes",
