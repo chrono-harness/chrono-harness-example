@@ -1,7 +1,7 @@
 name: Portable full developer check
 on:
   push:
-    branches: [probe/portable-full-612-landed]
+    branches: [probe/workflow-83-admission-stable-pre-baf1a697479e-bound]
 permissions:
   contents: read
 jobs:
@@ -19,7 +19,7 @@ jobs:
           path: acceptance
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: a9b298e2eb1556f27a44cf255778a2315969e0a6
+          ref: baf1a697479eea7d66e67d28d397f1b4276770aa
           fetch-depth: 0
           persist-credentials: false
           path: example
