@@ -1,7 +1,7 @@
 name: Portable full developer check
 on:
   push:
-    branches: [probe/portable-full-612-landed]
+    branches: [probe/portable-full-612-landed-macos]
 permissions:
   contents: read
 jobs:
@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-26, ubuntu-24.04]
+        runner: [macos-26]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 18
     steps:
