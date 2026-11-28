@@ -57,9 +57,9 @@ fi
 if [ "$install_rust" = 1 ]; then
     "$mise" install rust
 fi
-"$mise" install http:chrono-distribution http:chrono-diagnostics http:chrono-pr http:chrono-harness http:chrono-ci http:chrono-judge-ci http:chrono-worktree http:chrono-judge-registration http:chrono-judge-projects http:chrono-judge-filemap http:chrono-judge-routes http:verus
+"$mise" install http:example-python http:chrono-inputs http:chrono-diagnostics http:chrono-pr http:chrono-harness http:chrono-ci http:chrono-judge-ci http:chrono-worktree http:chrono-judge-registration http:chrono-judge-projects http:chrono-judge-filemap http:chrono-judge-routes http:chrono-judge-workflow http:chrono-judge-mixed http:chrono-judge-cost http:verus
 mkdir -p .chrono-harness/bin
-for tool in chrono-distribution chrono-diagnostics chrono-pr chrono-harness chrono-ci chrono-judge-ci chrono-worktree chrono-judge-registration chrono-judge-projects chrono-judge-filemap chrono-judge-routes verus; do
+for tool in python3 chrono-inputs chrono-diagnostics chrono-pr chrono-harness chrono-ci chrono-judge-ci chrono-worktree chrono-judge-registration chrono-judge-projects chrono-judge-filemap chrono-judge-routes chrono-judge-workflow chrono-judge-mixed chrono-judge-cost verus; do
     target=$("$mise" which "$tool")
     if [ -n "${GITHUB_PATH:-}" ]; then
         dirname "$target" >> "$GITHUB_PATH"
@@ -71,13 +71,11 @@ for tool in chrono-distribution chrono-diagnostics chrono-pr chrono-harness chro
         symlink=1
         if [ "$(readlink "$link")" = "$target" ]; then same_target=1; fi
     fi
-    if [ -e "$link" ]; then occupied=1; else occupied=0; fi
-    link_key=$((4 * symlink + 2 * same_target + occupied + 1))
+    link_key=$((4 * symlink + 2 * same_target + 1))
     case $(printf '%s' "$link_choices" | cut -c "$link_key") in
         k) continue ;;
         r) ln -sfn "$target" "$link" ;;
         c) ln -s "$target" "$link" ;;
-        f) echo "Cannot install $tool: $link already exists and is not a symlink" >&2; exit 1 ;;
         *) echo "Invalid link decision for $tool" >&2; exit 1 ;;
     esac
 done
