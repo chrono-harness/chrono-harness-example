@@ -23,7 +23,13 @@ git = "/usr/bin/git"
 def run(program, cwd, *, summary=False):
     result = subprocess.run(program, cwd=cwd, env=env, capture_output=True, text=True, timeout=300)
     if result.returncode:
-        print(result.stderr[-3000:], result.stdout[-3700:], file=sys.stderr)
+        for line in result.stdout.splitlines():
+            if line.startswith(("error | ", "Original report: ", "check: ")):
+                print(line, file=sys.stderr)
+                if line.startswith("Original report: "):
+                    report = cwd / line.removeprefix("Original report: ")
+                    (stage / "example-rejected.report.json").write_bytes(report.read_bytes())
+        print(result.stderr[-3000:], file=sys.stderr)
         raise RuntimeError(f"{program[0]} returned {result.returncode}")
     if summary:
         print(result.stdout[-1500:], flush=True)
