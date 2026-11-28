@@ -1,7 +1,7 @@
 name: Portable full developer check
 on:
   push:
-    branches: [probe/portable-full-projects-108-stable-post]
+    branches: [probe/portable-full-registration-144-preview-landed]
 permissions:
   contents: read
 jobs:
@@ -19,15 +19,39 @@ jobs:
           path: acceptance
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 3ee60b5f5db3e7b5da1a37325547af1485f077ea
+          ref: 249e3a49117d911e082dc17bec9a0874c9a5fbec
           fetch-depth: 0
           persist-credentials: false
           path: example
       - name: Install the selected release binaries outside the checkout
         working-directory: example
+        env:
+          CHRONO_EXAMPLE_INSTALL_ROOT: ${{ runner.temp }}/example-tools
         run: sh .chrono-harness/ci/install.sh
+      - name: Install the example's registered Rust toolchain for the full qualification
+        working-directory: example
+        run: |
+          rust_version=$(awk '/^\[tools\.rust\]$/{rust=1; next} rust && /^version = /{gsub(/"/, "", $3); print $3; exit}' .config/mise/conf.d/chrono-harness.toml)
+          test -n "$rust_version"
+          rustup toolchain install "$rust_version" --profile minimal
+          .chrono-harness/bin/verus --version
       - name: Run the captured development and delivery checks
         run: /usr/bin/python3 acceptance/.github/full-native.py example "$RUNNER_TEMP" d5684ffa78965e1234f3ce7c3a0d981d7b546802
-      - name: Recheck both completed unit reports and the restored collection
-        working-directory: example
-        run: /usr/bin/python3 -B ../acceptance/.github/collection-originals.py "$RUNNER_TEMP"
+      - name: Check the installed projects consumer and original full shards
+        run: |
+          /usr/bin/python3 -B acceptance/.github/full-shards.py "$RUNNER_TEMP" example
+          case "$RUNNER_OS" in
+            macOS) platform=macos-aarch64 ;;
+            Linux) platform=linux-x86_64 ;;
+            *) exit 2 ;;
+          esac
+          /usr/bin/python3 -B acceptance/.github/capture-project-registry.py example "$RUNNER_TEMP/project-registry.json" "$platform"
+          printf 'REGISTRATION_PLATFORM=%s\n' "$platform" >> "$GITHUB_ENV"
+      - name: Retain named capture and shard fields
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: registration-project-registry-${{ env.REGISTRATION_PLATFORM }}
+          path: |
+            ${{ runner.temp }}/project-registry.json
+            ${{ runner.temp }}/full-shards.json
+          if-no-files-found: error
