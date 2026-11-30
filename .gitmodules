@@ -1,4 +1,0 @@
-[submodule ".chrono-harness/components/chrono-pr"]
-	path = .chrono-harness/components/chrono-pr
-	url = https://github.com/chrono-harness/chrono-harness-pr.git
-	branch = component-pins/stable

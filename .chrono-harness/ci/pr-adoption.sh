@@ -4,7 +4,7 @@ pin=${1:-.config/mise/conf.d/chrono-harness.toml}
 if [[ $# == 0 ]]; then
   release=$(mise which chrono-pr)
 else
-  release=$(mise -C "$(dirname "$pin")" which chrono-pr)
+  release=${2:?provide the installed component executable}
 fi
 case "$RUNNER_OS/$RUNNER_ARCH" in
   Linux/X64) platform=linux-x64 ;;
