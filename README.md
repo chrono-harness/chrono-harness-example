@@ -71,3 +71,5 @@ systemctl --user enable --now "$prefix@$instance.socket"
 移动或删除主检出前，执行 `systemctl --user disable --now "$prefix@$instance.socket"`，等待该实例正在执行的维护结束。其他检出的实例继续独立运行。
 
 在已登记的任务工作树中，开发者可运行 `chrono-worktree use --operation example.program` 或 `chrono-worktree use --operation example.check`。这两项 Python 操作均以 `-B` 运行并只读，在同一检出可以并行。宿主在 [.chrono-harness/cleanup.json](.chrono-harness/cleanup.json) 登记实际读取的源码与 message.txt。
+
+新功能或公开行为变化在实现 PR 中同步更新对应条款及验收依据。可按稳定 ID 查阅依赖及已登记的版本记录。[本产品规范](spec/catalog.json) · [版本与发布规范](https://github.com/chrono-harness/chrono-harness-main/blob/dev/spec/versions.md)

@@ -1,0 +1,150 @@
+{
+  "schema": 1,
+  "repository": "chrono-harness/chrono-harness-example",
+  "requirements": [
+    {
+      "id": "example/section-5-2",
+      "title": "5.2 按实际消费者重构依赖",
+      "requires": [],
+      "text": "### 5.2 按实际消费者重构依赖\n\n依赖重构须绑定现有宿主操作、真实消费者和具体耦合问题，说明哪些调用、构建或测试受影响。AI 从最新 dev 建隔离候选，在负责该内容的位置修改代码与显式登记，沿同一检查入口验证 DELTA，核落地并清理。只报告图或建议不算交付；不为假想优化预建分析器或固定排名。\n\nFILEMAP 只须产生第 5 节的两端有类型并集、逐种子影响闭包、真实边与有限路径见证。它不常态产生 SCC、压缩图层深、关系数、跨所有者排名、执行冲突摘要或这些辅助报告的自检；当前没有使用这些输出的生产消费者。FILEMAP 允许循环，有限闭包仍须保留环边、菱形替代路径和全部种子。执行 DAG 的无环、前置与资源／输出排斥仍由 routes 和 projects 的现役入口检查，不得以退役辅助报告省略它们；执行回执的必要自诊断保持。\n\n每项重构固定前后提交、范围与必要对应关系，保留实际接口、行为、配对和测试义务。不得通过删除必要登记边、测试或创建空壳缩小闭包；退役按第 6 节处理。只量与当前问题有关的成本，注明输入、方法、单位及窗口，未知保持未知，不要求所有改动生成固定结构向量或统一评分。图闭合或指标改善不证明语义、输入完整、加速或最优。政策与产品同改须明确说明影响和验证成本，适用检查未完成或失败时保留原件并如实报告，不升级为已交付。\n\n",
+      "origin": [
+        596,
+        603
+      ]
+    },
+    {
+      "id": "example/scenario-063",
+      "title": "可比较拆分／改名／合并",
+      "requires": [
+        "example/issue-92"
+      ],
+      "text": "| 同一逻辑单元拆分、改名或合并前后比较 | 固定两端与显式对应；保持测试／接口义务，比较相同逻辑种子，不靠粒度变化制造收益 |\n",
+      "origin": [
+        1178,
+        1178
+      ],
+      "evidence": [
+        "https://github.com/chrono-harness/chrono-harness-example/issues/92",
+        "https://github.com/chrono-harness/chrono-harness-example/issues/92#issuecomment-7127021433",
+        "https://github.com/chrono-harness/chrono-harness-example/issues/92#issuecomment-7127161522"
+      ]
+    },
+    {
+      "id": "example/scenario-064",
+      "title": "实际自主拆分",
+      "requires": [
+        "example/issue-92"
+      ],
+      "text": "| AI 按依赖候选拆开可独立构建／测试的单元 | 实际代码、配对、输入、操作和 CI 一并迁移；同一 check 选择真实依赖并验证原有行为 |\n",
+      "origin": [
+        1179,
+        1179
+      ],
+      "evidence": [
+        "https://github.com/chrono-harness/chrono-harness-example/issues/92",
+        "https://github.com/chrono-harness/chrono-harness-example/issues/92#issuecomment-7127021433",
+        "https://github.com/chrono-harness/chrono-harness-example/issues/92#issuecomment-7127161522"
+      ]
+    },
+    {
+      "id": "example/scenario-065",
+      "title": "只改图或丢义务",
+      "requires": [
+        "example/issue-92",
+        "judge-registration/issue-46"
+      ],
+      "text": "| 仅删登记边、必要测试或制造空壳使图指标改善 | 不授予结构优化完成；缺失登记、执行或替换证据由对应判官报错，未知保持未验证 |\n",
+      "origin": [
+        1180,
+        1180
+      ],
+      "evidence": [
+        "https://github.com/chrono-harness/chrono-harness-example/issues/92",
+        "https://github.com/chrono-harness/chrono-harness-judge-registration/issues/46",
+        "https://github.com/chrono-harness/chrono-harness-example/issues/92#issuecomment-7163554890"
+      ]
+    },
+    {
+      "id": "example/scenario-066",
+      "title": "取舍和未知优化成本",
+      "requires": [
+        "example/issue-92",
+        "judge-cost/issue-12"
+      ],
+      "text": "| 优化某维改善但其它维退化或成本未知 | 分维记录变化和登记权衡，unknown 不填零；无实测不声称加速、等价或全局最优 |\n",
+      "origin": [
+        1181,
+        1181
+      ],
+      "evidence": [
+        "https://github.com/chrono-harness/chrono-harness-example/issues/92",
+        "https://github.com/chrono-harness/chrono-harness-judge-cost/issues/12",
+        "https://github.com/chrono-harness/chrono-harness-example/issues/92#issuecomment-7163554890"
+      ]
+    },
+    {
+      "id": "example/scenario-067",
+      "title": "优化交付／中断／无关旧热点",
+      "requires": [
+        "example/issue-92"
+      ],
+      "text": "| 自主结构优化完成或中断，出现与 DELTA 无关的旧热点 | 完成须核真实 PR／落地与适用检查；中断保留未完成状态，旧热点仅为上下文，不全仓判红或要求人介入 |\n",
+      "origin": [
+        1182,
+        1182
+      ],
+      "evidence": [
+        "https://github.com/chrono-harness/chrono-harness-example/issues/92",
+        "https://github.com/chrono-harness/chrono-harness-example/issues/92#issuecomment-7163554890"
+      ]
+    },
+    {
+      "id": "example/issue-92",
+      "title": "用已交付的独立工具拆分验证真实消费者、前后测试义务与成本比较",
+      "requires": [
+        "judge-filemap/issue-19",
+        "judge-cost/issue-12",
+        "judge-projects/issue-24",
+        "example/section-5-2",
+        "judge-cost/section-9-1"
+      ],
+      "text": "用已交付的独立工具拆分验证真实消费者、前后测试义务与成本比较",
+      "evidence": [
+        "https://github.com/chrono-harness/chrono-harness-example/issues/92",
+        "https://github.com/chrono-harness/chrono-harness-main/issues/15#issuecomment-7216802916"
+      ]
+    },
+    {
+      "id": "example/issue-93",
+      "title": "示例安装前验证工作树外的 mise 安装目录",
+      "requires": [
+        "judge-workflow/section-10",
+        "runner/section-10-1"
+      ],
+      "text": "示例安装前验证工作树外的 mise 安装目录",
+      "evidence": [
+        "https://github.com/chrono-harness/chrono-harness-example/issues/93",
+        "https://github.com/chrono-harness/chrono-harness-main/issues/15#issuecomment-7216802916"
+      ]
+    },
+    {
+      "id": "example/issue-94",
+      "title": "从宿主调度服务验收完整维护轮次、停机补跑和逾期交接",
+      "requires": [
+        "worktree/issue-16",
+        "runner/issue-54",
+        "runner/section-7-5",
+        "judge-workflow/section-10",
+        "runner/section-10-1",
+        "worktree/section-10-2",
+        "worktree/section-maintenance"
+      ],
+      "text": "从宿主调度服务验收完整维护轮次、停机补跑和逾期交接",
+      "evidence": [
+        "https://github.com/chrono-harness/chrono-harness-example/issues/94",
+        "https://github.com/chrono-harness/chrono-harness-main/issues/15#issuecomment-7216802916"
+      ]
+    }
+  ],
+  "deliveries": []
+}
