@@ -34,6 +34,18 @@
       ]
     },
     {
+      "id": "example/fixed-pr-client-adoption",
+      "title": "按提交验收已安装的 PR 客户端",
+      "behavior": "示例仓在更新 PR 及落地作业中从固定配方安装 chrono-pr。两平台各自核对下载的字节与配方摘要，并使用安装好的客户端读取真实 GitHub Actions 运行。",
+      "acceptance": [
+        "更新 PR 的作业报告精确候选及 PR head。落地作业识别产生 dev 提交的合并 PR，并报告两个平台实际安装的版本与摘要。",
+        "后续发行不影响同一提交的安装。撤销单组件更新后可用前一版的固定配方安装和执行。"
+      ],
+      "requires": [
+        "pr/run-watch"
+      ]
+    },
+    {
       "id": "example/installed-tool-refactor",
       "title": "用正式工具核实示例宿主拆分",
       "behavior": "示例维护者在实际已采用的独立工具下完成一次可观察的依赖拆分，固定消费者、前后测试义务、执行结果和相关成本。",

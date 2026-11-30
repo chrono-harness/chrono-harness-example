@@ -1,11 +1,44 @@
 #!/usr/bin/env bash
 set -euo pipefail
 release=$(mise which chrono-pr)
+case "$RUNNER_OS/$RUNNER_ARCH" in
+  Linux/X64) platform=linux-x64 ;;
+  macOS/ARM64) platform=macos-arm64 ;;
+  *) printf 'Unsupported chrono-pr platform %s/%s\n' "$RUNNER_OS" "$RUNNER_ARCH" >&2; exit 1 ;;
+esac
+pin=.config/mise/conf.d/chrono-harness.toml
+tool='tools."http:chrono-pr"'
+version=$(mise config get --file "$pin" "$tool.version")
+checksum=$(mise config get --file "$pin" "$tool.platforms.$platform.checksum")
+digest=$(shasum -a 256 < "$release")
+actual="sha256:${digest%% *}"
+if [[ "$actual" != "$checksum" ]]; then
+  printf 'chrono-pr %s for %s has %s, expected %s\n' "$version" "$platform" "$actual" "$checksum" >&2
+  exit 1
+fi
+
+test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+landed_commit=$GITHUB_SHA
+if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+  pr_identity=$(jq -er '[.number, .pull_request.head.sha] | @tsv' "$GITHUB_EVENT_PATH")
+  read -r pr_number pr_head <<< "$pr_identity"
+  landed_commit=$(git rev-parse HEAD^1)
+  test "$(git rev-parse HEAD^2)" = "$pr_head"
+  printf 'Verified candidate %s for PR #%s at head %s\n' "$GITHUB_SHA" "$pr_number" "$pr_head"
+fi
+printf 'Verified chrono-pr v%s for %s at %s with %s\n' "$version" "$platform" "$GITHUB_SHA" "$actual"
 "$release" pr-reminders | jq -e '.schema == "chrono-pr-reminders/v1" and (.pull_requests | type == "array")'
-# Inspect a genuinely landed PR, also when an independent push triggered this run.
-merged=$(gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" \
-  -f state=closed -f base=dev -f sort=updated -f direction=desc -F per_page=100 \
-  --jq '[.[] | select(.merged_at != null)][0] | [.number,.head.sha,.merge_commit_sha] | @tsv')
+# Read the actual landed PR when it produced this dev commit. An open PR uses
+# its landed base for the same smoke check and never waits on its own checks.
+merged=$(gh api "repos/$GITHUB_REPOSITORY/commits/$landed_commit/pulls" |
+  jq -r --arg commit "$landed_commit" '
+    first(.[] | select(.base.ref == "dev" and .merge_commit_sha == $commit and .merged_at != null))
+    | [.number,.head.sha,.merge_commit_sha] | @tsv')
+if [[ -z "$merged" ]]; then
+  merged=$(gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" \
+    -f state=closed -f base=dev -f sort=updated -f direction=desc -F per_page=100 \
+    --jq '[.[] | select(.merged_at != null)][0] | [.number,.head.sha,.merge_commit_sha] | @tsv')
+fi
 read -r number expected landed <<< "$merged"
 test -n "$number" && test -n "$expected" && test -n "$landed"
 printf 'Reading PR #%s at %s (merge %s)\n' "$number" "$expected" "$landed"
