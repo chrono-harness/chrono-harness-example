@@ -1,12 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
-release=$(mise which chrono-pr)
+pin=${1:-.config/mise/conf.d/chrono-harness.toml}
+if [[ $# == 0 ]]; then
+  release=$(mise which chrono-pr)
+else
+  release=${2:?provide the installed component executable}
+fi
 case "$RUNNER_OS/$RUNNER_ARCH" in
   Linux/X64) platform=linux-x64 ;;
   macOS/ARM64) platform=macos-arm64 ;;
   *) printf 'Unsupported chrono-pr platform %s/%s\n' "$RUNNER_OS" "$RUNNER_ARCH" >&2; exit 1 ;;
 esac
-pin=.config/mise/conf.d/chrono-harness.toml
 tool='tools."http:chrono-pr"'
 version=$(mise config get --file "$pin" "$tool.version")
 checksum=$(mise config get --file "$pin" "$tool.platforms.$platform.checksum")

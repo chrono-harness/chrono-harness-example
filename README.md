@@ -1,5 +1,9 @@
 # chrono-harness-example
 
+## 用 Dependabot 更新稳定版 chrono-pr
+
+稳定版验收作业使用 `chrono-harness/chrono-harness-pr@完整提交` 安装组件。该 Action 的提交固定两个平台的下载地址和 SHA-256，实际下载对应平台的命令，校验后运行。Dependabot 使用本仓已启用的 `github-actions` 生态向 `dev` 提交新 SHA。回退该引用即可恢复旧版本；原有发行晋升路径仍单独验证预览。
+
 这是一个独立的 Python 宿主。修改 message.py、check.py 或 message.txt 会触发 example 单元。修改 CI 配置会触发 harness 单元。GitHub Actions 用聚合检查报告结果，单元证据保留 1 天，聚合产物使用仓库的 GitHub Actions 保留期。
 
 模板默认配置全部项目工具。运行 `mise trust` 和 `mise install` 安装本仓所选工具。示例的登记式检查使用其中八个命令，运行 `sh .chrono-harness/ci/install.sh` 会从相应工具仓的固定发行安装这八项，并在工作树内建立链接。可用 CHRONO_EXAMPLE_INSTALL_ROOT 指定工作树外的安装目录。
