@@ -8,6 +8,8 @@
 
 检查 Python 业务逻辑时运行 `python3 -B check.py`。验证 CI 配置和生成的工作流时运行 `.chrono-harness/bin/chrono-ci verify --host-root . --config .chrono-harness/ci/units.json`。安装目录的测试入口是 `python3 -B .chrono-harness/ci/check-install-location.py`。
 
+`Installed PR client` 在修改安装配方的 PR 和 `dev` 落地后核对两平台的 `chrono-pr`。每个作业输出检出提交、实际安装的版本及摘要，并用该客户端读取已完成的 GitHub Actions 运行。重跑同一提交时可比较两次作业输出。回退单组件升级 PR 时，先核对撤销范围只包含该工具的版本、下载地址及摘要，再从回退 PR 的同一作业确认上一版。 [固定配方](.config/mise/conf.d/chrono-harness.toml) · [双平台工作流](.github/workflows/pr-adoption.yml)
+
 ## 选用完整治理示例
 
 `dev` 默认按业务变更选择检查。可选的 `profile/full` 分支在同一 Python 业务上登记七个判官、输入声明和集成证明。支持 macOS 26 arm64 和 Ubuntu 24.04 x86_64。要查看已验收配置，从本仓检出运行以下命令。

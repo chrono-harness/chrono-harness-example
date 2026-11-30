@@ -2,6 +2,13 @@ name: Installed PR client
 on:
   push:
     branches: [dev]
+  pull_request:
+    branches: [dev]
+    paths:
+      - .config/mise/conf.d/chrono-harness.toml
+      - .config/mise/conf.d/selected-chrono-harness.toml
+      - .github/workflows/pr-adoption.yml
+      - .chrono-harness/ci/pr-adoption.sh
 permissions:
   contents: read
   actions: read
@@ -21,6 +28,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
           persist-credentials: false
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
