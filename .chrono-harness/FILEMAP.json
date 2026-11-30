@@ -414,6 +414,30 @@
       ]
     },
     {
+      "path": ".gitmodules",
+      "owner": "host",
+      "surface": "product",
+      "cost": "unmeasured",
+      "edges": [
+        {
+          "kind": "test-execution",
+          "to": "test:harness"
+        }
+      ]
+    },
+    {
+      "path": ".chrono-harness/components/chrono-pr",
+      "owner": "host",
+      "surface": "product",
+      "cost": "unmeasured",
+      "edges": [
+        {
+          "kind": "test-execution",
+          "to": "test:harness"
+        }
+      ]
+    },
+    {
       "path": ".github/workflows/pr-adoption.yml",
       "owner": "host",
       "surface": "product",

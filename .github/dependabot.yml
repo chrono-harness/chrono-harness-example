@@ -14,3 +14,8 @@ updates:
     schedule:
       interval: daily
     target-branch: dev
+  - directory: /
+    package-ecosystem: gitsubmodule
+    schedule:
+      interval: daily
+    target-branch: dev

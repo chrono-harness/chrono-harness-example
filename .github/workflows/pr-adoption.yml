@@ -9,6 +9,8 @@ on:
       - .config/mise/conf.d/selected-chrono-harness.toml
       - .github/workflows/pr-adoption.yml
       - .chrono-harness/ci/pr-adoption.sh
+      - .gitmodules
+      - .chrono-harness/components/chrono-pr
 permissions:
   contents: read
   actions: read
@@ -41,3 +43,28 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash .chrono-harness/ci/pr-adoption.sh
+  stable:
+    name: Stable component / ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      matrix:
+        runner: [ubuntu-24.04, macos-15]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          submodules: true
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          install: false
+      - name: Install the fixed stable component and read an actual run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pin=.chrono-harness/components/chrono-pr/mise.toml
+          mise -C "$(dirname "$pin")" install http:chrono-pr
+          bash .chrono-harness/ci/pr-adoption.sh "$pin"
