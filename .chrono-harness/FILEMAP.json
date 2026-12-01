@@ -587,6 +587,22 @@
       }
     },
     {
+      "path": ".chrono-harness/ci/fixed-components/action.yml",
+      "owner": "host",
+      "surface": "product",
+      "cost": "unmeasured",
+      "edges": [
+        {
+          "kind": "test-execution",
+          "to": "test:harness"
+        }
+      ],
+      "verification": {
+        "role": "data",
+        "roots": []
+      }
+    },
+    {
       "path": ".chrono-harness/ci/host_decisions.py",
       "owner": "host",
       "surface": "product",

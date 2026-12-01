@@ -78,6 +78,12 @@
   },
   "job_gating": {
     "schema": "chrono-job-gating/v1",
+    "component_actions": {
+      "detect": ".chrono-harness/ci/fixed-components",
+      "unit_harness": ".chrono-harness/ci/fixed-components",
+      "unit_example": ".chrono-harness/ci/fixed-components",
+      "aggregate": ".chrono-harness/ci/fixed-components"
+    },
     "detector": {
       "runs_on": "ubuntu-24.04",
       "timeout_minutes": 45,
