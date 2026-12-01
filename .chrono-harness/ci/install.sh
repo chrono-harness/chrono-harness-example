@@ -62,6 +62,11 @@ if [ "$hosted" = 1 ]; then
     : "${CHRONO_CI_DISTRIBUTION_EXECUTABLE:?missing fixed chrono-distribution from the installation Action}"
     : "${CHRONO_CI_RUNNER_EXECUTABLE:?missing fixed chrono-harness from the installation Action}"
     : "${CHRONO_CI_WORKTREE_EXECUTABLE:?missing fixed chrono-worktree from the installation Action}"
+    : "${CHRONO_CI_JUDGE_CI_EXECUTABLE:?missing fixed chrono-judge-ci from the installation Action}"
+    : "${CHRONO_CI_JUDGE_FILEMAP_EXECUTABLE:?missing fixed chrono-judge-filemap from the installation Action}"
+    : "${CHRONO_CI_JUDGE_PROJECTS_EXECUTABLE:?missing fixed chrono-judge-projects from the installation Action}"
+    : "${CHRONO_CI_JUDGE_REGISTRATION_EXECUTABLE:?missing fixed chrono-judge-registration from the installation Action}"
+    : "${CHRONO_CI_JUDGE_ROUTES_EXECUTABLE:?missing fixed chrono-judge-routes from the installation Action}"
 fi
 fixed_executable() {
     case $1 in
@@ -71,6 +76,11 @@ fixed_executable() {
         chrono-distribution) printf '%s' "${CHRONO_CI_DISTRIBUTION_EXECUTABLE:-}" ;;
         chrono-harness) printf '%s' "${CHRONO_CI_RUNNER_EXECUTABLE:-}" ;;
         chrono-worktree) printf '%s' "${CHRONO_CI_WORKTREE_EXECUTABLE:-}" ;;
+        chrono-judge-ci) printf '%s' "${CHRONO_CI_JUDGE_CI_EXECUTABLE:-}" ;;
+        chrono-judge-filemap) printf '%s' "${CHRONO_CI_JUDGE_FILEMAP_EXECUTABLE:-}" ;;
+        chrono-judge-projects) printf '%s' "${CHRONO_CI_JUDGE_PROJECTS_EXECUTABLE:-}" ;;
+        chrono-judge-registration) printf '%s' "${CHRONO_CI_JUDGE_REGISTRATION_EXECUTABLE:-}" ;;
+        chrono-judge-routes) printf '%s' "${CHRONO_CI_JUDGE_ROUTES_EXECUTABLE:-}" ;;
     esac
 }
 

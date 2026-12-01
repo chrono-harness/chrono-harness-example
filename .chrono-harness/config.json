@@ -142,7 +142,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": "chrono-judge-projects 0.1.4"
+      "expected_version": null
     },
     {
       "id": "chrono-judge-registration",
@@ -151,7 +151,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": "chrono-judge-registration 0.1.4"
+      "expected_version": null
     },
     {
       "id": "chrono-judge-filemap",
@@ -160,7 +160,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": "chrono-judge-filemap 0.1.0"
+      "expected_version": null
     },
     {
       "id": "chrono-judge-routes",
@@ -169,7 +169,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": "chrono-judge-routes 0.1.6"
+      "expected_version": null
     },
     {
       "id": "verus",

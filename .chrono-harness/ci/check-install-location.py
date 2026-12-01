@@ -140,6 +140,11 @@ class InstallLocation(unittest.TestCase):
             for key, name in (("DIAGNOSTICS", "chrono-diagnostics"),
                               ("DISTRIBUTION", "chrono-distribution"),
                               ("RUNNER", "chrono-harness"),
+                              ("JUDGE_CI", "chrono-judge-ci"),
+                              ("JUDGE_FILEMAP", "chrono-judge-filemap"),
+                              ("JUDGE_PROJECTS", "chrono-judge-projects"),
+                              ("JUDGE_REGISTRATION", "chrono-judge-registration"),
+                              ("JUDGE_ROUTES", "chrono-judge-routes"),
                               ("WORKTREE", "chrono-worktree")):
                 executable = root / f"chrono-component.{key}" / name
                 executable.parent.mkdir()
@@ -148,7 +153,7 @@ class InstallLocation(unittest.TestCase):
             env = {"HOME": str(root), "PATH": f"{root}{os.pathsep}{os.defpath}",
                    "CHRONO_EXAMPLE_INSTALL_ROOT": str(outside), "INSTALL_CALLS": str(log),
                    "INSTALL_RECIPE": str(used_recipe)}
-            link = bins / "chrono-judge-ci"
+            link = bins / "verus"
             link.mkdir()
 
             def install(**settings):
@@ -185,7 +190,7 @@ class InstallLocation(unittest.TestCase):
             self.assertEqual(result.returncode, 1, result.stderr)
             self.assertIn(b"already exists", result.stderr)
             self.assertEqual(list(link.iterdir()), [])
-            self.assertIn("http:chrono-judge-ci", installed_commands()[0])
+            self.assertIn("http:verus", installed_commands()[0])
 
             link.rmdir()
             result = install(GITHUB_ACTIONS="true", GITHUB_JOB="unit_example")
@@ -208,7 +213,7 @@ class InstallLocation(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(link.lstat().st_ino, inode)
             self.assertEqual(installed_commands()[0], ["rust"])
-            self.assertIn("http:chrono-judge-ci", installed_commands()[1])
+            self.assertIn("http:verus", installed_commands()[1])
 
             link.unlink()
             link.symlink_to(root / "old")
@@ -216,7 +221,7 @@ class InstallLocation(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(link.readlink(), target)
             self.assertEqual(installed_commands()[0], ["rust"])
-            self.assertIn("http:chrono-judge-ci", installed_commands()[1])
+            self.assertIn("http:verus", installed_commands()[1])
             self.assertIn("http:chrono-pr", installed_commands()[1])
             self.assertIn("http:chrono-ci", installed_commands()[1])
             self.assertEqual((bins / "chrono-ci").readlink(), outside / "chrono-ci")
@@ -227,7 +232,7 @@ class InstallLocation(unittest.TestCase):
             result = install(GITHUB_ACTIONS="true", GITHUB_JOB="aggregate")
             self.assertEqual(result.returncode, 1, result.stderr)
             self.assertEqual(link.read_text(), "existing file")
-            self.assertIn("http:chrono-judge-ci", installed_commands()[0])
+            self.assertIn("http:verus", installed_commands()[0])
 
 
 class ContextArchive(unittest.TestCase):
