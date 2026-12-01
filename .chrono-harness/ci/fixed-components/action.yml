@@ -8,6 +8,8 @@ runs:
         version: 2026.11.12
         install: false
         cache: false
+        add_shims_to_path: false
+        export_path: false
     - id: pr-client
       uses: chrono-harness/chrono-harness-pr@3b73e4d7136a9330cbcf878a12013c2950ca3f70
     - shell: bash
