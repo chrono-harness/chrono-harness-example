@@ -78,11 +78,27 @@ if [ -z "$fixed_ci" ]; then
 else
     validate_fixed_path "$fixed_ci" chrono-ci
 fi
+mise_dir=$PWD
+if [ "$hosted" = 1 ]; then
+    if [ -z "${stage:-}" ]; then
+        stage=$(mktemp -d "$RUNNER_TEMP/example-mise.XXXXXXXX")
+        trap 'rm -rf -- "$stage"' EXIT
+    fi
+    mise_dir=$stage
+    # Request a fresh GitHub asset redirect for each hosted installation.
+    request=${stage##*/}
+    sed "s|url = \"\(https://github\.com/chrono-harness/[^\"]*/releases/download/[^?\"#]*\)\"|url = \"\1?request=$request\"|" \
+        .config/mise/conf.d/chrono-harness.toml > "$mise_dir/mise.toml"
+    export MISE_TRUSTED_CONFIG_PATHS="$PWD:$mise_dir"
+fi
 # Only the harness unit compiles the installed Verus root.
 if [ "$install_rust" = 1 ]; then
     "$mise" install rust
 fi
-"$mise" install "$@"
+mise_tools() {
+    (cd "$mise_dir" && "$mise" "$@")
+}
+mise_tools install "$@"
 mkdir -p .chrono-harness/bin
 for tool in chrono-distribution chrono-diagnostics chrono-pr chrono-harness chrono-ci chrono-judge-ci chrono-worktree chrono-judge-registration chrono-judge-projects chrono-judge-filemap chrono-judge-routes verus; do
     if [ "$tool" = chrono-pr ] && [ -n "$fixed_pr" ]; then
@@ -90,7 +106,7 @@ for tool in chrono-distribution chrono-diagnostics chrono-pr chrono-harness chro
     elif [ "$tool" = chrono-ci ] && [ -n "$fixed_ci" ]; then
         target=$fixed_ci
     else
-        target=$("$mise" which "$tool")
+        target=$(mise_tools which "$tool")
     fi
     if [ -n "${GITHUB_PATH:-}" ]; then
         dirname "$target" >> "$GITHUB_PATH"
