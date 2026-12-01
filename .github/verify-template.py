@@ -1,5 +1,6 @@
 """Render the example's selected release and exercise its adopted files."""
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -17,6 +18,18 @@ from host_decisions import require
 
 def require_adoption(rule, observed, error, expected=None):
     require("adoption", rule, observed, error, expected)
+
+
+RELEASE_VERIFIER = re.compile(
+    rb"(?m)^(        uses: chrono-harness/chrono-harness-host-release@)([a-f0-9]{40})$"
+)
+
+
+def normalize_release_verifier(workflow):
+    pins = {match[1] for match in RELEASE_VERIFIER.findall(workflow)}
+    if len(pins) != 1:
+        raise ValueError("expected one fixed chrono-host-release reference throughout the roadmap")
+    return RELEASE_VERIFIER.sub(rb"\g<1>PIN", workflow)
 
 
 def verify(rendered):
@@ -52,12 +65,16 @@ def verify(rendered):
     for path in [".chrono-harness/install-tools.sh", ".config/mise/conf.d/.gitignore",
                  ".config/mise/conf.d/selected-chrono-harness.toml",
                  ".github/dependabot.yml", ".github/workflows/dependabot-auto-merge.yml",
-                 ".github/roadmap.cjs", ".github/workflows/issue-roadmap.yml",
+                 ".github/roadmap.cjs",
                  ".github/PULL_REQUEST_TEMPLATE.md", ".github/ISSUE_TEMPLATE/bug.yml",
                  ".github/ISSUE_TEMPLATE/documentation.yml", ".github/ISSUE_TEMPLATE/enhancement.yml",
                  ".github/ISSUE_TEMPLATE/question.yml", "docs/licenses/methodology-attribution.md", "docs/licenses/trureturing-Apache-2.0.txt"]:
         require_adoption("file", (rendered / path).read_bytes(),
                          "installed template file differs: " + path, (host / path).read_bytes())
+    roadmap = ".github/workflows/issue-roadmap.yml"
+    require_adoption("file", normalize_release_verifier((rendered / roadmap).read_bytes()),
+                     "installed template file differs: " + roadmap,
+                     normalize_release_verifier((host / roadmap).read_bytes()))
     rendered_config = tomllib.loads((rendered / manifest).read_text())
     require_adoption("local-retention", answers.get("local_check_retention"),
                      "the example uses its registered worktree maintenance")
