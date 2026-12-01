@@ -2,6 +2,15 @@ name: Installed PR client
 on:
   push:
     branches: [dev]
+  workflow_run:
+    workflows: [CodeQL]
+    types: [completed]
+    branches: [dev]
+  workflow_dispatch:
+    inputs:
+      codeql_attempt:
+        description: Landed CodeQL run ID/attempt to replay
+        required: true
   pull_request:
     branches: [dev]
     paths:
@@ -16,6 +25,7 @@ permissions:
   pull-requests: read
 jobs:
   verify:
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
     strategy:
       matrix:
         include:
@@ -42,6 +52,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: bash .chrono-harness/ci/pr-adoption.sh
   stable:
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
     name: Stable component / ${{ matrix.runner }}
     runs-on: ${{ matrix.runner }}
     strategy:
@@ -67,3 +78,88 @@ jobs:
           RECIPE: ${{ steps.component.outputs.pin }}
           BINARY: ${{ steps.component.outputs.executable }}
         run: bash .chrono-harness/ci/pr-adoption.sh "$RECIPE" "$BINARY"
+  landed:
+    name: Select the merged component update
+    if: >-
+      github.ref == 'refs/heads/dev' && (github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'))
+    runs-on: ubuntu-24.04
+    outputs:
+      sha: ${{ steps.pin.outputs.sha }}
+      action: ${{ steps.pin.outputs.action }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: chrono-harness/chrono-harness-copier
+          ref: 65abda6d16496971a543859e636d074fa6aa450f
+          persist-credentials: false
+      - name: Bind the CodeQL run to the merged Dependabot PR
+        id: merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B .github/landed_dependency.py
+      - if: steps.merge.outputs.sha != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ steps.merge.outputs.sha }}
+          fetch-depth: 2
+          path: landed
+          persist-credentials: false
+      - name: Read the action changed in this merge
+        if: steps.merge.outputs.sha != ''
+        id: pin
+        working-directory: landed
+        env:
+          EXPECTED_MERGE: ${{ steps.merge.outputs.sha }}
+          EXPECTED_BASE: ${{ steps.merge.outputs.base }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_MERGE"
+          test "$(git rev-parse HEAD^1)" = "$EXPECTED_BASE"
+          workflow=.github/workflows/pr-adoption.yml
+          read_action() {
+            git show "$1:$workflow" | sed -nE 's/^[[:space:]]*uses: chrono-harness\/chrono-harness-pr@([0-9a-f]{40})[[:space:]]*$/\1/p'
+          }
+          previous=$(read_action HEAD^1)
+          selected=$(read_action HEAD)
+          if [[ -n "$selected" && "$selected" != "$previous" ]]; then
+            [[ "$selected" =~ ^[0-9a-f]{40}$ ]]
+            printf 'sha=%s\naction=%s\n' "$EXPECTED_MERGE" "$selected" >> "$GITHUB_OUTPUT"
+          fi
+  stable-landing:
+    name: Landed stable component / ${{ matrix.runner }}
+    needs: landed
+    if: needs.landed.outputs.sha != ''
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      matrix:
+        runner: [ubuntu-24.04, macos-15]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ needs.landed.outputs.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: chrono-harness/chrono-harness-pr
+          ref: ${{ needs.landed.outputs.action }}
+          path: .component-action
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          install: false
+          cache: false
+      - name: Install the action from the merged workflow
+        id: component
+        uses: ./.component-action
+      - name: Read actual runs from the landed component commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ADOPTED_SHA: ${{ needs.landed.outputs.sha }}
+          RECIPE: ${{ steps.component.outputs.pin }}
+          BINARY: ${{ steps.component.outputs.executable }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$ADOPTED_SHA"
+          GITHUB_SHA="$ADOPTED_SHA" bash .chrono-harness/ci/pr-adoption.sh "$RECIPE" "$BINARY"
