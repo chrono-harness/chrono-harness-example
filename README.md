@@ -14,6 +14,8 @@
 
 `Installed PR client` 在修改安装配方的 PR 和 `dev` 落地后核对两平台的 `chrono-pr`。每个作业输出检出提交、实际安装的版本及摘要，并用该客户端读取已完成的 GitHub Actions 运行。重跑同一提交时可比较两次作业输出。回退单组件升级 PR 时，先核对撤销范围只包含该工具的版本、下载地址及摘要，再从回退 PR 的同一作业确认上一版。 [固定配方](.config/mise/conf.d/chrono-harness.toml) · [双平台工作流](.github/workflows/pr-adoption.yml)
 
+GitHub Actions 自动合并依赖 PR 后，工作流从 CodeQL 完成事件取回实际合并 SHA，按该提交的安装 Action 在两平台验收。重跑时在 dev 派发 `pr-adoption.yml`，`codeql_attempt` 填原落地 CodeQL 的运行号和 attempt，例如 `46540974863/1`。
+
 ## 选用完整治理示例
 
 `dev` 默认按业务变更选择检查。可选的 `profile/full` 分支在同一 Python 业务上登记七个判官、输入声明和集成证明。支持 macOS 26 arm64 和 Ubuntu 24.04 x86_64。要查看已验收配置，从本仓检出运行以下命令。
