@@ -39,5 +39,5 @@ tool_versions:
   chrono-diagnostics: stable
 dependabot_auto_merge: true
 dependabot_updates:
-- {"package-ecosystem": "github-actions", "directory": "/", "schedule": {"interval": "daily"}, "groups": {"chrono-pr": {"patterns": ["chrono-harness/chrono-harness-pr"]}, "github-actions": {"patterns": ["*"]}}}
+- {"package-ecosystem": "github-actions", "directory": "/", "schedule": {"interval": "daily"}, "cooldown": {"exclude": ["chrono-harness/chrono-harness-pr"]}, "groups": {"chrono-pr": {"patterns": ["chrono-harness/chrono-harness-pr"]}, "github-actions": {"patterns": ["*"]}}}
 - {"package-ecosystem": "pip", "directory": "/.github", "schedule": {"interval": "daily"}}
