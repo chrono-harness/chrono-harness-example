@@ -122,6 +122,9 @@ class InstallLocation(unittest.TestCase):
             )
             stub.chmod(0o755)
             log = root / "calls"
+            fixed_pr = root / "chrono-component.fixture/chrono-pr"
+            fixed_pr.parent.mkdir()
+            fixed_pr.touch(mode=0o755)
             env = {"HOME": str(root), "PATH": f"{root}{os.pathsep}{os.defpath}",
                    "CHRONO_EXAMPLE_INSTALL_ROOT": str(outside), "INSTALL_CALLS": str(log)}
             link = bins / "chrono-distribution"
@@ -129,8 +132,15 @@ class InstallLocation(unittest.TestCase):
 
             def install(**settings):
                 log.write_text("")
+                if settings.get("GITHUB_ACTIONS") and "CHRONO_CI_PR_EXECUTABLE" not in settings:
+                    settings.update(RUNNER_TEMP=str(root), CHRONO_CI_PR_EXECUTABLE=str(fixed_pr))
                 return subprocess.run(["/bin/sh", INSTALLER], cwd=checkout,
                                       env={**env, **settings}, capture_output=True)
+
+            missing = install(GITHUB_ACTIONS="true", GITHUB_JOB="detect", CHRONO_CI_PR_EXECUTABLE="")
+            self.assertNotEqual(missing.returncode, 0)
+            self.assertIn(b"missing fixed chrono-pr", missing.stderr)
+            self.assertFalse(log.read_text())
 
             result = install(GITHUB_ACTIONS="true", GITHUB_JOB="detect")
             self.assertEqual(result.returncode, 1, result.stderr)
@@ -141,6 +151,7 @@ class InstallLocation(unittest.TestCase):
             link.rmdir()
             result = install(GITHUB_ACTIONS="true", GITHUB_JOB="unit_example")
             self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual((bins / "chrono-pr").readlink(), fixed_pr)
             target = outside / link.name
             self.assertEqual(link.readlink(), target)
             inode = link.lstat().st_ino
