@@ -1,5 +1,31 @@
-_commit: v0.1.61-alpha.264
+_commit: v0.1.61-alpha.288
 _src_path: gh:chrono-harness/chrono-harness-copier
+check_landed_dependencies: false
+dependabot_auto_merge: true
+dependabot_updates:
+-   directories:
+    - /
+    - /.chrono-harness/ci/fixed-components
+    groups:
+        chrono-ci:
+            patterns:
+            - chrono-harness/chrono-harness-ci
+        chrono-host-release:
+            patterns:
+            - chrono-harness/chrono-harness-host-release
+        chrono-pr:
+            patterns:
+            - chrono-harness/chrono-harness-pr
+        github-actions:
+            patterns:
+            - '*'
+    package-ecosystem: github-actions
+    schedule:
+        interval: daily
+-   directory: /.github
+    package-ecosystem: pip
+    schedule:
+        interval: daily
 dev_branch: dev
 features:
 - cache
@@ -33,11 +59,8 @@ publisher_workflow: Release
 release_plan: {}
 repository: chrono-harness/chrono-harness-example
 required_check: Example / aggregate / pull_request
+roadmap_actions_lock: false
 strict_host_adapters: {}
 tool_install_channels: pinned
 tool_versions:
-  chrono-diagnostics: stable
-dependabot_auto_merge: true
-dependabot_updates:
-- {"package-ecosystem": "github-actions", "directories": ["/", "/.chrono-harness/ci/fixed-components"], "schedule": {"interval": "daily"}, "groups": {"chrono-ci": {"patterns": ["chrono-harness/chrono-harness-ci"]}, "chrono-pr": {"patterns": ["chrono-harness/chrono-harness-pr"]}, "chrono-host-release": {"patterns": ["chrono-harness/chrono-harness-host-release"]}, "github-actions": {"patterns": ["*"]}}}
-- {"package-ecosystem": "pip", "directory": "/.github", "schedule": {"interval": "daily"}}
+    chrono-diagnostics: stable
