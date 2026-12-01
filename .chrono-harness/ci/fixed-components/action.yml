@@ -1,5 +1,5 @@
 name: Install fixed CI components
-description: Make the verified chrono-pr executable available to CI bootstrap.
+description: Make the verified chrono-ci and chrono-pr executables available to CI bootstrap.
 runs:
   using: composite
   steps:
@@ -12,7 +12,12 @@ runs:
         export_path: false
     - id: pr-client
       uses: chrono-harness/chrono-harness-pr@3b73e4d7136a9330cbcf878a12013c2950ca3f70
+    - id: ci-client
+      uses: chrono-harness/chrono-harness-ci@578cbc6de4e40a974c1685695cb974abfe2e550a
     - shell: bash
       env:
         PR_EXECUTABLE: ${{ steps.pr-client.outputs.executable }}
-      run: printf 'CHRONO_CI_PR_EXECUTABLE=%s\n' "$PR_EXECUTABLE" >> "$GITHUB_ENV"
+        CI_EXECUTABLE: ${{ steps.ci-client.outputs.executable }}
+      run: |
+        printf 'CHRONO_CI_PR_EXECUTABLE=%s\nCHRONO_CI_EXECUTABLE=%s\n' \
+          "$PR_EXECUTABLE" "$CI_EXECUTABLE" >> "$GITHUB_ENV"

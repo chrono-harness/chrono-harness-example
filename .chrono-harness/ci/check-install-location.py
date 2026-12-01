@@ -117,7 +117,7 @@ class InstallLocation(unittest.TestCase):
             stub = root / "mise"
             stub.write_text(
                 '#!/bin/sh\n'
-                'if [ "$1" = install ]; then printf "%s\\n" "$2" >> "$INSTALL_CALLS"; fi\n'
+                'if [ "$1" = install ]; then shift; printf "%s " "$@" >> "$INSTALL_CALLS"; printf "\\n" >> "$INSTALL_CALLS"; fi\n'
                 'if [ "$1" = which ]; then printf "%s/%s\\n" "$MISE_DATA_DIR" "$2"; fi\n'
             )
             stub.chmod(0o755)
@@ -125,6 +125,9 @@ class InstallLocation(unittest.TestCase):
             fixed_pr = root / "chrono-component.fixture/chrono-pr"
             fixed_pr.parent.mkdir()
             fixed_pr.touch(mode=0o755)
+            fixed_ci = root / "chrono-component.ci/chrono-ci"
+            fixed_ci.parent.mkdir()
+            fixed_ci.touch(mode=0o755)
             env = {"HOME": str(root), "PATH": f"{root}{os.pathsep}{os.defpath}",
                    "CHRONO_EXAMPLE_INSTALL_ROOT": str(outside), "INSTALL_CALLS": str(log)}
             link = bins / "chrono-distribution"
@@ -132,47 +135,70 @@ class InstallLocation(unittest.TestCase):
 
             def install(**settings):
                 log.write_text("")
-                if settings.get("GITHUB_ACTIONS") and "CHRONO_CI_PR_EXECUTABLE" not in settings:
-                    settings.update(RUNNER_TEMP=str(root), CHRONO_CI_PR_EXECUTABLE=str(fixed_pr))
+                if settings.get("GITHUB_ACTIONS"):
+                    settings.setdefault("RUNNER_TEMP", str(root))
+                    settings.setdefault("CHRONO_CI_PR_EXECUTABLE", str(fixed_pr))
+                    settings.setdefault("CHRONO_CI_EXECUTABLE", str(fixed_ci))
                 return subprocess.run(["/bin/sh", INSTALLER], cwd=checkout,
                                       env={**env, **settings}, capture_output=True)
+
+            def installed_commands():
+                return [line.split() for line in log.read_text().splitlines()]
 
             missing = install(GITHUB_ACTIONS="true", GITHUB_JOB="detect", CHRONO_CI_PR_EXECUTABLE="")
             self.assertNotEqual(missing.returncode, 0)
             self.assertIn(b"missing fixed chrono-pr", missing.stderr)
             self.assertFalse(log.read_text())
 
+            missing = install(GITHUB_ACTIONS="true", GITHUB_JOB="unit_harness", CHRONO_CI_EXECUTABLE="")
+            self.assertNotEqual(missing.returncode, 0)
+            self.assertIn(b"missing fixed chrono-ci", missing.stderr)
+            self.assertFalse(log.read_text())
+
+            invalid = install(GITHUB_ACTIONS="true", GITHUB_JOB="detect", CHRONO_CI_EXECUTABLE=str(fixed_pr))
+            self.assertEqual(invalid.returncode, 1, invalid.stderr)
+            self.assertIn(b"Invalid verified chrono-ci path", invalid.stderr)
+            self.assertFalse(log.read_text())
+
             result = install(GITHUB_ACTIONS="true", GITHUB_JOB="detect")
             self.assertEqual(result.returncode, 1, result.stderr)
             self.assertIn(b"already exists", result.stderr)
             self.assertEqual(list(link.iterdir()), [])
-            self.assertEqual(log.read_text().splitlines(), ["http:chrono-distribution"])
+            self.assertEqual(installed_commands()[0][0], "http:chrono-distribution")
 
             link.rmdir()
             result = install(GITHUB_ACTIONS="true", GITHUB_JOB="unit_example")
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual((bins / "chrono-pr").readlink(), fixed_pr)
+            self.assertEqual((bins / "chrono-ci").readlink(), fixed_ci)
+            self.assertNotIn("http:chrono-pr", installed_commands()[0])
+            self.assertNotIn("http:chrono-ci", installed_commands()[0])
             target = outside / link.name
             self.assertEqual(link.readlink(), target)
             inode = link.lstat().st_ino
             result = install(GITHUB_ACTIONS="true", GITHUB_JOB="unit_harness")
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(link.lstat().st_ino, inode)
-            self.assertEqual(log.read_text().splitlines(), ["rust", "http:chrono-distribution"])
+            self.assertEqual(installed_commands()[0], ["rust"])
+            self.assertEqual(installed_commands()[1][0], "http:chrono-distribution")
 
             link.unlink()
             link.symlink_to(root / "old")
             result = install()
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(link.readlink(), target)
-            self.assertEqual(log.read_text().splitlines(), ["rust", "http:chrono-distribution"])
+            self.assertEqual(installed_commands()[0], ["rust"])
+            self.assertEqual(installed_commands()[1][0], "http:chrono-distribution")
+            self.assertIn("http:chrono-pr", installed_commands()[1])
+            self.assertIn("http:chrono-ci", installed_commands()[1])
+            self.assertEqual((bins / "chrono-ci").readlink(), outside / "chrono-ci")
 
             link.unlink()
             link.write_text("existing file")
             result = install(GITHUB_ACTIONS="true", GITHUB_JOB="aggregate")
             self.assertEqual(result.returncode, 1, result.stderr)
             self.assertEqual(link.read_text(), "existing file")
-            self.assertEqual(log.read_text().splitlines(), ["http:chrono-distribution"])
+            self.assertEqual(installed_commands()[0][0], "http:chrono-distribution")
 
 
 class ContextArchive(unittest.TestCase):

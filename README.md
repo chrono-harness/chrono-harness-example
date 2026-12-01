@@ -1,8 +1,10 @@
 # chrono-harness-example
 
-## 用 Dependabot 更新稳定版 chrono-pr
+## 用 Dependabot 更新 CI 组件
 
 稳定版验收作业使用 `chrono-harness/chrono-harness-pr@完整提交` 安装组件。该 Action 的提交固定两个平台的下载地址和 SHA-256，实际下载对应平台的命令，校验后运行。Dependabot 使用本仓已启用的 `github-actions` 生态向 `dev` 提交新 SHA。回退该引用即可恢复旧版本；原有发行晋升路径仍单独验证预览。
+
+聚合 CI 从 `.chrono-harness/ci/fixed-components/action.yml` 的固定 Action 提交安装 `chrono-ci`。安装步骤校验二进制的 SHA-256，启动器使用已校验的路径，工具登记会报告它实际运行的版本。Dependabot 更新这条 Action 引用后，普通 PR 检查就会用候选版本执行检测、验证单元与汇总。本地运行的固定配方见 `.config/mise/conf.d/chrono-harness.toml`。
 
 这是一个独立的 Python 宿主。修改 message.py、check.py 或 message.txt 会触发 example 单元。修改 CI 配置会触发 harness 单元。GitHub Actions 用聚合检查报告结果，单元证据保留 1 天，聚合产物使用仓库的 GitHub Actions 保留期。
 
