@@ -6,6 +6,7 @@ root = Path(__file__).parent
 greeting = run_path(str(root / "message.py"))["greeting"]
 cases = run_path(str(root / ".chrono-harness/ci/host_decisions.py"))["BUSINESS_CASES"]
 
-assert greeting(Path("message.txt").read_text()) == "hello"
-for text, expected in cases:
-    assert greeting(text) == expected, (text, expected)
+for text, expected in [(Path("message.txt").read_text(), "hello"), *cases]:
+    actual = greeting(text)
+    if actual != expected:
+        raise SystemExit(f"greeting({text!r}): expected {expected!r}, got {actual!r}")
