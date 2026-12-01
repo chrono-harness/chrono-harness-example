@@ -4,6 +4,9 @@ updates:
     - /
     - /.chrono-harness/ci/fixed-components
     groups:
+      chrono-ci:
+        patterns:
+        - chrono-harness/chrono-harness-ci
       chrono-host-release:
         patterns:
         - chrono-harness/chrono-harness-host-release
