@@ -114,10 +114,18 @@ class InstallLocation(unittest.TestCase):
             bins.mkdir(parents=True)
             outside = root / "tools"
             outside.mkdir()
+            pin = checkout / ".config/mise/conf.d/chrono-harness.toml"
+            pin.parent.mkdir(parents=True)
+            release_url = "https://github.com/chrono-harness/tool/releases/download/v1.0.0/tool-linux-x86_64"
+            asset_checksum = "sha256:" + "a" * 64
+            recipe = f'linux-x64 = {{ url = "{release_url}", checksum = "{asset_checksum}" }}\n'
+            pin.write_text(recipe)
+            used_recipe = root / "used-recipe"
             stub = root / "mise"
             stub.write_text(
                 '#!/bin/sh\n'
-                'if [ "$1" = install ]; then shift; printf "%s " "$@" >> "$INSTALL_CALLS"; printf "\\n" >> "$INSTALL_CALLS"; fi\n'
+                'if [ "$1" = install ]; then shift; printf "%s " "$@" >> "$INSTALL_CALLS"; printf "\\n" >> "$INSTALL_CALLS"; '
+                'if [ -f mise.toml ]; then cat mise.toml > "$INSTALL_RECIPE"; fi; fi\n'
                 'if [ "$1" = which ]; then printf "%s/%s\\n" "$MISE_DATA_DIR" "$2"; fi\n'
             )
             stub.chmod(0o755)
@@ -129,12 +137,14 @@ class InstallLocation(unittest.TestCase):
             fixed_ci.parent.mkdir()
             fixed_ci.touch(mode=0o755)
             env = {"HOME": str(root), "PATH": f"{root}{os.pathsep}{os.defpath}",
-                   "CHRONO_EXAMPLE_INSTALL_ROOT": str(outside), "INSTALL_CALLS": str(log)}
+                   "CHRONO_EXAMPLE_INSTALL_ROOT": str(outside), "INSTALL_CALLS": str(log),
+                   "INSTALL_RECIPE": str(used_recipe)}
             link = bins / "chrono-distribution"
             link.mkdir()
 
             def install(**settings):
                 log.write_text("")
+                used_recipe.unlink(missing_ok=True)
                 if settings.get("GITHUB_ACTIONS"):
                     settings.setdefault("RUNNER_TEMP", str(root))
                     settings.setdefault("CHRONO_CI_PR_EXECUTABLE", str(fixed_pr))
@@ -173,6 +183,10 @@ class InstallLocation(unittest.TestCase):
             self.assertEqual((bins / "chrono-ci").readlink(), fixed_ci)
             self.assertNotIn("http:chrono-pr", installed_commands()[0])
             self.assertNotIn("http:chrono-ci", installed_commands()[0])
+            self.assertRegex(used_recipe.read_text(), release_url + r"\?request=example-mise\.\w+")
+            self.assertIn(asset_checksum, used_recipe.read_text())
+            self.assertEqual(pin.read_text(), recipe)
+            self.assertFalse(list(root.glob("example-mise.*")))
             target = outside / link.name
             self.assertEqual(link.readlink(), target)
             inode = link.lstat().st_ino
@@ -192,6 +206,7 @@ class InstallLocation(unittest.TestCase):
             self.assertIn("http:chrono-pr", installed_commands()[1])
             self.assertIn("http:chrono-ci", installed_commands()[1])
             self.assertEqual((bins / "chrono-ci").readlink(), outside / "chrono-ci")
+            self.assertFalse(used_recipe.exists())
 
             link.unlink()
             link.write_text("existing file")
