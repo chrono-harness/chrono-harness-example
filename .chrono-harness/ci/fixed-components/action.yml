@@ -1,5 +1,5 @@
 name: Install fixed CI components
-description: Make the verified chrono-ci and chrono-pr executables available to CI bootstrap.
+description: Provide verified executables to the registered CI bootstrap.
 runs:
   using: composite
   steps:
@@ -14,10 +14,26 @@ runs:
       uses: chrono-harness/chrono-harness-pr@3b73e4d7136a9330cbcf878a12013c2950ca3f70
     - id: ci-client
       uses: chrono-harness/chrono-harness-ci@578cbc6de4e40a974c1685695cb974abfe2e550a
+    - id: diagnostics
+      uses: chrono-harness/chrono-harness-diagnostics@69420be70dce719a06691651bb0e136e5dc931c6
+    - id: distribution
+      uses: chrono-harness/chrono-harness-distribution@7af1a6e7bb74af4a3b01dfc0f4f496965e539f0d
+    - id: runner
+      uses: chrono-harness/chrono-harness-runner@d1909ebe0b06154b874f38e6f8813dd0f3ea2247
+    - id: worktree
+      uses: chrono-harness/chrono-harness-worktree@e4bcc263331d3c0b5e9573093ae8b836f24dacc9
     - shell: bash
       env:
         PR_EXECUTABLE: ${{ steps.pr-client.outputs.executable }}
         CI_EXECUTABLE: ${{ steps.ci-client.outputs.executable }}
+        DIAGNOSTICS_EXECUTABLE: ${{ steps.diagnostics.outputs.executable }}
+        DISTRIBUTION_EXECUTABLE: ${{ steps.distribution.outputs.executable }}
+        RUNNER_EXECUTABLE: ${{ steps.runner.outputs.executable }}
+        WORKTREE_EXECUTABLE: ${{ steps.worktree.outputs.executable }}
       run: |
-        printf 'CHRONO_CI_PR_EXECUTABLE=%s\nCHRONO_CI_EXECUTABLE=%s\n' \
-          "$PR_EXECUTABLE" "$CI_EXECUTABLE" >> "$GITHUB_ENV"
+        printf 'CHRONO_CI_PR_EXECUTABLE=%s\n' "$PR_EXECUTABLE" >> "$GITHUB_ENV"
+        printf 'CHRONO_CI_EXECUTABLE=%s\n' "$CI_EXECUTABLE" >> "$GITHUB_ENV"
+        printf 'CHRONO_CI_DIAGNOSTICS_EXECUTABLE=%s\n' "$DIAGNOSTICS_EXECUTABLE" >> "$GITHUB_ENV"
+        printf 'CHRONO_CI_DISTRIBUTION_EXECUTABLE=%s\n' "$DISTRIBUTION_EXECUTABLE" >> "$GITHUB_ENV"
+        printf 'CHRONO_CI_RUNNER_EXECUTABLE=%s\n' "$RUNNER_EXECUTABLE" >> "$GITHUB_ENV"
+        printf 'CHRONO_CI_WORKTREE_EXECUTABLE=%s\n' "$WORKTREE_EXECUTABLE" >> "$GITHUB_ENV"

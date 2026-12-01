@@ -7,12 +7,24 @@ updates:
       chrono-ci:
         patterns:
         - chrono-harness/chrono-harness-ci
+      chrono-diagnostics:
+        patterns:
+        - chrono-harness/chrono-harness-diagnostics
+      chrono-distribution:
+        patterns:
+        - chrono-harness/chrono-harness-distribution
+      chrono-harness:
+        patterns:
+        - chrono-harness/chrono-harness-runner
       chrono-host-release:
         patterns:
         - chrono-harness/chrono-harness-host-release
       chrono-pr:
         patterns:
         - chrono-harness/chrono-harness-pr
+      chrono-worktree:
+        patterns:
+        - chrono-harness/chrono-harness-worktree
       github-actions:
         patterns:
         - '*'
