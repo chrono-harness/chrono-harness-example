@@ -2,12 +2,12 @@ version: 2
 updates:
   - directory: /
     groups:
-      chrono-pr:
-        patterns:
-        - chrono-harness/chrono-harness-pr
       chrono-host-release:
         patterns:
         - chrono-harness/chrono-harness-host-release
+      chrono-pr:
+        patterns:
+        - chrono-harness/chrono-harness-pr
       github-actions:
         patterns:
         - '*'
