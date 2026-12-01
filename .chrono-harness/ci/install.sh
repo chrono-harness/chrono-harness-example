@@ -53,30 +53,42 @@ esac
 if [ "${GITHUB_ACTIONS:-}" = true ]; then
     export MISE_TRUSTED_CONFIG_PATHS="$PWD"
 fi
-# Only the harness unit compiles the installed Verus root.
-if [ "$install_rust" = 1 ]; then
-    "$mise" install rust
-fi
-set -- http:chrono-distribution http:chrono-diagnostics http:chrono-harness http:chrono-ci http:chrono-judge-ci http:chrono-worktree http:chrono-judge-registration http:chrono-judge-projects http:chrono-judge-filemap http:chrono-judge-routes http:verus
+set -- http:chrono-distribution http:chrono-diagnostics http:chrono-harness http:chrono-judge-ci http:chrono-worktree http:chrono-judge-registration http:chrono-judge-projects http:chrono-judge-filemap http:chrono-judge-routes http:verus
 fixed_pr=${CHRONO_CI_PR_EXECUTABLE:-}
+fixed_ci=${CHRONO_CI_EXECUTABLE:-}
 if [ "${GITHUB_ACTIONS:-}" = true ]; then
     : "${fixed_pr:?missing fixed chrono-pr from the installation Action}"
+    : "${fixed_ci:?missing fixed chrono-ci from the installation Action}"
 fi
+validate_fixed_path() {
+    case "$1" in
+        "${RUNNER_TEMP:?missing runner temp}"/chrono-component.*/"$2")
+            test -x "$1"
+            ;;
+        *) printf 'Invalid verified %s path\n' "$2" >&2; return 1;;
+    esac
+}
 if [ -z "$fixed_pr" ]; then
     set -- "$@" http:chrono-pr
 else
-    case "$fixed_pr" in
-        "${RUNNER_TEMP:?missing runner temp}"/chrono-component.*/chrono-pr)
-            test -x "$fixed_pr"
-            ;;
-        *) echo 'Invalid verified chrono-pr path' >&2; exit 1;;
-    esac
+    validate_fixed_path "$fixed_pr" chrono-pr
+fi
+if [ -z "$fixed_ci" ]; then
+    set -- "$@" http:chrono-ci
+else
+    validate_fixed_path "$fixed_ci" chrono-ci
+fi
+# Only the harness unit compiles the installed Verus root.
+if [ "$install_rust" = 1 ]; then
+    "$mise" install rust
 fi
 "$mise" install "$@"
 mkdir -p .chrono-harness/bin
 for tool in chrono-distribution chrono-diagnostics chrono-pr chrono-harness chrono-ci chrono-judge-ci chrono-worktree chrono-judge-registration chrono-judge-projects chrono-judge-filemap chrono-judge-routes verus; do
     if [ "$tool" = chrono-pr ] && [ -n "$fixed_pr" ]; then
         target=$fixed_pr
+    elif [ "$tool" = chrono-ci ] && [ -n "$fixed_ci" ]; then
+        target=$fixed_ci
     else
         target=$("$mise" which "$tool")
     fi
