@@ -13,6 +13,18 @@ updates:
       chrono-pr:
         patterns:
         - chrono-harness/chrono-harness-pr
+      chrono-diagnostics:
+        patterns:
+        - chrono-harness/chrono-harness-diagnostics
+      chrono-distribution:
+        patterns:
+        - chrono-harness/chrono-harness-distribution
+      chrono-harness:
+        patterns:
+        - chrono-harness/chrono-harness-runner
+      chrono-worktree:
+        patterns:
+        - chrono-harness/chrono-harness-worktree
       github-actions:
         patterns:
         - '*'
