@@ -71,7 +71,7 @@ jobs:
           install: false
       - name: Install the fixed stable component
         id: component
-        uses: chrono-harness/chrono-harness-pr@3b73e4d7136a9330cbcf878a12013c2950ca3f70
+        uses: chrono-harness/chrono-harness-pr@ede752fa15743e80ef2acdbc5862efaa4dbcdd8a
       - name: Read actual runs with the installed stable component
         env:
           GH_TOKEN: ${{ github.token }}
