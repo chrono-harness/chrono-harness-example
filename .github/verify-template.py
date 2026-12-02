@@ -113,7 +113,26 @@ def install_diagnostics(rendered):
     env.pop("CHRONO_TOOL_CHANNEL", None)
     command = ["sh", ".chrono-harness/install-tools.sh"]
     receipt = rendered / ".chrono-harness/state/tool-selection/versions.toml"
-    subprocess.run(command, cwd=rendered, env={**env, "CHRONO_TOOL_CHANNEL": "v" + version}, check=True)
+    recipe = config_dir / "chrono-harness.toml"
+    fixed_env = {**env, "CHRONO_CI_FIXED_PINS": str(recipe)}
+    subprocess.run(command, cwd=rendered, env=fixed_env, check=True)
+    fixed_receipt = receipt.read_bytes()
+    selected = tomllib.loads(fixed_receipt.decode())
+    require_adoption("exact-names", sorted(selected), "the fixed recipe installed unexpected tools")
+    require_adoption("exact-version", selected["chrono-diagnostics"][0],
+                     "the installer did not use the fixed diagnostics recipe", version)
+
+    bad_recipe = rendered / "invalid-checksums.toml"
+    invalid = recipe.read_text()
+    for platform in tools[tool]["platforms"].values():
+        invalid = invalid.replace(platform["checksum"], "sha256:" + "0" * 64)
+    bad_recipe.write_text(invalid)
+    bad_env = {**env, "CHRONO_CI_FIXED_PINS": str(bad_recipe)}
+    rejected = subprocess.run(command, cwd=rendered, env=bad_env, capture_output=True, text=True)
+    if rejected.returncode == 0 or "SHA-256 mismatch for " not in rejected.stderr:
+        raise ValueError(f"expected a diagnostics checksum mismatch, got {rejected.returncode}: {rejected.stderr}")
+    require_adoption("file", receipt.read_bytes(), "a rejected recipe changed the tool selection", fixed_receipt)
+    subprocess.run(command, cwd=rendered, env={**bad_env, "CHRONO_TOOL_CHANNEL": "v" + version}, check=True)
     observed = tomllib.loads(receipt.read_text())
     error = "the exact override did not resolve the selected diagnostics release"
     require_adoption("exact-names", sorted(observed), error)
