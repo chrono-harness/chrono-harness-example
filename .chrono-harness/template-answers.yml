@@ -1,4 +1,4 @@
-_commit: v0.1.63-alpha.322
+_commit: v0.1.64-alpha.325
 _src_path: gh:chrono-harness/chrono-harness-copier
 check_landed_dependencies: false
 dependabot_auto_merge: true
@@ -10,12 +10,6 @@ dependabot_updates:
         chrono-ci:
             patterns:
             - chrono-harness/chrono-harness-ci
-        chrono-host-release:
-            patterns:
-            - chrono-harness/chrono-harness-host-release
-        chrono-pr:
-            patterns:
-            - chrono-harness/chrono-harness-pr
         chrono-diagnostics:
             patterns:
             - chrono-harness/chrono-harness-diagnostics
@@ -25,9 +19,9 @@ dependabot_updates:
         chrono-harness:
             patterns:
             - chrono-harness/chrono-harness-runner
-        chrono-worktree:
+        chrono-host-release:
             patterns:
-            - chrono-harness/chrono-harness-worktree
+            - chrono-harness/chrono-harness-host-release
         chrono-judge-ci:
             patterns:
             - chrono-harness/chrono-harness-judge-ci
@@ -43,6 +37,12 @@ dependabot_updates:
         chrono-judge-routes:
             patterns:
             - chrono-harness/chrono-harness-judge-routes
+        chrono-pr:
+            patterns:
+            - chrono-harness/chrono-harness-pr
+        chrono-worktree:
+            patterns:
+            - chrono-harness/chrono-harness-worktree
         github-actions:
             patterns:
             - '*'
