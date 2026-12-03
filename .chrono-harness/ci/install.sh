@@ -16,7 +16,7 @@ ci_install_choice() {
 
 # Resolve and reject storage before any install or link changes.
 decision_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-observed=$(python3 -B "$decision_dir/host_decisions.py")
+observed=$(python3 -B "$decision_dir/host_decisions.py" "$@")
 newline='
 '
 policy=${observed%%"$newline"*}

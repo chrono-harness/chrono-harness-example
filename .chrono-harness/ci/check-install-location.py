@@ -156,7 +156,7 @@ class InstallLocation(unittest.TestCase):
             link = bins / "verus"
             link.mkdir()
 
-            def install(**settings):
+            def install(*options, **settings):
                 log.write_text("")
                 used_recipe.unlink(missing_ok=True)
                 if settings.get("GITHUB_ACTIONS"):
@@ -165,7 +165,7 @@ class InstallLocation(unittest.TestCase):
                     settings.setdefault("CHRONO_CI_EXECUTABLE", str(fixed_ci))
                     for key, path in fixed_tools.items():
                         settings.setdefault(f"CHRONO_CI_{key}_EXECUTABLE", str(path))
-                return subprocess.run(["/bin/sh", INSTALLER], cwd=checkout,
+                return subprocess.run(["/bin/sh", INSTALLER, *options], cwd=checkout,
                                       env={**env, **settings}, capture_output=True)
 
             def installed_commands():
@@ -193,7 +193,7 @@ class InstallLocation(unittest.TestCase):
             self.assertIn("http:verus", installed_commands()[0])
 
             link.rmdir()
-            result = install(GITHUB_ACTIONS="true", GITHUB_JOB="unit_example")
+            result = install(GITHUB_ACTIONS="true", GITHUB_JOB="unit_harness")
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual((bins / "chrono-pr").readlink(), fixed_pr)
             self.assertEqual((bins / "chrono-ci").readlink(), fixed_ci)
@@ -209,7 +209,7 @@ class InstallLocation(unittest.TestCase):
             target = outside / link.name
             self.assertEqual(link.readlink(), target)
             inode = link.lstat().st_ino
-            result = install(GITHUB_ACTIONS="true", GITHUB_JOB="unit_harness")
+            result = install("--with-rust", GITHUB_ACTIONS="true", GITHUB_JOB="different_name")
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(link.lstat().st_ino, inode)
             self.assertEqual(installed_commands()[0], ["rust"])
