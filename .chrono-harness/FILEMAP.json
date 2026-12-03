@@ -33,7 +33,7 @@
     },
     {
       "path": "message.py",
-      "owner": "host",
+      "owner": "message",
       "surface": "product",
       "cost": "unmeasured",
       "edges": [
@@ -58,7 +58,7 @@
     },
     {
       "path": "check.py",
-      "owner": "host",
+      "owner": "example",
       "surface": "product",
       "cost": "unmeasured",
       "edges": [
@@ -190,7 +190,7 @@
     },
     {
       "path": ".chrono-harness/ci/install.sh",
-      "owner": "host",
+      "owner": "installer",
       "surface": "product",
       "cost": "unmeasured",
       "edges": [
@@ -211,7 +211,7 @@
     },
     {
       "path": ".chrono-harness/ci/check-install-location.py",
-      "owner": "host",
+      "owner": "harness",
       "surface": "product",
       "cost": "unmeasured",
       "edges": [
