@@ -54,7 +54,7 @@ if [ "${GITHUB_ACTIONS:-}" = true ]; then
     export MISE_TRUSTED_CONFIG_PATHS="$PWD"
 fi
 # Use the Action outputs in hosted CI and the mise declarations for local checks.
-tools='chrono-distribution chrono-diagnostics chrono-pr chrono-harness chrono-ci chrono-judge-ci chrono-worktree chrono-judge-registration chrono-judge-projects chrono-judge-filemap chrono-judge-routes verus'
+tools='chrono-distribution chrono-diagnostics chrono-pr chrono-harness chrono-ci chrono-judge-ci chrono-worktree chrono-judge-registration chrono-judge-projects chrono-judge-filemap chrono-judge-routes chrono-inputs chrono-judge-cost chrono-judge-mixed chrono-judge-workflow verus'
 if [ "$hosted" = 1 ]; then
     : "${CHRONO_CI_PR_EXECUTABLE:?missing fixed chrono-pr from the installation Action}"
     : "${CHRONO_CI_EXECUTABLE:?missing fixed chrono-ci from the installation Action}"
