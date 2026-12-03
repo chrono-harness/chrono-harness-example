@@ -7,27 +7,6 @@ from functools import cache
 from pathlib import Path
 
 
-# Temporary downstream input observation for the two registered example jobs.
-def report_runtime_inputs():
-    modules = tuple(sys.modules.values())
-    import hashlib
-    files = {}
-    for module in modules:
-        source = getattr(module, "__file__", None)
-        if source:
-            path = Path(source)
-            if path.is_file() and not path.is_relative_to(Path.cwd()):
-                files[str(path)] = path
-    executable = Path(sys.executable)
-    files[str(executable)] = executable
-    for name, path in sorted(files.items()):
-        print(json.dumps({"path": name, "resolved": str(path.resolve()), "length": path.stat().st_size,
-                          "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}))
-    print(json.dumps({"interpreter": sys.executable, "version": sys.version,
-                      "prefix": sys.base_prefix}))
-
-
-
 SOURCE = Path(__file__).with_name("installer_storage.rs")
 
 
