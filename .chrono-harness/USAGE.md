@@ -16,7 +16,7 @@
 
 ## 本仓验证
 
-业务实现位于 [`message.py`](../message.py)，验收用例位于 [`check.py`](../check.py)。修改业务后运行 `python3 -B check.py`。修改 CI 登记后运行 `sh .chrono-harness/ci/install.sh` 和 `.chrono-harness/bin/chrono-ci verify --host-root . --config .chrono-harness/ci/units.json`。安装目录的测试入口是 `python3 -B .chrono-harness/ci/check-install-location.py`。
+在已登记的开发工作树中运行 `sh .chrono-harness/ci/install.sh` 安装工具，再运行 `.chrono-harness/bin/chrono-harness check`。七项判官按变更选择 [业务检查](../check.py) 和 [安装器测试](ci/check-install-location.py)。CI 在 Ubuntu 的 example 和 harness 两个单元运行同一入口，汇总作业读取两个单元的原始报告。
 
 本仓的 chrono-diagnostics 跟随最新正式版；其他命令使用本仓固定配方。每次运行 `mise run harness-setup` 都重新解析 diagnostics 的正式通道。
 

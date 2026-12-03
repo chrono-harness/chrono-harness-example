@@ -11,27 +11,33 @@ runs:
         add_shims_to_path: false
         export_path: false
     - id: pr-client
-      uses: chrono-harness/chrono-harness-pr@3b73e4d7136a9330cbcf878a12013c2950ca3f70
+      uses: chrono-harness/chrono-harness-pr@c7c153f80fdc7dd5db7e28b1182f9467131b37c8
     - id: ci-client
-      uses: chrono-harness/chrono-harness-ci@578cbc6de4e40a974c1685695cb974abfe2e550a
+      shell: bash
+      run: |
+        export MISE_TRUSTED_CONFIG_PATHS="$GITHUB_WORKSPACE"
+        mise install http:chrono-ci
+        directory=$(mktemp -d "$RUNNER_TEMP/chrono-component.XXXXXXXX")
+        install -m 700 "$(mise which chrono-ci)" "$directory/chrono-ci"
+        printf 'executable=%s/chrono-ci\n' "$directory" >> "$GITHUB_OUTPUT"
     - id: diagnostics
-      uses: chrono-harness/chrono-harness-diagnostics@69420be70dce719a06691651bb0e136e5dc931c6
+      uses: chrono-harness/chrono-harness-diagnostics@d4e99ea00dc68209104bf9bebbcd4d59a396554a
     - id: distribution
-      uses: chrono-harness/chrono-harness-distribution@7af1a6e7bb74af4a3b01dfc0f4f496965e539f0d
+      uses: chrono-harness/chrono-harness-distribution@b96aad48ff00023347be1f48e95ddb645f801158
     - id: runner
-      uses: chrono-harness/chrono-harness-runner@2a40743655d242b72668eff5677afdcb8ec2bfed
+      uses: chrono-harness/chrono-harness-runner@dc1ae2f6506047dc34bca23a9a5250c68517aadd
     - id: worktree
-      uses: chrono-harness/chrono-harness-worktree@e4bcc263331d3c0b5e9573093ae8b836f24dacc9
+      uses: chrono-harness/chrono-harness-worktree@0253f6cdc6a260112b7eb9bff2ca21bbcbf7f784
     - id: judge-ci
       uses: chrono-harness/chrono-harness-judge-ci@0e601dc5d8ed1ff31f28996eaf3fcfea2c1c46d7
     - id: judge-filemap
-      uses: chrono-harness/chrono-harness-judge-filemap@5539dbb47a5bb9a4062e2950ca456cac87947987
+      uses: chrono-harness/chrono-harness-judge-filemap@b5a5da0a9d10264d0a9f23fa6d36e9b5cb5a0cc3
     - id: judge-projects
-      uses: chrono-harness/chrono-harness-judge-projects@67e5a4dcdcc0ee7b4183e80a10c90d4b7f38359d
+      uses: chrono-harness/chrono-harness-judge-projects@9073de94ee004271f2181fddea56a4306747e876
     - id: judge-registration
       uses: chrono-harness/chrono-harness-judge-registration@6a3dc233173f77af5e5bb5a0001547aaddd163e2
     - id: judge-routes
-      uses: chrono-harness/chrono-harness-judge-routes@27876a5fabef78037bc07ae7c6dd72d23b2cc76e
+      uses: chrono-harness/chrono-harness-judge-routes@354056a4ab5aba498f03aace6ec82e795ce5afcb
     - shell: bash
       env:
         PR_EXECUTABLE: ${{ steps.pr-client.outputs.executable }}
@@ -57,3 +63,4 @@ runs:
         printf 'CHRONO_CI_JUDGE_PROJECTS_EXECUTABLE=%s\n' "$JUDGE_PROJECTS_EXECUTABLE" >> "$GITHUB_ENV"
         printf 'CHRONO_CI_JUDGE_REGISTRATION_EXECUTABLE=%s\n' "$JUDGE_REGISTRATION_EXECUTABLE" >> "$GITHUB_ENV"
         printf 'CHRONO_CI_JUDGE_ROUTES_EXECUTABLE=%s\n' "$JUDGE_ROUTES_EXECUTABLE" >> "$GITHUB_ENV"
+        printf '%s\n' "$GITHUB_WORKSPACE/.chrono-harness/bin" >> "$GITHUB_PATH"

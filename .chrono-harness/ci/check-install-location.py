@@ -209,11 +209,15 @@ class InstallLocation(unittest.TestCase):
             target = outside / link.name
             self.assertEqual(link.readlink(), target)
             inode = link.lstat().st_ino
-            result = install("--with-rust", GITHUB_ACTIONS="true", GITHUB_JOB="different_name")
+            for argument in ("--with-rust", "--with-rust=true"):
+                result = install(argument, GITHUB_ACTIONS="true", GITHUB_JOB="different_name")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(link.lstat().st_ino, inode)
+                self.assertEqual(installed_commands()[0], ["rust"])
+                self.assertIn("http:verus", installed_commands()[1])
+            result = install("--with-rust=false", GITHUB_ACTIONS="true")
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual(link.lstat().st_ino, inode)
-            self.assertEqual(installed_commands()[0], ["rust"])
-            self.assertIn("http:verus", installed_commands()[1])
+            self.assertNotIn(["rust"], installed_commands())
 
             link.unlink()
             link.symlink_to(root / "old")
