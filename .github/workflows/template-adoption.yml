@@ -11,6 +11,7 @@ on:
       - .config/mise/conf.d/.gitignore
       - .config/mise/conf.d/chrono-harness.toml
       - .config/mise/conf.d/selected-chrono-harness.toml
+      - .github/workflows/dependabot-auto-merge.yml
       - .github/workflows/template-adoption.yml
       - .chrono-harness/template-answers.yml
       - .github/ISSUE_TEMPLATE/**
