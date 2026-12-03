@@ -649,7 +649,13 @@
       }
     }
   ],
-  "project_edges": [],
+  "project_edges": [
+    {
+      "kind": "runtime-input",
+      "from": "environment:GITHUB_JOB",
+      "to": "operation:prepare.check.ci"
+    }
+  ],
   "cost_models": {
     "unmeasured": {
       "cpu_ms": null,
