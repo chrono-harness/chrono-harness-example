@@ -123,9 +123,6 @@ for tool in $tools; do
     if [ -z "$target" ]; then
         target=$(mise_tools which "$tool")
     fi
-    if [ -n "${GITHUB_PATH:-}" ]; then
-        dirname "$target" >> "$GITHUB_PATH"
-    fi
     link=.chrono-harness/bin/$tool
     symlink=0
     same_target=0
