@@ -13,13 +13,7 @@ runs:
     - id: pr-client
       uses: chrono-harness/chrono-harness-pr@c7c153f80fdc7dd5db7e28b1182f9467131b37c8
     - id: ci-client
-      shell: bash
-      run: |
-        export MISE_TRUSTED_CONFIG_PATHS="$GITHUB_WORKSPACE"
-        mise install http:chrono-ci
-        directory=$(mktemp -d "$RUNNER_TEMP/chrono-component.XXXXXXXX")
-        install -m 700 "$(mise which chrono-ci)" "$directory/chrono-ci"
-        printf 'executable=%s/chrono-ci\n' "$directory" >> "$GITHUB_OUTPUT"
+      uses: chrono-harness/chrono-harness-ci@499502d09a8b8bb5e675450e6b79bf6821980d52
     - id: diagnostics
       uses: chrono-harness/chrono-harness-diagnostics@d4e99ea00dc68209104bf9bebbcd4d59a396554a
     - id: distribution
