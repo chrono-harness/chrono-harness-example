@@ -97,6 +97,8 @@ if __name__ == "__main__":
     # The suffix preserves a trailing newline in a directory passed through sh.
     data = storage()
     hosted = os.environ.get("GITHUB_ACTIONS") == "true"
-    harness = os.environ.get("GITHUB_JOB") == "unit_harness"
-    print(RUST[2 * hosted + harness], LINKS)
+    if sys.argv[1:] not in ([], ["--with-rust"]):
+        raise SystemExit("expected an optional --with-rust")
+    needs_rust = bool(sys.argv[1:])
+    print(RUST[2 * hosted + needs_rust], LINKS)
     print(data, end=".")

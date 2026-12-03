@@ -110,7 +110,7 @@ jobs:
       - name: Bootstrap registered tools
         shell: bash
         run: |
-          '/bin/sh' '.chrono-harness/ci/install.sh'
+          '/bin/sh' '.chrono-harness/ci/install.sh' '--with-rust'
       - name: Canonical harness check
         shell: bash
         env:

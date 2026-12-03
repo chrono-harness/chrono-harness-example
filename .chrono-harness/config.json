@@ -87,6 +87,16 @@
     "status": "incomplete",
     "unresolved": [
       "This scoped example does not enable full governance or claim complete external input closure."
+    ],
+    "bindings": [
+      {
+        "id": "ci-input-acquisition",
+        "consumer": "operation:prepare.check.ci",
+        "kind": "runtime-input",
+        "inputs": [
+          "environment:GITHUB_JOB"
+        ]
+      }
     ]
   },
   "tools": [
