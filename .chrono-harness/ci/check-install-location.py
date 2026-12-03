@@ -294,4 +294,7 @@ class Adoption(unittest.TestCase):
 
 
 if __name__ == "__main__":
+    import atexit
+    from host_decisions import report_runtime_inputs
+    atexit.register(report_runtime_inputs)
     unittest.main()
