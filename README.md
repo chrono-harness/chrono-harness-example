@@ -18,9 +18,11 @@
 
 GitHub Actions 自动合并依赖 PR 后，工作流从 CodeQL 完成事件取回实际合并 SHA，按该提交的安装 Action 在两平台验收。重跑时在 dev 派发 `pr-adoption.yml`，`codeql_attempt` 填原落地 CodeQL 的运行号和 attempt，例如 `46540974863/1`。
 
-## 选用完整治理示例
+## 验证业务变更
 
-`dev` 默认按业务变更选择检查。可选的 `profile/full` 分支在同一 Python 业务上登记七个判官、输入声明和集成证明。支持 macOS 26 arm64 和 Ubuntu 24.04 x86_64。要查看已验收配置，从本仓检出运行以下命令。
+在开发工作树中运行 `sh .chrono-harness/ci/install.sh` 和 `.chrono-harness/bin/chrono-harness check`。默认分支已登记七项判官，按变更选择业务和安装器的测试。
+
+历史 `profile/full` 分支记录了同一 Python 业务早期的集成证明。支持 macOS 26 arm64 和 Ubuntu 24.04 x86_64。要查看已验收配置，从本仓检出运行以下命令。
 
 ```sh
 git fetch origin profile/full

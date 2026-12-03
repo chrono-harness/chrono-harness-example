@@ -1,0 +1,1935 @@
+{
+  "schema_version": 4,
+  "status": "active",
+  "enforcement": "enabled",
+  "runner": {
+    "path": ".chrono-harness/bin/chrono-harness",
+    "version": "0.1.34",
+    "sha256": "1c63f1509d28d6752075f26d714cd2c15f547969f5355b6c128db70d7381f193"
+  },
+  "registries": {
+    "judges": ".chrono-harness/judges-macos-aarch64.json",
+    "projects": ".chrono-harness/projects.json",
+    "filemap": ".chrono-harness/FILEMAP.json",
+    "workflow": ".chrono-harness/workflow.json"
+  },
+  "canonical_check": {
+    "operation": "validate.delta",
+    "argv": [
+      ".chrono-harness/bin/chrono-harness",
+      "check"
+    ],
+    "profile": ".chrono-harness/config.json",
+    "initial_profile": ".chrono-harness/ci/check.json",
+    "inputs": {
+      "local": {
+        "operation": "prepare.check.local",
+        "tool": "chrono-worktree",
+        "argv": [
+          "check-inputs",
+          "--config",
+          ".chrono-harness/worktree.json"
+        ]
+      },
+      "ci": {
+        "operation": "prepare.check.ci",
+        "tool": "chrono-ci",
+        "argv": [
+          "check-inputs",
+          "--config",
+          ".chrono-harness/ci/units.json",
+          "--event-env",
+          "GITHUB_EVENT_NAME",
+          "--payload-env",
+          "GITHUB_EVENT_PATH",
+          "--revision-env",
+          "CHRONO_WORKFLOW_REVISION",
+          "--repository-env",
+          "GITHUB_REPOSITORY"
+        ]
+      }
+    }
+  },
+  "protocol": {
+    "id": "chrono-judge/v1",
+    "timeout_seconds": 2400,
+    "stdout_limit_bytes": 67108864,
+    "encoding": "UTF-8"
+  },
+  "execution_units": {
+    "units": {
+      "example": {
+        "tests": [
+          "test:example"
+        ],
+        "report_path": ".chrono-harness/state/example/check.json"
+      },
+      "harness": {
+        "tests": [
+          "test:harness"
+        ],
+        "report_path": ".chrono-harness/state/harness/check.json"
+      }
+    },
+    "shared_operations": {},
+    "report_path": ".chrono-harness/state/collection/check.json",
+    "collection_limits": {
+      "manifest_bytes": 8388608,
+      "report_bytes": 33554432
+    }
+  },
+  "facts_git": {
+    "tool": "git",
+    "input": "git-executable"
+  },
+  "environment": {
+    "inherit": [
+      "CARGO_HOME",
+      "CHRONO_CHECK_SOURCE",
+      "CHRONO_CI_DETECTION",
+      "CHRONO_CI_NEEDS",
+      "CHRONO_EXAMPLE_INSTALL_ROOT",
+      "CHRONO_WORKFLOW_REVISION",
+      "GH_TOKEN",
+      "GITHUB_ACTIONS",
+      "GITHUB_EVENT_NAME",
+      "GITHUB_EVENT_PATH",
+      "GITHUB_JOB",
+      "GITHUB_REPOSITORY",
+      "GITHUB_RUN_ATTEMPT",
+      "GITHUB_RUN_ID",
+      "HOME",
+      "MISE_DATA_DIR",
+      "MISE_DOWNLOADS_DIR",
+      "MISE_INSTALLS_DIR",
+      "MISE_INSTALL_STORE_DIR",
+      "PATH",
+      "RUNNER_TEMP",
+      "RUSTUP_HOME",
+      "RUSTUP_TOOLCHAIN",
+      "TMPDIR",
+      "XDG_DATA_HOME"
+    ],
+    "values": {},
+    "credential_environment": [
+      "GH_TOKEN"
+    ],
+    "inputs": [
+      {
+        "id": "verus",
+        "relative_to_tool": "verus",
+        "location": "verus",
+        "presence": "present",
+        "sha256": "f11f8a863103a3c8fcaf27e6189edfdba31081516591365b5e29b0a66f570451"
+      },
+      {
+        "id": "verus-backend",
+        "relative_to_tool": "verus",
+        "location": "rust_verify",
+        "presence": "present",
+        "sha256": "09e1b379773cda9e64e2eb80c495ef0fc64b6684e4ea285f3eb5cf64759e51de"
+      },
+      {
+        "id": "verus-solver",
+        "relative_to_tool": "verus",
+        "location": "z3",
+        "presence": "present",
+        "sha256": "bbb24b8fed27552f7fb7cfdf0ed9101e6e24fd0cc0b9cfb945233b3f2ed333c5"
+      },
+      {
+        "id": "verus-vstd-proof",
+        "relative_to_tool": "verus",
+        "location": "vstd.vir",
+        "presence": "present",
+        "sha256": "429a7cd94c89b9ca62250da0e46c144d7509fc7cd6d0f8b2b9efe056d382e0f3"
+      },
+      {
+        "id": "verus-vstd-rlib",
+        "relative_to_tool": "verus",
+        "location": "libvstd.rlib",
+        "presence": "present",
+        "sha256": "37af4b28b147c0bb0ffea529e8210e65cd8e8e8ff66c0aee19f49cba69d36581"
+      },
+      {
+        "id": "verus-builtin-rlib",
+        "relative_to_tool": "verus",
+        "location": "libverus_builtin.rlib",
+        "presence": "present",
+        "sha256": "030d256085e0369cf808e72452e876e30d311e394e9238dff3f42e8ad37558f0"
+      },
+      {
+        "id": "verus-builtin-macros",
+        "relative_to_tool": "verus",
+        "location": "libverus_builtin_macros.dylib",
+        "presence": "present",
+        "sha256": "9e85058d1dd0a4a55b9f370561c7fb45a7fe56f3ec9720009bcff5323d33db5d"
+      },
+      {
+        "id": "verus-state-machine-macros",
+        "relative_to_tool": "verus",
+        "location": "libverus_state_machines_macros.dylib",
+        "presence": "present",
+        "sha256": "958d50e815616624702567343d539f0cd4b6109141f9a38da4d4cda47201bb5a"
+      },
+      {
+        "id": "rustc-driver",
+        "presence": "present",
+        "location": "lib/librustc_driver-eea6b8737cd03a8e.dylib",
+        "relative_to_sysroot": {
+          "tool": "verus",
+          "toolchain": "1.95.0-aarch64-apple-darwin",
+          "target": "aarch64-apple-darwin"
+        },
+        "length": 203876200,
+        "sha256": "d41766d9ed6e9c7959eeb7678b9a6bb301f70948664cd39a8a0d2d83ad23d54e"
+      },
+      {
+        "id": "proof-verus-launcher",
+        "location": ".chrono-harness/bin/verus",
+        "presence": "present",
+        "sha256": "f11f8a863103a3c8fcaf27e6189edfdba31081516591365b5e29b0a66f570451"
+      },
+      {
+        "id": "chrono-judge-registration",
+        "location": ".chrono-harness/bin/chrono-judge-registration",
+        "presence": "present",
+        "sha256": "3e82b04ff778c31a13e5b21ce8f9e9913103e39c49a1f034102e8df00f840397"
+      },
+      {
+        "id": "chrono-judge-filemap",
+        "location": ".chrono-harness/bin/chrono-judge-filemap",
+        "presence": "present",
+        "sha256": "660d60b14c5108c35ea308dc6ee84e20a4b544f7fd77b7c2946b12cfad4e1245"
+      },
+      {
+        "id": "chrono-judge-projects",
+        "location": ".chrono-harness/bin/chrono-judge-projects",
+        "presence": "present",
+        "sha256": "4bb07bba13499917ac822a11795b17595c4ccd9d6aee30980e2a38da015d597c"
+      },
+      {
+        "id": "chrono-judge-routes",
+        "location": ".chrono-harness/bin/chrono-judge-routes",
+        "presence": "present",
+        "sha256": "65a42fbef293ca1b600a5a07e036826bb465efa72b6d051ce33a3bda8d498be6"
+      },
+      {
+        "id": "chrono-judge-cost",
+        "location": ".chrono-harness/bin/chrono-judge-cost",
+        "presence": "present",
+        "sha256": "d3d32451b1241b1fdc2f8ff22f79988f3920e7de0f3918acdf7d0e0770912309"
+      },
+      {
+        "id": "chrono-judge-mixed",
+        "location": ".chrono-harness/bin/chrono-judge-mixed",
+        "presence": "present",
+        "sha256": "e633be8b6aa15f7750ddaa99d12499617cb887729a6012cfb61fe2c44cb986e9"
+      },
+      {
+        "id": "chrono-judge-workflow",
+        "location": ".chrono-harness/bin/chrono-judge-workflow",
+        "presence": "present",
+        "sha256": "fe70031fc55d156e019575c331807ef1620f74546e248178e44ec0ef4387bfc8"
+      },
+      {
+        "id": "chrono-harness",
+        "location": ".chrono-harness/bin/chrono-harness",
+        "presence": "present",
+        "sha256": "1c63f1509d28d6752075f26d714cd2c15f547969f5355b6c128db70d7381f193"
+      },
+      {
+        "id": "chrono-judge-ci",
+        "location": ".chrono-harness/bin/chrono-judge-ci",
+        "presence": "present",
+        "sha256": "cefb5aed689c75d3052a13489cb3a020f95e6d647827dd2ebe5f128c0fafdd65"
+      },
+      {
+        "id": "chrono-ci",
+        "location": ".chrono-harness/bin/chrono-ci",
+        "presence": "present",
+        "sha256": "9c48d31431be1e9b37ee5cec7c0487713c956c6e8fdc848812a74a426842c260"
+      },
+      {
+        "id": "chrono-worktree",
+        "location": ".chrono-harness/bin/chrono-worktree",
+        "presence": "present",
+        "sha256": "c1ffaf9b8dc45a594209bc5920a4d06b39728a9a0bbb919c4b6763e456bdc0ac"
+      },
+      {
+        "id": "chrono-inputs",
+        "location": ".chrono-harness/bin/chrono-inputs",
+        "presence": "present",
+        "sha256": "60d4e54523989e90ec6231c844867aaf5892c5e1ddd5bba1e0e9588719f8aef9"
+      },
+      {
+        "id": "git-executable",
+        "location": "/usr/bin/git",
+        "presence": "present",
+        "sha256": "34129c71a01a74f7f3b2443521519b2e5447553fa187f5fcafaaf8c42cc192e2"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-bootlocale-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/_bootlocale.py",
+        "presence": "present",
+        "sha256": "864f1172268fbc54a6e8ed66ba1158cae8c1707517ff36c1734a97bb3d0e7f21"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-collections-abc-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/collections/abc.py",
+        "presence": "present",
+        "sha256": "48b5761c03a85a6ce56f5cdbded1c909133da568f3c61369cff128118706f35f"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-sitebuiltins-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/_sitebuiltins.py",
+        "presence": "present",
+        "sha256": "e9d3761e39a049203c19f4c4cd9259f3636f10a2c0f58cea579f0400fa453294"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-weakrefset-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/_weakrefset.py",
+        "presence": "present",
+        "sha256": "07f242a104934c6a6269ea0db05c15ad8059600b5ddff79e92fcc0118ce37491"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-abc-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/abc.py",
+        "presence": "present",
+        "sha256": "937d73a33adba6b015171e0e2670ec4ddfe155e36f9ab4bf711853d3b7df6419"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-codecs-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/codecs.py",
+        "presence": "present",
+        "sha256": "8c88dc3fa4a2b85759c8c5394dce9c0a5248e99ea85fc57f42d7372da0e69256"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-collections-init-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/collections/__init__.py",
+        "presence": "present",
+        "sha256": "0521f8084998b03f29317872a35531adea4708b32b0ebd4cfdf8e178a93dba76"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-contextlib-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/contextlib.py",
+        "presence": "present",
+        "sha256": "dd570a85645667f767f4733e90801e77d3f8980a71fe6341255e8336de1a583b"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-copyreg-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/copyreg.py",
+        "presence": "present",
+        "sha256": "55c1fa8ee6e89eb8645441d5fc1e215c5ec95d8fce218107d3f9d9e25ca31a2d"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-encodings-init-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/encodings/__init__.py",
+        "presence": "present",
+        "sha256": "4776cea7e37975dbfcb71198a22e16af3ac78e6f4337b59ce0631c7e0cc1430a"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-encodings-aliases-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/encodings/aliases.py",
+        "presence": "present",
+        "sha256": "6fdcc49ba23a0203ae6cf28e608f8e6297d7c4d77d52e651db3cb49b9564c6d2"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-encodings-cp437-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/encodings/cp437.py",
+        "presence": "present",
+        "sha256": "5c2a5015cd36cf7f561269f33dec4c323093d3d88b0673969accdabdcb9ce2cb"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-encodings-latin-1-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/encodings/latin_1.py",
+        "presence": "present",
+        "sha256": "b75503e532a27c636477396c855209ff5f3036536d2a4bede0a576c89382b60c"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-encodings-utf-8-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/encodings/utf_8.py",
+        "presence": "present",
+        "sha256": "ba0cac060269583523ca9506473a755203037c57d466a11aa89a30a5f6756f3d"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-enum-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/enum.py",
+        "presence": "present",
+        "sha256": "1fbc8192d68b50b55169e391ef02ade61be803e61665ca65de1c43051d6b7b10"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-fnmatch-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/fnmatch.py",
+        "presence": "present",
+        "sha256": "10aac42dbd125cb1bf952c9528e43511671d5756616c0f75f6a8f527ac936fc7"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-functools-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/functools.py",
+        "presence": "present",
+        "sha256": "7bddb80d53e7e9b0bf0d0527b8957911ca9aa3fa931f75525f122b1dc09504a5"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-genericpath-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/genericpath.py",
+        "presence": "present",
+        "sha256": "9d58ad64056a89f12258a62596c2073cd9e52b459dde152f710edc0cffcd865b"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-heapq-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/heapq.py",
+        "presence": "present",
+        "sha256": "0351667ed3afd3310ebd353526824d6f6f34d641ef0a785552c6893b7f95fdf3"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-importlib-init-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/importlib/__init__.py",
+        "presence": "present",
+        "sha256": "45421c08a03062ba41e37e484cb0e4d8474be13c2a34806cb5b63c9edcb94a10"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-importlib-bootstrap-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/importlib/_bootstrap.py",
+        "presence": "present",
+        "sha256": "dccbc1da2f9e922b2faab3b1db5543f6898539b3603b406a88b03a287d76a62e"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-importlib-bootstrap-external-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/importlib/_bootstrap_external.py",
+        "presence": "present",
+        "sha256": "ae0b9f573429b63e40942e8d3365c73a7ed37302fff6dfc7eebbd2bb62b6bd85"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-importlib-abc-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/importlib/abc.py",
+        "presence": "present",
+        "sha256": "bb1ede7cadc644812085a65ce8de61cfd4984544d49d6893e80d8506cf29dc41"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-importlib-machinery-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/importlib/machinery.py",
+        "presence": "present",
+        "sha256": "d8675d9b5553ae4ce0a01005bc47a199b9167ef2c4217a4bbda8f457170aae8b"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-importlib-util-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/importlib/util.py",
+        "presence": "present",
+        "sha256": "b6a71515fade6516217f7c7d78ab927fde6530a145543c39ce03d1577f668fb7"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-io-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/io.py",
+        "presence": "present",
+        "sha256": "01907eff5e1a17d37e967b4d6d1bd2230e03d30f56cc1a1384a14dd77be5ff60"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-json-init-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/__init__.py",
+        "presence": "present",
+        "sha256": "332fabb72a4a1ed02c9207a7619ab339dac8f0b6862e16f6499147121b302a27"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-json-decoder-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/decoder.py",
+        "presence": "present",
+        "sha256": "079f7a25863c18fc9a9abc59735d684535b9deaafc08acda416997784b78e9c5"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-json-encoder-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/encoder.py",
+        "presence": "present",
+        "sha256": "cdb1eb54c453f672c56caf00c02ace80c97fb48121c4af734b7c4123ceb1fb3d"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-json-scanner-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/scanner.py",
+        "presence": "present",
+        "sha256": "8604d9d03786d0d509abb49e9f069337278ea988c244069ae8ca2c89acc2cb08"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-keyword-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/keyword.py",
+        "presence": "present",
+        "sha256": "22997a4c432a03c3ec9b91d0c20be3d59648fd22c6f1251c6d071fd3f32b7308"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-heapq-cpython-39-darwin-so",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_heapq.cpython-39-darwin.so",
+        "presence": "present",
+        "sha256": "84688fe44b481b181b523a1072bc237e5ea1b4e1fbe4a7ea5fdf75e4170202ab"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-json-cpython-39-darwin-so",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_json.cpython-39-darwin.so",
+        "presence": "present",
+        "sha256": "8cf142128a0e5c3d5cbf09157ec3d4c88eefaf304475a162cc5c6683bb855e94"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-ntpath-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/ntpath.py",
+        "presence": "present",
+        "sha256": "d4dad66e55873f0649884f723271da7ab3efb6b7ffc55c02f6d231d377552950"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-operator-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/operator.py",
+        "presence": "present",
+        "sha256": "eb0193353c7be76c92fc55123129b2f4cc92ab27fbcfedb140f2404c8774b63d"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-os-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/os.py",
+        "presence": "present",
+        "sha256": "8dbe2d2e9f228747cacbbcc6758721e794b652e5c22b6224cb07e303ebbc620d"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-pathlib-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/pathlib.py",
+        "presence": "present",
+        "sha256": "6b33d2d55c09aa9c607a528003ed8fe154894afaa977ec554e0a858240412b72"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-pkgutil-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/pkgutil.py",
+        "presence": "present",
+        "sha256": "21da400ce141e9f57de6f309d8e731d98e6b3e0dac52ba06877695e3b6a5cf89"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-posixpath-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/posixpath.py",
+        "presence": "present",
+        "sha256": "f1b267bec4f8d29b2aadf21d019bf6e0935ab1c2c6c9ec0981cb7c54191be986"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-re-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/re.py",
+        "presence": "present",
+        "sha256": "4326ef93e3cf336c06523426187dce705c12f9fdc0a562a7cd00ab1739b14c2d"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-reprlib-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/reprlib.py",
+        "presence": "present",
+        "sha256": "dc786fbc528e10bc6ea3c1fa84e4178e85c4f3c9b937a4b191546aec317e9cb9"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-runpy-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/runpy.py",
+        "presence": "present",
+        "sha256": "95f708a5fc6f824e74647011afc151fd630d6ed6b59162f42efea7b81e208567"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-site-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/site.py",
+        "presence": "present",
+        "sha256": "6e0d45439151498e8d7901f4dc66a6d7c99054132340fe4492ea01be5ab95332"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-sre-compile-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_compile.py",
+        "presence": "present",
+        "sha256": "b56ae9cd5b1e4e73ca4a6a726c46f5c95e164ca89c0271cc9fcb96e22a464c12"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-sre-constants-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_constants.py",
+        "presence": "present",
+        "sha256": "476cd69325e5ec4fd85a539e8422a1e7c7427b3a2f4803568179d774e0a23d86"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-sre-parse-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py",
+        "presence": "present",
+        "sha256": "9aeaff031db4e88971874d8858ab0e220d6e3b2a7ffe1d10d024feb0c1cb7f80"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-stat-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/stat.py",
+        "presence": "present",
+        "sha256": "052af0327eae6941b69b05c088b3e748f79995635f80ac4cc7125eb333eb4c77"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-types-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/types.py",
+        "presence": "present",
+        "sha256": "77013cfc8b37c89003df8080ad3ddddae28232edd90b6434b33f3f108f0a7ada"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-typing-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/typing.py",
+        "presence": "present",
+        "sha256": "8f179cb73f6ba0e037fcef214cbe82edaa19ea4d04e22bc3e7f444a89e486f0f"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-urllib-init-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/urllib/__init__.py",
+        "presence": "present",
+        "sha256": "c8204cfd372ee45f79cb744ed0565bc8d486716115a546f48477c0719b8a6bb9"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-urllib-parse-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/urllib/parse.py",
+        "presence": "present",
+        "sha256": "e2433f6bda355439360d95255459e23fbd338cbfe12eb14ef28794c512cf5408"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-warnings-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/warnings.py",
+        "presence": "present",
+        "sha256": "b8e7748e4c67eb65cea5d3b3bd888d245771c0ebe63117f747189a55a9b622db"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-weakref-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/weakref.py",
+        "presence": "present",
+        "sha256": "27825b396816ac697c7a635b1396dd3749d376e3e16965dc9c3f25f47a67b423"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-usr-bin-python3",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9",
+        "presence": "present",
+        "sha256": "569155c6fb5480906280dc36764eb441a2be437c4df4292e9d613e55e2cd72fc"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-compression-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/_compression.py",
+        "presence": "present",
+        "sha256": "326755377c7b8d98cf71333d62e5b4cb1c4e06519d704961da025f5933dee08d"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-argparse-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/argparse.py",
+        "presence": "present",
+        "sha256": "0e82574a85809fa1b7e0ce7e05230ff0a95ce196713cfbed47ab79bccb37ab0f"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-ast-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/ast.py",
+        "presence": "present",
+        "sha256": "4585b867dd51b2b500fdaa7eaf8fc85066596f49f35f2e07c98991171b0afa79"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-init-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/__init__.py",
+        "presence": "present",
+        "sha256": "4048c0bb0a795d582ddc49c432fd90ade567e45b4f5291b39e6f00edff4764f2"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-base-events-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/base_events.py",
+        "presence": "present",
+        "sha256": "9e4f1cdda21266ac6958af0d5b1135c7b0820804eaf711038cd773baf58c5411"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-base-futures-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/base_futures.py",
+        "presence": "present",
+        "sha256": "6305968656c74facd06240e0a5352a8cb6db569c1c91f4908277d2723bae411d"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-base-subprocess-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/base_subprocess.py",
+        "presence": "present",
+        "sha256": "877cd264f49b3fbeaf0de6d7f0369e007a5e02f601d7ab72f3117a056aaa3cea"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-base-tasks-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/base_tasks.py",
+        "presence": "present",
+        "sha256": "fb8c4508749d9ff286eeea60a9cc179b21480467f93d3b440ddc5caf908ec3bd"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-constants-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/constants.py",
+        "presence": "present",
+        "sha256": "e3bb7404a839c2ba512def9ef8ce206ff4ae3499eeec840c3d08d633d5e72d5d"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-coroutines-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/coroutines.py",
+        "presence": "present",
+        "sha256": "55132b9bd716b607d231f97098d5c74484b4317f97877d7fcc9256ee56e0e154"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-events-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/events.py",
+        "presence": "present",
+        "sha256": "7fd32f25ab0892250a2222ec68d5dac43e9d8cc50446b118bc5224db1878403f"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-exceptions-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/exceptions.py",
+        "presence": "present",
+        "sha256": "026283dbf8f6ab28f1aede20d07f13ec60653293e7da495eac2fd13aa3f6e289"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-format-helpers-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/format_helpers.py",
+        "presence": "present",
+        "sha256": "6377b672b3f4ba8b6f0f7a5f0ea00cde24c8cddc0ca764e3329f302763477f59"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-futures-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/futures.py",
+        "presence": "present",
+        "sha256": "38a14461de181e536b15f6dafb020fd5b08b7d8bf5ad10e95031f8c5c2c98f7c"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-locks-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/locks.py",
+        "presence": "present",
+        "sha256": "f67e2e645ef9553f7a6277dee185e832d541ceca04e498eea452e1dceda6dfb5"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-log-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/log.py",
+        "presence": "present",
+        "sha256": "80e4cc3ded4b138baba486519e7444801a23d6ac35f229d336a407a96af7e8d2"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-protocols-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/protocols.py",
+        "presence": "present",
+        "sha256": "39b328662996040c6241f7faa059cdfe1931b0637fd934cea235d75cc608eaa9"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-queues-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/queues.py",
+        "presence": "present",
+        "sha256": "099e88b94dedc754940a36ea1c1b2e7dd363baf9806a53890a5f37a841c70506"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-runners-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/runners.py",
+        "presence": "present",
+        "sha256": "d522a413025b3b99aef2cd497181edd5476e85420892e0cfac4c3c4bd2019866"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-selector-events-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/selector_events.py",
+        "presence": "present",
+        "sha256": "83589c5ce57df67b66505c51e30382c2332d0ab6d6b6beafe54ed30e6d979b18"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-sslproto-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/sslproto.py",
+        "presence": "present",
+        "sha256": "5ba556576b0cb4d2d20cfa410aa71a63810a656a197fa5f44fdc1c9448c632a9"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-staggered-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/staggered.py",
+        "presence": "present",
+        "sha256": "ff289bdc20a50ad9620393479d785bc653e71c2e3298f53ab27907cd136498e9"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-streams-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/streams.py",
+        "presence": "present",
+        "sha256": "6fe5aa0c1e7a2ed8e0ef6db5cd645bb2347018a23f90b03f03dac972cc24db5d"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-subprocess-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/subprocess.py",
+        "presence": "present",
+        "sha256": "111d03398a81e8fc7bd1ac52c1682f706b4f20afc72d591fff2c61688d862134"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-tasks-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/tasks.py",
+        "presence": "present",
+        "sha256": "34e03fe8a74b9346bee1dee327f0bf28d7304e4a8df7007ba5a46bbedf9093bd"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-threads-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/threads.py",
+        "presence": "present",
+        "sha256": "0b985459ca290e784ea2495a6d07e76b41648b1edded47a9c3af816c6e85d5ad"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-transports-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/transports.py",
+        "presence": "present",
+        "sha256": "5d6b4b8dee4914b42374df034d1046ec4af342e4938d3837f3576a16796c44d1"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-trsock-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/trsock.py",
+        "presence": "present",
+        "sha256": "435acc190d018d9421baa224d25b8d893967af5c5737a1e42f1bbf614c8e2bf3"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-unix-events-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/unix_events.py",
+        "presence": "present",
+        "sha256": "58187cba08a2f8c780b5da5f51b4d96b8f71c826baef7eaf21ab774cd1836981"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-base64-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/base64.py",
+        "presence": "present",
+        "sha256": "e711173099429960173cf5efce4227fa6f6fac7a078eca7daee2fd4eae378e8c"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-bisect-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/bisect.py",
+        "presence": "present",
+        "sha256": "6f213241b0d2c5cb8886c5615c6cc88f3a4ff200d7345b87a8f5bfa9d468a71b"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-bz2-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/bz2.py",
+        "presence": "present",
+        "sha256": "76c634cd36f697149ac6a9baaf9d8f72005b701cfb90e4090c37236cc0e48264"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-concurrent-init-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/concurrent/__init__.py",
+        "presence": "present",
+        "sha256": "87ad5c8954dd56fbbca04517bf87477ff4dce575170c7dd1281d7ef1f4214ac8"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-concurrent-futures-init-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/concurrent/futures/__init__.py",
+        "presence": "present",
+        "sha256": "ff1f05fa12bc54681fa90da6197d7b2aaa09545e92b2a407769412b99b8966f9"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-concurrent-futures-base-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/concurrent/futures/_base.py",
+        "presence": "present",
+        "sha256": "cf18f958c9deb2a1b413ccbcfa92adfbf77ec9d7628ff520b573f4f38d2ff577"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-contextvars-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/contextvars.py",
+        "presence": "present",
+        "sha256": "5ed260be8d1f4fe92261b7810b4bb1e8539c42093d7493f677d076e1a87f459a"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-difflib-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/difflib.py",
+        "presence": "present",
+        "sha256": "a4de88ef5361c2434c4440e9354d0238cb20b1307c4386125d31dea3ea6465d1"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-dis-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/dis.py",
+        "presence": "present",
+        "sha256": "12f8cf82811f5dda498fa3c4852af458d1a4915ccf779b4badad08407b8e15e9"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-gettext-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/gettext.py",
+        "presence": "present",
+        "sha256": "46c4d4e2e72bcd572e64bfbce15975d8054a65af167664c6da193773c38dd1ae"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-hashlib-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/hashlib.py",
+        "presence": "present",
+        "sha256": "a25e6f24d6ae5b5205844e2717f3d6dbeda005c1afeaf4d450b4f2c363a3d34a"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-inspect-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/inspect.py",
+        "presence": "present",
+        "sha256": "31c6e49ba7d231e2ea7e9d989bba231ddcba90cc0a32df7a328d84f1d165ff75"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-asyncio-cpython-39-darwin-so",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_asyncio.cpython-39-darwin.so",
+        "presence": "present",
+        "sha256": "74a05ba3da5214abb083fa12a335967c07f9347a97818443550ad1d2fba2cf64"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-bisect-cpython-39-darwin-so",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_bisect.cpython-39-darwin.so",
+        "presence": "present",
+        "sha256": "e525380819d71c578e142e9b2d64f5487242b8d9f06099beca2f91c010dad86b"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-blake2-cpython-39-darwin-so",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_blake2.cpython-39-darwin.so",
+        "presence": "present",
+        "sha256": "0b58f27b090cba644120d0d04f4367b5df0b0fc10bf8502216d8a1a4c1be71f3"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-bz2-cpython-39-darwin-so",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_bz2.cpython-39-darwin.so",
+        "presence": "present",
+        "sha256": "a78bd3b20ac9bbb3ea082558b4a325ff3b7ee3d443c1f5ab494fae821917b366"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-contextvars-cpython-39-darwin-so",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_contextvars.cpython-39-darwin.so",
+        "presence": "present",
+        "sha256": "741ddbeeb0e9eca9338ba10c0ce3b1599cee6a42e5f6799a3aefee4d230c545a"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-hashlib-cpython-39-darwin-so",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_hashlib.cpython-39-darwin.so",
+        "presence": "present",
+        "sha256": "7fe56f5d83a7c81fd287fdd9ce129e7710cfc59c8c93a58a8ef8e52c8660e3f8"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-lzma-cpython-39-darwin-so",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_lzma.cpython-39-darwin.so",
+        "presence": "present",
+        "sha256": "3b5133f98fa1e45526e63124e32ed500f633c6d362f681c4fe7cd8ba21d45d6b"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-opcode-cpython-39-darwin-so",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_opcode.cpython-39-darwin.so",
+        "presence": "present",
+        "sha256": "da57bb5d24b0972fdf8e2d7e978aa056f2e25137aaf43ca6ce3fcdb5bd21f4d6"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-posixsubprocess-cpython-39-darwin-so",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_posixsubprocess.cpython-39-darwin.so",
+        "presence": "present",
+        "sha256": "0daa07d328ff98948ab329ae3f42e49672c5a034c10223ca3ec34872436a7c7a"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-random-cpython-39-darwin-so",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_random.cpython-39-darwin.so",
+        "presence": "present",
+        "sha256": "2cff6ceb6e707d3cc57f6d197bf2994e0d79f687734ecf93d1d9b0470cd5ed27"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-sha3-cpython-39-darwin-so",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_sha3.cpython-39-darwin.so",
+        "presence": "present",
+        "sha256": "82e46d988e05bc588766094a0a7843b46d86fac9b4d44cbf0d7b21030781daba"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-sha512-cpython-39-darwin-so",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_sha512.cpython-39-darwin.so",
+        "presence": "present",
+        "sha256": "43cd573471ec299c86e585a751f8e982026ce4f0647ffde36b90f9da23647456"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-socket-cpython-39-darwin-so",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_socket.cpython-39-darwin.so",
+        "presence": "present",
+        "sha256": "874c2626bfb3871d0e9d25344a0ed3639e2b8f58b4f3d69f1392b3d73070c148"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-ssl-cpython-39-darwin-so",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_ssl.cpython-39-darwin.so",
+        "presence": "present",
+        "sha256": "6dba0333322122ce4df7a810320393125769c5a126d936ea75135eef9f2904cc"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-struct-cpython-39-darwin-so",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_struct.cpython-39-darwin.so",
+        "presence": "present",
+        "sha256": "c79771fc35f6b80056cf26945248403a95f4db87a24ab358f5b77a8946ed7911"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-array-cpython-39-darwin-so",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/array.cpython-39-darwin.so",
+        "presence": "present",
+        "sha256": "a7668feceac5e245ca2911918a249354aebdeb965620e423cf0d4b37486def8a"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-binascii-cpython-39-darwin-so",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/binascii.cpython-39-darwin.so",
+        "presence": "present",
+        "sha256": "997cd70a3d095283533241060844518246dd7449fc58d8d1cfe136c14b361ce2"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-grp-cpython-39-darwin-so",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/grp.cpython-39-darwin.so",
+        "presence": "present",
+        "sha256": "480188a24236159396017d022c93da925c2cc2a26c54a87c082a6c3f94a3925d"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-math-cpython-39-darwin-so",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/math.cpython-39-darwin.so",
+        "presence": "present",
+        "sha256": "ca372e3e06151a6bd18d9d2cfb852a2bd4e26cb2f0aacbcfd8768464e7fd8eb6"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-select-cpython-39-darwin-so",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/select.cpython-39-darwin.so",
+        "presence": "present",
+        "sha256": "54a5580f4f82c702a080001431990a1682438a02c60fb58078e82119f1444f91"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-zlib-cpython-39-darwin-so",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/zlib.cpython-39-darwin.so",
+        "presence": "present",
+        "sha256": "11229216ee684c3dced62984351cfdd455b821facd9fa7bd44a2a7c7797c8319"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-linecache-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/linecache.py",
+        "presence": "present",
+        "sha256": "17ea8edf10e81e889e54c46678055fdbf307cc9b553afde57d878e8b383da36d"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-locale-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/locale.py",
+        "presence": "present",
+        "sha256": "4a5df24c0fe4ea0ce1ea3331365bd80a3060069109e615b66a4c9968fecd438f"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-logging-init-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/logging/__init__.py",
+        "presence": "present",
+        "sha256": "56401d56036a87062af2ff2cfa60ac31855a969931e79447b64d24174339654a"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lzma-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lzma.py",
+        "presence": "present",
+        "sha256": "497227c971f4b6407c86fb31254a10edfe4c97c017e63a5eca026a8ba112a165"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-opcode-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/opcode.py",
+        "presence": "present",
+        "sha256": "51704446c56af48ba80718ec157f073f8032605e65c6a1988433621405945b76"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-pprint-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/pprint.py",
+        "presence": "present",
+        "sha256": "aa61351ae437e77961421b023741aa2b4b2ff0dac5fe7fe81e0cc6ecad802ad3"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-random-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/random.py",
+        "presence": "present",
+        "sha256": "e9184015f70d4c0840ae24781fab340458ea8bb9e2619c04713eaf3a9402c65a"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-selectors-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/selectors.py",
+        "presence": "present",
+        "sha256": "b16e673c110fd6a362414308ef73ffc3c15125c87361333b309791735931040d"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-shutil-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/shutil.py",
+        "presence": "present",
+        "sha256": "26cccbf28e0706f34a7e6d175bd9b5a9a4db0453d9af2a793377774f3554b54b"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-signal-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/signal.py",
+        "presence": "present",
+        "sha256": "4ebf461c99cf469e2ac22f6076040c6d16eeef0130a42a13a6ff7fe6cbe4ae6a"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-socket-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socket.py",
+        "presence": "present",
+        "sha256": "f8db5ac96dcb251ce1678fcbb64e56b263c37c1e563cde6191266bbf0ba7f766"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-ssl-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/ssl.py",
+        "presence": "present",
+        "sha256": "955eb00ea314832cc9d8db71729c434d0a10c293303634daa5688d3eef755e82"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-string-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/string.py",
+        "presence": "present",
+        "sha256": "bc57c407a8397ee2bea8683d0ce0a563a060c74c785ff36fc6555d66a9c7a566"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-struct-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/struct.py",
+        "presence": "present",
+        "sha256": "9c231f9497caf513a22dee8f790b07f969b0e45854a0bdd6dd84b492e08c2856"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-subprocess-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py",
+        "presence": "present",
+        "sha256": "d2f73c7128a3931f74411b46352146ba85322a8dc8f12a721d4801dc43d9766e"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-tempfile-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/tempfile.py",
+        "presence": "present",
+        "sha256": "58e5216725e9e411e90b8444c99327e565e84887078160fada255fcb64ce9763"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-threading-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/threading.py",
+        "presence": "present",
+        "sha256": "576085b4d09b488133e900bcdc821da005d3f117dd3595cf8c392dc5285729f2"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-token-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/token.py",
+        "presence": "present",
+        "sha256": "ab560a77c64094e898048757f3c62a72de40413a78f6c42f4988338a24afa6d8"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-tokenize-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/tokenize.py",
+        "presence": "present",
+        "sha256": "cdd8daa337a82b515b500b41c102ce315e35d566fa6f086158d9754d57da1a62"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-traceback-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/traceback.py",
+        "presence": "present",
+        "sha256": "44de63aeb34fd305a6f98562eb3d1255005e98bb3c800ece7ddb14b9f401de2f"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-unittest-init-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/__init__.py",
+        "presence": "present",
+        "sha256": "07bdf1fff20e4121ba61cfb64ea3c404d54ac56b053475a3a105907f48685210"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-unittest-case-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/case.py",
+        "presence": "present",
+        "sha256": "783a254e02b0510c44878857e01018238f907da8bb7899aa98634eb0e3268f47"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-unittest-loader-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/loader.py",
+        "presence": "present",
+        "sha256": "4b8d7dbfe68bc38f50e6b3952fda338e1cf9de43f299ab910cfef31c219e0342"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-unittest-main-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/main.py",
+        "presence": "present",
+        "sha256": "d813319fba8e6eedcc3e0409ded944bc68ff33f0ca04cd1f080b8f226d13105b"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-unittest-mock-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/mock.py",
+        "presence": "present",
+        "sha256": "8846048f2ae98d7341bcfc4e81658543ba9291d469dd7ab981bcfce2b4b5a148"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-unittest-result-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/result.py",
+        "presence": "present",
+        "sha256": "c3b8ec54534c7b103bb2bb82863b23ac6c5a3e9d0d4e5d222907a26778d28692"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-unittest-runner-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/runner.py",
+        "presence": "present",
+        "sha256": "f224fb8d32e6c317f17de752e7daf433865d0ab1488fb59e7dd6414a4e268b96"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-unittest-signals-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/signals.py",
+        "presence": "present",
+        "sha256": "f8286e818ca56e10e03745bc056cdfd31147678f9a1dc8cb6b0fe96ef9a4362a"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-unittest-suite-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/suite.py",
+        "presence": "present",
+        "sha256": "2c7c614fd33ad533a86b01a8efe309ea01474271c5e18c527e3088a41d574003"
+      },
+      {
+        "id": "python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-unittest-util-py",
+        "location": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/util.py",
+        "presence": "present",
+        "sha256": "fdcc640c3505d16deab9c32eae7c3f5f67c3b5e81c563dc6698fa7fcf403854d"
+      },
+      {
+        "id": "native-bin-bash",
+        "location": "/bin/bash",
+        "presence": "present",
+        "sha256": "d59c6f2312e551e9c46497329d435b6ec74fbc46e9155b84170f377127ed004e"
+      }
+    ]
+  },
+  "input_closure": {
+    "status": "declared-complete",
+    "unresolved": [],
+    "bindings": [
+      {
+        "id": "execute-registration",
+        "consumer": "judge:registration",
+        "kind": "installed-executable",
+        "inputs": [
+          "tool:chrono-judge-registration",
+          "input:chrono-judge-registration"
+        ]
+      },
+      {
+        "id": "execute-filemap",
+        "consumer": "judge:filemap",
+        "kind": "installed-executable",
+        "inputs": [
+          "tool:chrono-judge-filemap",
+          "input:chrono-judge-filemap"
+        ]
+      },
+      {
+        "id": "execute-projects",
+        "consumer": "judge:projects",
+        "kind": "installed-executable",
+        "inputs": [
+          "tool:chrono-judge-projects",
+          "input:chrono-judge-projects"
+        ]
+      },
+      {
+        "id": "execute-routes",
+        "consumer": "judge:routes",
+        "kind": "installed-executable",
+        "inputs": [
+          "tool:chrono-judge-routes",
+          "input:chrono-judge-routes"
+        ]
+      },
+      {
+        "id": "execute-cost",
+        "consumer": "judge:cost",
+        "kind": "installed-executable",
+        "inputs": [
+          "tool:chrono-judge-cost",
+          "input:chrono-judge-cost"
+        ]
+      },
+      {
+        "id": "execute-mixed",
+        "consumer": "judge:mixed",
+        "kind": "installed-executable",
+        "inputs": [
+          "tool:chrono-judge-mixed",
+          "input:chrono-judge-mixed"
+        ]
+      },
+      {
+        "id": "execute-workflow",
+        "consumer": "judge:workflow",
+        "kind": "installed-executable",
+        "inputs": [
+          "tool:chrono-judge-workflow",
+          "input:chrono-judge-workflow"
+        ]
+      },
+      {
+        "id": "canonical-check",
+        "consumer": "operation:validate.delta",
+        "kind": "runtime-input",
+        "inputs": [
+          "tool:chrono-harness",
+          "input:chrono-harness",
+          "tool:git",
+          "environment:CHRONO_CHECK_SOURCE",
+          "environment:PATH",
+          "input:git-executable"
+        ]
+      },
+      {
+        "id": "local-input-acquisition",
+        "consumer": "operation:prepare.check.local",
+        "kind": "runtime-input",
+        "inputs": [
+          "tool:chrono-worktree",
+          "input:chrono-worktree",
+          "tool:chrono-inputs",
+          "input:chrono-inputs",
+          "tool:git",
+          "environment:PATH",
+          "environment:HOME",
+          "input:git-executable"
+        ]
+      },
+      {
+        "id": "ci-input-acquisition",
+        "consumer": "operation:prepare.check.ci",
+        "kind": "runtime-input",
+        "inputs": [
+          "tool:chrono-ci",
+          "input:chrono-ci",
+          "tool:chrono-judge-ci",
+          "input:chrono-judge-ci",
+          "tool:chrono-inputs",
+          "input:chrono-inputs",
+          "tool:git",
+          "environment:PATH",
+          "environment:HOME",
+          "environment:GITHUB_EVENT_NAME",
+          "environment:GITHUB_EVENT_PATH",
+          "environment:CHRONO_WORKFLOW_REVISION",
+          "environment:GITHUB_REPOSITORY",
+          "environment:CHRONO_CI_DETECTION",
+          "environment:CHRONO_CI_NEEDS",
+          "environment:GITHUB_RUN_ID",
+          "environment:GITHUB_RUN_ATTEMPT",
+          "environment:GITHUB_JOB",
+          "environment:GH_TOKEN",
+          "input:git-executable"
+        ]
+      },
+      {
+        "id": "verify-installer-storage",
+        "consumer": "script:harness",
+        "kind": "verus-library-verification",
+        "inputs": [
+          "tool:verus",
+          "environment:PATH",
+          "environment:RUSTUP_HOME",
+          "environment:RUSTUP_TOOLCHAIN",
+          "environment:CARGO_HOME",
+          "input:verus",
+          "input:verus-backend",
+          "input:verus-solver",
+          "input:verus-vstd-proof",
+          "input:verus-vstd-rlib",
+          "input:verus-builtin-rlib",
+          "input:verus-builtin-macros",
+          "input:verus-state-machine-macros",
+          "input:rustc-driver",
+          "input:proof-verus-launcher"
+        ]
+      },
+      {
+        "id": "read-message",
+        "consumer": "script:message",
+        "kind": "python-runtime",
+        "inputs": [
+          "tool:python3",
+          "environment:PATH",
+          "environment:HOME",
+          "environment:TMPDIR",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-bootlocale-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-collections-abc-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-sitebuiltins-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-weakrefset-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-abc-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-codecs-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-collections-init-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-contextlib-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-copyreg-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-encodings-init-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-encodings-aliases-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-encodings-cp437-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-encodings-latin-1-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-encodings-utf-8-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-enum-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-fnmatch-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-functools-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-genericpath-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-heapq-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-importlib-init-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-importlib-bootstrap-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-importlib-bootstrap-external-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-importlib-abc-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-importlib-machinery-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-importlib-util-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-io-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-json-init-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-json-decoder-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-json-encoder-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-json-scanner-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-keyword-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-heapq-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-json-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-ntpath-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-operator-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-os-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-pathlib-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-pkgutil-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-posixpath-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-re-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-reprlib-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-runpy-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-site-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-sre-compile-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-sre-constants-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-sre-parse-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-stat-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-types-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-typing-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-urllib-init-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-urllib-parse-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-warnings-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-weakref-py",
+          "input:python-applications-xcode-app-contents-developer-usr-bin-python3"
+        ]
+      },
+      {
+        "id": "check-message",
+        "consumer": "script:example",
+        "kind": "python-runtime",
+        "inputs": [
+          "tool:python3",
+          "environment:PATH",
+          "environment:HOME",
+          "environment:TMPDIR",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-bootlocale-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-collections-abc-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-sitebuiltins-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-weakrefset-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-abc-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-codecs-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-collections-init-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-contextlib-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-copyreg-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-encodings-init-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-encodings-aliases-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-encodings-cp437-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-encodings-latin-1-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-encodings-utf-8-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-enum-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-fnmatch-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-functools-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-genericpath-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-heapq-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-importlib-init-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-importlib-bootstrap-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-importlib-bootstrap-external-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-importlib-abc-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-importlib-machinery-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-importlib-util-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-io-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-json-init-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-json-decoder-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-json-encoder-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-json-scanner-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-keyword-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-heapq-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-json-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-ntpath-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-operator-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-os-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-pathlib-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-pkgutil-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-posixpath-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-re-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-reprlib-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-runpy-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-site-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-sre-compile-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-sre-constants-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-sre-parse-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-stat-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-types-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-typing-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-urllib-init-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-urllib-parse-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-warnings-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-weakref-py",
+          "input:python-applications-xcode-app-contents-developer-usr-bin-python3"
+        ]
+      },
+      {
+        "id": "check-host-installation",
+        "consumer": "script:harness",
+        "kind": "python-runtime",
+        "inputs": [
+          "tool:python3",
+          "environment:PATH",
+          "environment:HOME",
+          "environment:TMPDIR",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-bootlocale-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-collections-abc-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-compression-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-sitebuiltins-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-weakrefset-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-abc-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-argparse-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-ast-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-init-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-base-events-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-base-futures-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-base-subprocess-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-base-tasks-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-constants-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-coroutines-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-events-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-exceptions-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-format-helpers-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-futures-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-locks-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-log-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-protocols-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-queues-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-runners-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-selector-events-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-sslproto-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-staggered-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-streams-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-subprocess-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-tasks-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-threads-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-transports-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-trsock-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-unix-events-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-base64-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-bisect-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-bz2-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-codecs-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-collections-init-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-concurrent-init-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-concurrent-futures-init-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-concurrent-futures-base-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-contextlib-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-contextvars-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-copyreg-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-difflib-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-dis-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-encodings-init-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-encodings-aliases-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-encodings-cp437-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-encodings-latin-1-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-encodings-utf-8-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-enum-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-fnmatch-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-functools-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-genericpath-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-gettext-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-hashlib-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-heapq-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-importlib-init-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-importlib-bootstrap-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-importlib-bootstrap-external-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-importlib-abc-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-importlib-machinery-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-importlib-util-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-inspect-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-io-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-json-init-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-json-decoder-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-json-encoder-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-json-scanner-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-keyword-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-asyncio-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-bisect-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-blake2-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-bz2-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-contextvars-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-hashlib-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-heapq-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-json-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-lzma-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-opcode-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-posixsubprocess-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-random-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-sha3-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-sha512-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-socket-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-ssl-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-struct-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-array-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-binascii-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-grp-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-math-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-select-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-zlib-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-linecache-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-locale-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-logging-init-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lzma-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-ntpath-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-opcode-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-operator-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-os-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-pathlib-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-pkgutil-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-posixpath-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-pprint-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-random-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-re-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-reprlib-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-runpy-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-selectors-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-shutil-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-signal-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-site-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-socket-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-sre-compile-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-sre-constants-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-sre-parse-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-ssl-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-stat-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-string-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-struct-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-subprocess-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-tempfile-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-threading-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-token-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-tokenize-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-traceback-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-types-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-typing-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-unittest-init-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-unittest-case-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-unittest-loader-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-unittest-main-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-unittest-mock-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-unittest-result-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-unittest-runner-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-unittest-signals-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-unittest-suite-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-unittest-util-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-urllib-init-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-urllib-parse-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-warnings-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-weakref-py",
+          "input:python-applications-xcode-app-contents-developer-usr-bin-python3",
+          "tool:bash",
+          "input:native-bin-bash",
+          "tool:chrono-ci",
+          "input:chrono-ci"
+        ]
+      },
+      {
+        "id": "install-components",
+        "consumer": "script:installer",
+        "kind": "installation",
+        "inputs": [
+          "tool:bash",
+          "input:native-bin-bash",
+          "tool:python3",
+          "tool:mise",
+          "environment:PATH",
+          "environment:HOME",
+          "environment:GITHUB_ACTIONS",
+          "environment:RUNNER_TEMP",
+          "environment:CHRONO_EXAMPLE_INSTALL_ROOT",
+          "environment:MISE_DATA_DIR",
+          "environment:MISE_INSTALLS_DIR",
+          "environment:MISE_INSTALL_STORE_DIR",
+          "environment:MISE_DOWNLOADS_DIR",
+          "environment:XDG_DATA_HOME",
+          "environment:TMPDIR",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-bootlocale-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-collections-abc-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-compression-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-sitebuiltins-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-weakrefset-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-abc-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-argparse-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-ast-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-init-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-base-events-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-base-futures-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-base-subprocess-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-base-tasks-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-constants-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-coroutines-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-events-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-exceptions-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-format-helpers-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-futures-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-locks-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-log-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-protocols-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-queues-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-runners-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-selector-events-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-sslproto-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-staggered-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-streams-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-subprocess-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-tasks-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-threads-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-transports-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-trsock-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-asyncio-unix-events-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-base64-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-bisect-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-bz2-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-codecs-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-collections-init-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-concurrent-init-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-concurrent-futures-init-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-concurrent-futures-base-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-contextlib-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-contextvars-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-copyreg-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-difflib-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-dis-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-encodings-init-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-encodings-aliases-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-encodings-cp437-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-encodings-latin-1-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-encodings-utf-8-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-enum-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-fnmatch-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-functools-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-genericpath-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-gettext-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-hashlib-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-heapq-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-importlib-init-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-importlib-bootstrap-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-importlib-bootstrap-external-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-importlib-abc-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-importlib-machinery-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-importlib-util-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-inspect-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-io-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-json-init-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-json-decoder-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-json-encoder-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-json-scanner-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-keyword-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-asyncio-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-bisect-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-blake2-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-bz2-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-contextvars-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-hashlib-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-heapq-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-json-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-lzma-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-opcode-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-posixsubprocess-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-random-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-sha3-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-sha512-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-socket-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-ssl-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-struct-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-array-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-binascii-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-grp-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-math-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-select-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lib-dynload-zlib-cpython-39-darwin-so",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-linecache-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-locale-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-logging-init-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-lzma-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-ntpath-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-opcode-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-operator-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-os-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-pathlib-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-pkgutil-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-posixpath-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-pprint-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-random-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-re-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-reprlib-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-runpy-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-selectors-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-shutil-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-signal-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-site-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-socket-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-sre-compile-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-sre-constants-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-sre-parse-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-ssl-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-stat-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-string-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-struct-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-subprocess-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-tempfile-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-threading-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-token-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-tokenize-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-traceback-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-types-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-typing-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-unittest-init-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-unittest-case-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-unittest-loader-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-unittest-main-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-unittest-mock-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-unittest-result-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-unittest-runner-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-unittest-signals-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-unittest-suite-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-unittest-util-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-urllib-init-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-urllib-parse-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-warnings-py",
+          "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-weakref-py",
+          "input:python-applications-xcode-app-contents-developer-usr-bin-python3"
+        ]
+      }
+    ]
+  },
+  "tools": [
+    {
+      "id": "git",
+      "program": "/usr/bin/git",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "git version 2.50.1 (Apple Git-155)"
+    },
+    {
+      "id": "mise",
+      "program": "mise",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "2026.11.16 macos-arm64 (2026-11-30)"
+    },
+    {
+      "id": "verus",
+      "program": ".chrono-harness/bin/verus",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "Verus\n  Version: 0.2026.04.24.f8e1704\n  Profile: release\n  Platform: macos_aarch64\n  Toolchain: 1.95.0-aarch64-apple-darwin"
+    },
+    {
+      "id": "chrono-judge-registration",
+      "program": ".chrono-harness/bin/chrono-judge-registration",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "chrono-judge-registration 0.1.24"
+    },
+    {
+      "id": "chrono-judge-filemap",
+      "program": ".chrono-harness/bin/chrono-judge-filemap",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "chrono-judge-filemap 0.1.15"
+    },
+    {
+      "id": "chrono-judge-projects",
+      "program": ".chrono-harness/bin/chrono-judge-projects",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "chrono-judge-projects 0.1.20"
+    },
+    {
+      "id": "chrono-judge-routes",
+      "program": ".chrono-harness/bin/chrono-judge-routes",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "chrono-judge-routes 0.1.14"
+    },
+    {
+      "id": "chrono-judge-cost",
+      "program": ".chrono-harness/bin/chrono-judge-cost",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "chrono-judge-cost 0.1.8"
+    },
+    {
+      "id": "chrono-judge-mixed",
+      "program": ".chrono-harness/bin/chrono-judge-mixed",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "chrono-judge-mixed 0.1.11"
+    },
+    {
+      "id": "chrono-judge-workflow",
+      "program": ".chrono-harness/bin/chrono-judge-workflow",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "chrono-judge-workflow 0.1.12"
+    },
+    {
+      "id": "chrono-harness",
+      "program": ".chrono-harness/bin/chrono-harness",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "chrono-harness 0.1.34"
+    },
+    {
+      "id": "chrono-judge-ci",
+      "program": ".chrono-harness/bin/chrono-judge-ci",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "chrono-judge-ci 0.1.21"
+    },
+    {
+      "id": "chrono-ci",
+      "program": ".chrono-harness/bin/chrono-ci",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "chrono-ci 0.1.15"
+    },
+    {
+      "id": "chrono-worktree",
+      "program": ".chrono-harness/bin/chrono-worktree",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "chrono-worktree 0.1.25"
+    },
+    {
+      "id": "chrono-inputs",
+      "program": ".chrono-harness/bin/chrono-inputs",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "chrono-inputs 0.1.12"
+    },
+    {
+      "id": "bash",
+      "program": "/bin/bash",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "GNU bash, version 3.2.57(1)-release (arm64-apple-darwin26)\nCopyright (C) 2007 Free Software Foundation, Inc."
+    },
+    {
+      "id": "python3",
+      "program": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "Python 3.9.6"
+    }
+  ],
+  "semantic_fields": [],
+  "artifacts": [
+    {
+      "path": ".chrono-harness/bin/",
+      "owner": "host",
+      "kind": "installed-tools",
+      "tracked": false
+    },
+    {
+      "path": ".chrono-harness/state/",
+      "owner": "host",
+      "kind": "evidence",
+      "tracked": false
+    },
+    {
+      "path": "__pycache__/",
+      "owner": "host",
+      "kind": "python-cache",
+      "tracked": false
+    }
+  ]
+}

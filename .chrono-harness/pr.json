@@ -3,9 +3,15 @@
   "repository": "chrono-harness/chrono-harness-example",
   "base": "dev",
   "gh": "gh",
-  "required_checks": ["Example / aggregate / pull_request"],
+  "required_checks": [
+    "Example / aggregate / pull_request"
+  ],
   "api_timeout_seconds": 60,
   "watch_timeout_seconds": 3600,
   "watch_interval_seconds": 60,
-  "output_limit_bytes": 1048576
+  "output_limit_bytes": 1048576,
+  "worktree_origin": {
+    "program": ".chrono-harness/bin/chrono-ci",
+    "context": ".chrono-harness/state/local/context.json"
+  }
 }

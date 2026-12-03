@@ -1,0 +1,1904 @@
+{
+  "schema_version": 4,
+  "status": "active",
+  "enforcement": "enabled",
+  "runner": {
+    "path": ".chrono-harness/bin/chrono-harness",
+    "version": "0.1.34",
+    "sha256": "df1d659cb2a9381979a7221634855b6511dd95909e491ee2912f0211d0d61728"
+  },
+  "registries": {
+    "judges": ".chrono-harness/judges-linux-x86_64.json",
+    "projects": ".chrono-harness/projects.json",
+    "filemap": ".chrono-harness/FILEMAP.json",
+    "workflow": ".chrono-harness/workflow.json"
+  },
+  "canonical_check": {
+    "operation": "validate.delta",
+    "argv": [
+      ".chrono-harness/bin/chrono-harness",
+      "check"
+    ],
+    "profile": ".chrono-harness/config.json",
+    "initial_profile": ".chrono-harness/ci/check.json",
+    "inputs": {
+      "local": {
+        "operation": "prepare.check.local",
+        "tool": "chrono-worktree",
+        "argv": [
+          "check-inputs",
+          "--config",
+          ".chrono-harness/worktree.json"
+        ]
+      },
+      "ci": {
+        "operation": "prepare.check.ci",
+        "tool": "chrono-ci",
+        "argv": [
+          "check-inputs",
+          "--config",
+          ".chrono-harness/ci/units.json",
+          "--event-env",
+          "GITHUB_EVENT_NAME",
+          "--payload-env",
+          "GITHUB_EVENT_PATH",
+          "--revision-env",
+          "CHRONO_WORKFLOW_REVISION",
+          "--repository-env",
+          "GITHUB_REPOSITORY"
+        ]
+      }
+    }
+  },
+  "protocol": {
+    "id": "chrono-judge/v1",
+    "timeout_seconds": 2400,
+    "stdout_limit_bytes": 67108864,
+    "encoding": "UTF-8"
+  },
+  "execution_units": {
+    "units": {
+      "example": {
+        "tests": [
+          "test:example"
+        ],
+        "report_path": ".chrono-harness/state/example/check.json"
+      },
+      "harness": {
+        "tests": [
+          "test:harness"
+        ],
+        "report_path": ".chrono-harness/state/harness/check.json"
+      }
+    },
+    "shared_operations": {},
+    "report_path": ".chrono-harness/state/collection/check.json",
+    "collection_limits": {
+      "manifest_bytes": 8388608,
+      "report_bytes": 33554432
+    }
+  },
+  "facts_git": {
+    "tool": "git",
+    "input": "git-executable"
+  },
+  "environment": {
+    "inherit": [
+      "CARGO_HOME",
+      "CHRONO_CHECK_SOURCE",
+      "CHRONO_CI_DETECTION",
+      "CHRONO_CI_NEEDS",
+      "CHRONO_EXAMPLE_INSTALL_ROOT",
+      "CHRONO_WORKFLOW_REVISION",
+      "GH_TOKEN",
+      "GITHUB_ACTIONS",
+      "GITHUB_EVENT_NAME",
+      "GITHUB_EVENT_PATH",
+      "GITHUB_JOB",
+      "GITHUB_REPOSITORY",
+      "GITHUB_RUN_ATTEMPT",
+      "GITHUB_RUN_ID",
+      "HOME",
+      "MISE_DATA_DIR",
+      "MISE_DOWNLOADS_DIR",
+      "MISE_INSTALLS_DIR",
+      "MISE_INSTALL_STORE_DIR",
+      "PATH",
+      "RUNNER_TEMP",
+      "RUSTUP_HOME",
+      "RUSTUP_TOOLCHAIN",
+      "TMPDIR",
+      "XDG_DATA_HOME"
+    ],
+    "values": {},
+    "credential_environment": [
+      "GH_TOKEN"
+    ],
+    "inputs": [
+      {
+        "id": "verus",
+        "relative_to_tool": "verus",
+        "location": "verus",
+        "presence": "present",
+        "sha256": "c5911ee43c7a92c49a48d2c8646c604d252a38c71c87bda88ad4d33eb9e7e0fc"
+      },
+      {
+        "id": "verus-backend",
+        "relative_to_tool": "verus",
+        "location": "rust_verify",
+        "presence": "present",
+        "sha256": "20146b383b59238ceb8d35d71a10a5831f15fbb53fd4a18eb9c554c2d168c78e"
+      },
+      {
+        "id": "verus-solver",
+        "relative_to_tool": "verus",
+        "location": "z3",
+        "presence": "present",
+        "sha256": "260a93f9ad37363d880d251c79e3af07888ef3b2171eb8ec8d4d3808678a3e84"
+      },
+      {
+        "id": "verus-vstd-proof",
+        "relative_to_tool": "verus",
+        "location": "vstd.vir",
+        "presence": "present",
+        "sha256": "21a381442be7c4634ea7e4a3e1fa2e25cad9396f2cc0c2996498dcb137f87eb1"
+      },
+      {
+        "id": "verus-vstd-rlib",
+        "relative_to_tool": "verus",
+        "location": "libvstd.rlib",
+        "presence": "present",
+        "sha256": "537b1427bb5163bdf94a45e5c130353b3a5e9cebb4dfbcc9423877ace1b5c032"
+      },
+      {
+        "id": "verus-builtin-rlib",
+        "relative_to_tool": "verus",
+        "location": "libverus_builtin.rlib",
+        "presence": "present",
+        "sha256": "3e67ecd0f4c508c225091ac54f4f1b22efa4715fd181d2e0526da2197ca6546b"
+      },
+      {
+        "id": "verus-builtin-macros",
+        "relative_to_tool": "verus",
+        "location": "libverus_builtin_macros.so",
+        "presence": "present",
+        "sha256": "803da0cd1c3f9e311eee97e342e843d1a84610d3656b73d73077ca724a8c6554"
+      },
+      {
+        "id": "verus-state-machine-macros",
+        "relative_to_tool": "verus",
+        "location": "libverus_state_machines_macros.so",
+        "presence": "present",
+        "sha256": "a1b4d7f4bd798ea1dff0e8cc7ebc1cac1d971e59e8d0f0034201909fb4687fc5"
+      },
+      {
+        "id": "rustc-driver",
+        "presence": "present",
+        "location": "lib/librustc_driver-6108105cd7e839cf.so",
+        "relative_to_sysroot": {
+          "tool": "verus",
+          "toolchain": "1.95.0-x86_64-unknown-linux-gnu",
+          "target": "x86_64-unknown-linux-gnu"
+        },
+        "sha256": "ae69468875215df490fde685ec1f1b969743482ba7e0251f4074a222606a5484",
+        "length": 153621360
+      },
+      {
+        "id": "proof-verus-launcher",
+        "location": ".chrono-harness/bin/verus",
+        "presence": "present",
+        "sha256": "c5911ee43c7a92c49a48d2c8646c604d252a38c71c87bda88ad4d33eb9e7e0fc"
+      },
+      {
+        "id": "chrono-judge-registration",
+        "location": ".chrono-harness/bin/chrono-judge-registration",
+        "presence": "present",
+        "sha256": "7e37ec1346f2c60e68f99737770cd02fa76c9be4d148bbcbf649beb6c40f815f"
+      },
+      {
+        "id": "chrono-judge-filemap",
+        "location": ".chrono-harness/bin/chrono-judge-filemap",
+        "presence": "present",
+        "sha256": "f4136fdcd1aa0de971f33806fbc4321ceeb70cdb9edbdb2cd84658f5b964a1cb"
+      },
+      {
+        "id": "chrono-judge-projects",
+        "location": ".chrono-harness/bin/chrono-judge-projects",
+        "presence": "present",
+        "sha256": "62f5dcbec24b0ba4a35b4dffdf47ba78445bcba53aa54b81df8acad27fdc2264"
+      },
+      {
+        "id": "chrono-judge-routes",
+        "location": ".chrono-harness/bin/chrono-judge-routes",
+        "presence": "present",
+        "sha256": "f3eca226e436bcff3ae2db6ae71f8fa118c982f86ba6389488ce48713d43fd3a"
+      },
+      {
+        "id": "chrono-judge-cost",
+        "location": ".chrono-harness/bin/chrono-judge-cost",
+        "presence": "present",
+        "sha256": "340e7693cd67673e3574f76471a891c0630418bd6faa9b1d0f22301ade504be4"
+      },
+      {
+        "id": "chrono-judge-mixed",
+        "location": ".chrono-harness/bin/chrono-judge-mixed",
+        "presence": "present",
+        "sha256": "024f2a9256f9254da94972457d8004bb0fe140eb5276e1eaf8b3323ab872795f"
+      },
+      {
+        "id": "chrono-judge-workflow",
+        "location": ".chrono-harness/bin/chrono-judge-workflow",
+        "presence": "present",
+        "sha256": "47ea720332c75e215f1853850b391f83b63bb507de2b627b88b84df97416848b"
+      },
+      {
+        "id": "chrono-harness",
+        "location": ".chrono-harness/bin/chrono-harness",
+        "presence": "present",
+        "sha256": "df1d659cb2a9381979a7221634855b6511dd95909e491ee2912f0211d0d61728"
+      },
+      {
+        "id": "chrono-judge-ci",
+        "location": ".chrono-harness/bin/chrono-judge-ci",
+        "presence": "present",
+        "sha256": "59a2fca0f1a099a4c825e842072391f691de192e5e86a171c26ad3b1d9793a0a"
+      },
+      {
+        "id": "chrono-ci",
+        "location": ".chrono-harness/bin/chrono-ci",
+        "presence": "present",
+        "sha256": "5dff6fa1576902c20296a1f14b448ab2036f28964bfbfd3816b4096f7a2ddf66"
+      },
+      {
+        "id": "chrono-worktree",
+        "location": ".chrono-harness/bin/chrono-worktree",
+        "presence": "present",
+        "sha256": "0f04a8c043a481bdea991676fe9d3ea6fba281169f0924432c3b0261d9141b72"
+      },
+      {
+        "id": "chrono-inputs",
+        "location": ".chrono-harness/bin/chrono-inputs",
+        "presence": "present",
+        "sha256": "155a702237a3b71d1ff71cd04bb05925e4d2108b2f7251a49af2650cc2b69a95"
+      },
+      {
+        "id": "git-executable",
+        "location": "/usr/bin/git",
+        "presence": "present",
+        "sha256": "08ca4d2ee4d8915e86f1faaa52603752507c57af1d16d451dec9992bc9b6d801"
+      },
+      {
+        "id": "python-usr-bin-python3",
+        "location": "/usr/bin/python3.12",
+        "presence": "present",
+        "sha256": "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f"
+      },
+      {
+        "id": "python-usr-lib-python3-12-collections-abc-py",
+        "location": "/usr/lib/python3.12/collections/abc.py",
+        "presence": "present",
+        "sha256": "9cb4208f99128a0489b6c8e6c61637617dd7d4250c59e065491957eda084dd10"
+      },
+      {
+        "id": "python-usr-lib-python3-12-sitebuiltins-py",
+        "location": "/usr/lib/python3.12/_sitebuiltins.py",
+        "presence": "present",
+        "sha256": "b9388bc1d6d12ed6be12da420ab1feca40f99c0e33ec315d92b1e01cb69b25bc"
+      },
+      {
+        "id": "python-usr-lib-python3-12-weakrefset-py",
+        "location": "/usr/lib/python3.12/_weakrefset.py",
+        "presence": "present",
+        "sha256": "91895a451d06e9f521a1171b31b9b19bc9740f35af00d4fa106338ab7167c9ac"
+      },
+      {
+        "id": "python-usr-lib-python3-12-abc-py",
+        "location": "/usr/lib/python3.12/abc.py",
+        "presence": "present",
+        "sha256": "e558702a95cdce3febd289da021715d2b92bc43995b8a1bc58dfa1c3d8010287"
+      },
+      {
+        "id": "python-usr-lib-python3-12-codecs-py",
+        "location": "/usr/lib/python3.12/codecs.py",
+        "presence": "present",
+        "sha256": "7b7839e53a77961153240aecfe11edc8054d05b1dedd83894450dae21ec05785"
+      },
+      {
+        "id": "python-usr-lib-python3-12-collections-init-py",
+        "location": "/usr/lib/python3.12/collections/__init__.py",
+        "presence": "present",
+        "sha256": "0af967cd58036507b3d0fbc33b7a996c61dbb52a94b0b738c8bef12cd4cc7dd4"
+      },
+      {
+        "id": "python-usr-lib-python3-12-contextlib-py",
+        "location": "/usr/lib/python3.12/contextlib.py",
+        "presence": "present",
+        "sha256": "8b7a477f978a8532852fd81e241c78182516bc4975d672d580a5848a76e11eb6"
+      },
+      {
+        "id": "python-usr-lib-python3-12-copyreg-py",
+        "location": "/usr/lib/python3.12/copyreg.py",
+        "presence": "present",
+        "sha256": "c8eda41f05c6bf95a4da4726a530409d2485ae060b8d019b3a8034389a15d3e9"
+      },
+      {
+        "id": "python-usr-lib-python3-12-encodings-init-py",
+        "location": "/usr/lib/python3.12/encodings/__init__.py",
+        "presence": "present",
+        "sha256": "78c4744d407690f321565488710b5aaf6486b5afa8d185637aa1e7633ab59cd8"
+      },
+      {
+        "id": "python-usr-lib-python3-12-encodings-aliases-py",
+        "location": "/usr/lib/python3.12/encodings/aliases.py",
+        "presence": "present",
+        "sha256": "6fdcc49ba23a0203ae6cf28e608f8e6297d7c4d77d52e651db3cb49b9564c6d2"
+      },
+      {
+        "id": "python-usr-lib-python3-12-encodings-utf-8-py",
+        "location": "/usr/lib/python3.12/encodings/utf_8.py",
+        "presence": "present",
+        "sha256": "ba0cac060269583523ca9506473a755203037c57d466a11aa89a30a5f6756f3d"
+      },
+      {
+        "id": "python-usr-lib-python3-12-enum-py",
+        "location": "/usr/lib/python3.12/enum.py",
+        "presence": "present",
+        "sha256": "c8ead615c159598370295649eb296819ad4b40d50b200c4fec2d4269bf7af9ae"
+      },
+      {
+        "id": "python-usr-lib-python3-12-fnmatch-py",
+        "location": "/usr/lib/python3.12/fnmatch.py",
+        "presence": "present",
+        "sha256": "6683da36e47af523f3f41e18ad244d837783e19e98911cc0b7415dea81494ebc"
+      },
+      {
+        "id": "python-usr-lib-python3-12-functools-py",
+        "location": "/usr/lib/python3.12/functools.py",
+        "presence": "present",
+        "sha256": "cca971c456e1bec8b751aecdf41466f34dbf72321ee0840627280ba2ccf9d033"
+      },
+      {
+        "id": "python-usr-lib-python3-12-genericpath-py",
+        "location": "/usr/lib/python3.12/genericpath.py",
+        "presence": "present",
+        "sha256": "2b0b35d2206778af4081cf81dd9b513876e72c35a55bec941402e1fa62b1f1aa"
+      },
+      {
+        "id": "python-usr-lib-python3-12-importlib-init-py",
+        "location": "/usr/lib/python3.12/importlib/__init__.py",
+        "presence": "present",
+        "sha256": "c9e1b3dbc619ac31e7017ac43668a20200872c1c0e79ae379c0dab6ed399b730"
+      },
+      {
+        "id": "python-usr-lib-python3-12-importlib-abc-py",
+        "location": "/usr/lib/python3.12/importlib/_abc.py",
+        "presence": "present",
+        "sha256": "80aab7931dc999dee581c8b8b56fcd973fe156335a96ceeaf6acfc03cebf10e8"
+      },
+      {
+        "id": "python-usr-lib-python3-12-importlib-bootstrap-py",
+        "location": "/usr/lib/python3.12/importlib/_bootstrap.py",
+        "presence": "present",
+        "sha256": "9653944363a4773cc32bbb34426024597a9d2ee4cd42e7912b4daf8cadfb53ed"
+      },
+      {
+        "id": "python-usr-lib-python3-12-importlib-bootstrap-external-py",
+        "location": "/usr/lib/python3.12/importlib/_bootstrap_external.py",
+        "presence": "present",
+        "sha256": "97c6211750d63067712ad2cd74d50be33337f1fb1cd2c769022ced9b401edd92"
+      },
+      {
+        "id": "python-usr-lib-python3-12-importlib-machinery-py",
+        "location": "/usr/lib/python3.12/importlib/machinery.py",
+        "presence": "present",
+        "sha256": "d045cd7ecf2a12b6ecbfbef79eb114e87ef2ebd756f5b705f73e6f3266e3dede"
+      },
+      {
+        "id": "python-usr-lib-python3-12-importlib-util-py",
+        "location": "/usr/lib/python3.12/importlib/util.py",
+        "presence": "present",
+        "sha256": "ca54e6458dbe521d591e5b8d9bb651ef929bfae946706c98470cdd569041a64f"
+      },
+      {
+        "id": "python-usr-lib-python3-12-io-py",
+        "location": "/usr/lib/python3.12/io.py",
+        "presence": "present",
+        "sha256": "7cec3cb8ac004058dd0a5af246e6d950fb59c7ddd0058fda48bcb3fcb98d8822"
+      },
+      {
+        "id": "python-usr-lib-python3-12-ipaddress-py",
+        "location": "/usr/lib/python3.12/ipaddress.py",
+        "presence": "present",
+        "sha256": "cc9831e239bd81c1480a12733bded744002d93815fd0d083c77aea348c956e67"
+      },
+      {
+        "id": "python-usr-lib-python3-12-json-init-py",
+        "location": "/usr/lib/python3.12/json/__init__.py",
+        "presence": "present",
+        "sha256": "d5d41e2c29049515d295d81a6d40b4890fbec8d8482cfb401630f8ef2f77e4d5"
+      },
+      {
+        "id": "python-usr-lib-python3-12-json-decoder-py",
+        "location": "/usr/lib/python3.12/json/decoder.py",
+        "presence": "present",
+        "sha256": "9f02654649816145bc76f8c210a5fe3ba1de142d4d97a1c93105732e747c285b"
+      },
+      {
+        "id": "python-usr-lib-python3-12-json-encoder-py",
+        "location": "/usr/lib/python3.12/json/encoder.py",
+        "presence": "present",
+        "sha256": "af7bd40a0d0d0a3e726a9b4b3a2a543019f6ab97a340d0162a9c29ca9da97869"
+      },
+      {
+        "id": "python-usr-lib-python3-12-json-scanner-py",
+        "location": "/usr/lib/python3.12/json/scanner.py",
+        "presence": "present",
+        "sha256": "8604d9d03786d0d509abb49e9f069337278ea988c244069ae8ca2c89acc2cb08"
+      },
+      {
+        "id": "python-usr-lib-python3-12-keyword-py",
+        "location": "/usr/lib/python3.12/keyword.py",
+        "presence": "present",
+        "sha256": "18c2be738c04ad20ad375f6a71db34b3823c7f40b0340f5294d0e89f3c9b093b"
+      },
+      {
+        "id": "python-usr-lib-python3-12-lib-dynload-json-cpython-312-x86-64-linux-gnu-so",
+        "location": "/usr/lib/python3.12/lib-dynload/_json.cpython-312-x86_64-linux-gnu.so",
+        "presence": "present",
+        "sha256": "ca8e35c58f7bc8e27258c4af43651c941413bc6318903621253485b0395758a3"
+      },
+      {
+        "id": "python-usr-lib-python3-12-ntpath-py",
+        "location": "/usr/lib/python3.12/ntpath.py",
+        "presence": "present",
+        "sha256": "c4dd79bf103677daaad873952b89fc1f973425e7b250006cc35af4c164181da8"
+      },
+      {
+        "id": "python-usr-lib-python3-12-operator-py",
+        "location": "/usr/lib/python3.12/operator.py",
+        "presence": "present",
+        "sha256": "b2af20f67667203c1730e686cc5d0427becc94db4c97f1d3efe3ed2158473f6a"
+      },
+      {
+        "id": "python-usr-lib-python3-12-os-py",
+        "location": "/usr/lib/python3.12/os.py",
+        "presence": "present",
+        "sha256": "316d1b7307fd851bded3423c9d437e0a383c725d993f0fcff2e8b749fe560b62"
+      },
+      {
+        "id": "python-usr-lib-python3-12-pathlib-py",
+        "location": "/usr/lib/python3.12/pathlib.py",
+        "presence": "present",
+        "sha256": "b43e134bf7479759838b4ecec3d78e0e67fdfde2d671c5c2d7886a47da93885d"
+      },
+      {
+        "id": "python-usr-lib-python3-12-pkgutil-py",
+        "location": "/usr/lib/python3.12/pkgutil.py",
+        "presence": "present",
+        "sha256": "44300bc77f6f52ef2ad74d26e5053309c04f49eaa91c099356eb61426cde504f"
+      },
+      {
+        "id": "python-usr-lib-python3-12-posixpath-py",
+        "location": "/usr/lib/python3.12/posixpath.py",
+        "presence": "present",
+        "sha256": "c443d7b8afad1717e7060ce49b3e04423058de56cd4246ee6bcc1ac962eb5c2b"
+      },
+      {
+        "id": "python-usr-lib-python3-12-re-init-py",
+        "location": "/usr/lib/python3.12/re/__init__.py",
+        "presence": "present",
+        "sha256": "8ff3c37c63b917fcf8dc8d50993a502292a3dc159e41de4f4018c72a53d1c07b"
+      },
+      {
+        "id": "python-usr-lib-python3-12-re-casefix-py",
+        "location": "/usr/lib/python3.12/re/_casefix.py",
+        "presence": "present",
+        "sha256": "41572ac50cf96b04496e676d8a6708898bb8e752e06dad34ed4c50c5d8f1fe40"
+      },
+      {
+        "id": "python-usr-lib-python3-12-re-compiler-py",
+        "location": "/usr/lib/python3.12/re/_compiler.py",
+        "presence": "present",
+        "sha256": "c05067f8bfa4c13cbbf1eedc4d5cafc9b621bcb6ebc5771ba0518a18095af15a"
+      },
+      {
+        "id": "python-usr-lib-python3-12-re-constants-py",
+        "location": "/usr/lib/python3.12/re/_constants.py",
+        "presence": "present",
+        "sha256": "fa4fdb200f238f9e7817b63892b0d69833d8165134801e775e10cc113348a375"
+      },
+      {
+        "id": "python-usr-lib-python3-12-re-parser-py",
+        "location": "/usr/lib/python3.12/re/_parser.py",
+        "presence": "present",
+        "sha256": "a51a85b37cf3f44ba7ff25754da5f31306e4ccfa6eb3c017f9d37bdf4e770840"
+      },
+      {
+        "id": "python-usr-lib-python3-12-reprlib-py",
+        "location": "/usr/lib/python3.12/reprlib.py",
+        "presence": "present",
+        "sha256": "8da31054076803065758311f54b18b8a616824941977d907dc3ee729228e9015"
+      },
+      {
+        "id": "python-usr-lib-python3-12-runpy-py",
+        "location": "/usr/lib/python3.12/runpy.py",
+        "presence": "present",
+        "sha256": "b1f47f717848022b83b511c74e0f862f58d1e11afa768910e87a49fccf0be2ff"
+      },
+      {
+        "id": "python-usr-lib-python3-12-site-py",
+        "location": "/usr/lib/python3.12/site.py",
+        "presence": "present",
+        "sha256": "619436355cbe91c3b29681ab486ee63f5f2e0a7d6274dfae747bdb94e60bca55"
+      },
+      {
+        "id": "python-usr-lib-python3-12-sitecustomize-py",
+        "location": "/etc/python3.12/sitecustomize.py",
+        "presence": "present",
+        "sha256": "43d81125d92376b1a69d53a71126a041cc9a18d8080e92dea0a2ae23be138b1e"
+      },
+      {
+        "id": "python-usr-lib-python3-12-stat-py",
+        "location": "/usr/lib/python3.12/stat.py",
+        "presence": "present",
+        "sha256": "052af0327eae6941b69b05c088b3e748f79995635f80ac4cc7125eb333eb4c77"
+      },
+      {
+        "id": "python-usr-lib-python3-12-threading-py",
+        "location": "/usr/lib/python3.12/threading.py",
+        "presence": "present",
+        "sha256": "8273b4cf5b6f274b4993f5cae08634dd272c6952af9867ff9aa13ed446f1549b"
+      },
+      {
+        "id": "python-usr-lib-python3-12-types-py",
+        "location": "/usr/lib/python3.12/types.py",
+        "presence": "present",
+        "sha256": "345474ef027a1273f353da9bdc1f7c18f65335e72e681bcc0376774cc51f2405"
+      },
+      {
+        "id": "python-usr-lib-python3-12-typing-py",
+        "location": "/usr/lib/python3.12/typing.py",
+        "presence": "present",
+        "sha256": "c45d935c17234b1d6ae42d2d5499d3e03b4e2548fae0c4fce15477e23502214d"
+      },
+      {
+        "id": "python-usr-lib-python3-12-urllib-init-py",
+        "location": "/usr/lib/python3.12/urllib/__init__.py",
+        "presence": "present",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "id": "python-usr-lib-python3-12-urllib-parse-py",
+        "location": "/usr/lib/python3.12/urllib/parse.py",
+        "presence": "present",
+        "sha256": "a67b5694763137dbac085adbf0c22821d435ec8ca22d3bd3786d2c9f4ee748d5"
+      },
+      {
+        "id": "python-usr-lib-python3-12-warnings-py",
+        "location": "/usr/lib/python3.12/warnings.py",
+        "presence": "present",
+        "sha256": "8eb1bb88d0beb82ebecfe7ee5cf54ed9b77b4a7acee1989e392a65de42017c49"
+      },
+      {
+        "id": "python-usr-lib-python3-12-weakref-py",
+        "location": "/usr/lib/python3.12/weakref.py",
+        "presence": "present",
+        "sha256": "56f8d313fb74019e53eb9287400702fbce788b7fe30e097b0b6e06296f3f080c"
+      },
+      {
+        "id": "python-usr-lib-python3-12-zipimport-py",
+        "location": "/usr/lib/python3.12/zipimport.py",
+        "presence": "present",
+        "sha256": "4ac94d92219c2e1c0d67ad3fff3753ec3a3756af62a36a2f696f02cd12d518f0"
+      },
+      {
+        "id": "python-usr-lib-python3-dist-packages-distutils-hack-init-py",
+        "location": "/usr/lib/python3/dist-packages/_distutils_hack/__init__.py",
+        "presence": "present",
+        "sha256": "46849a60a7cc85189cf6b5ac62b3f135004862ce6a96540a81c95ef6fbc4dc3e"
+      },
+      {
+        "id": "python-usr-lib-python3-dist-packages-apport-python-hook-py",
+        "location": "/usr/lib/python3/dist-packages/apport_python_hook.py",
+        "presence": "present",
+        "sha256": "2aac4de740babcc6038483cccc7fa71f7f06405da9b9d102aafe8ac55f509c4b"
+      },
+      {
+        "id": "python-usr-lib-python3-dist-packages-zope-init-py",
+        "location": "/usr/lib/python3/dist-packages/zope/__init__.py",
+        "presence": "present",
+        "sha256": "1be778dfcbcfc7b9bf92ce5ef574ed337bbb2c344ee5d492ba489bba45a6c8f3"
+      },
+      {
+        "id": "python-usr-lib-python3-12-compression-py",
+        "location": "/usr/lib/python3.12/_compression.py",
+        "presence": "present",
+        "sha256": "3ad5d60627477a60939ee44fc1bb3a05dbe8fb52f0f75039b8f5d8f1a278b981"
+      },
+      {
+        "id": "python-usr-lib-python3-12-argparse-py",
+        "location": "/usr/lib/python3.12/argparse.py",
+        "presence": "present",
+        "sha256": "29395feb61bc376ca4ff9d44069af8d914ec2a1f25a4bd7978f6e2afef5bc07f"
+      },
+      {
+        "id": "python-usr-lib-python3-12-ast-py",
+        "location": "/usr/lib/python3.12/ast.py",
+        "presence": "present",
+        "sha256": "d16626aa5c054bcc45221e56f84e55051b046caf0f8be1fe4902ea71534fb735"
+      },
+      {
+        "id": "python-usr-lib-python3-12-asyncio-init-py",
+        "location": "/usr/lib/python3.12/asyncio/__init__.py",
+        "presence": "present",
+        "sha256": "61102f2b5f8fb832f0558cb66391f227970b3dd34ea2a621455587b4295e89a1"
+      },
+      {
+        "id": "python-usr-lib-python3-12-asyncio-base-events-py",
+        "location": "/usr/lib/python3.12/asyncio/base_events.py",
+        "presence": "present",
+        "sha256": "4bf27730499a68f6a5b726204670590cb3425c9331941dd2036a0ad101af39cb"
+      },
+      {
+        "id": "python-usr-lib-python3-12-asyncio-base-futures-py",
+        "location": "/usr/lib/python3.12/asyncio/base_futures.py",
+        "presence": "present",
+        "sha256": "2f3798c4b82f5ac77647908b157c924f734f36871d98970e72849ea9a9a07856"
+      },
+      {
+        "id": "python-usr-lib-python3-12-asyncio-base-subprocess-py",
+        "location": "/usr/lib/python3.12/asyncio/base_subprocess.py",
+        "presence": "present",
+        "sha256": "d69ba8f97bf8c89564cadce49427574ddb98103a5db6f04b98798240332e7adf"
+      },
+      {
+        "id": "python-usr-lib-python3-12-asyncio-base-tasks-py",
+        "location": "/usr/lib/python3.12/asyncio/base_tasks.py",
+        "presence": "present",
+        "sha256": "56efac65b63db927af336fa55eb5bda93c97a2defa4734ea8d695ed20fd6712a"
+      },
+      {
+        "id": "python-usr-lib-python3-12-asyncio-constants-py",
+        "location": "/usr/lib/python3.12/asyncio/constants.py",
+        "presence": "present",
+        "sha256": "873fc2f9e66313c3c19c337269e704f204b59f9e91d6ecbec59f68335484d338"
+      },
+      {
+        "id": "python-usr-lib-python3-12-asyncio-coroutines-py",
+        "location": "/usr/lib/python3.12/asyncio/coroutines.py",
+        "presence": "present",
+        "sha256": "2feec17557c230a80cc2a6391bbb1c44b9f3341820b05667e36a4eb12b749436"
+      },
+      {
+        "id": "python-usr-lib-python3-12-asyncio-events-py",
+        "location": "/usr/lib/python3.12/asyncio/events.py",
+        "presence": "present",
+        "sha256": "6a18b7eee5926622c146e61a7eb39726b4656e07ca41d36b06936ffb2354f0ed"
+      },
+      {
+        "id": "python-usr-lib-python3-12-asyncio-exceptions-py",
+        "location": "/usr/lib/python3.12/asyncio/exceptions.py",
+        "presence": "present",
+        "sha256": "a5971f88be14cd1417d59adf539ae48c5d818f95362a4e0eb00017e3690ab37b"
+      },
+      {
+        "id": "python-usr-lib-python3-12-asyncio-format-helpers-py",
+        "location": "/usr/lib/python3.12/asyncio/format_helpers.py",
+        "presence": "present",
+        "sha256": "6377b672b3f4ba8b6f0f7a5f0ea00cde24c8cddc0ca764e3329f302763477f59"
+      },
+      {
+        "id": "python-usr-lib-python3-12-asyncio-futures-py",
+        "location": "/usr/lib/python3.12/asyncio/futures.py",
+        "presence": "present",
+        "sha256": "7308533f98987fd96acb2cef27d16e2b05ff3efad406db4b0d4d39a2a8f6971d"
+      },
+      {
+        "id": "python-usr-lib-python3-12-asyncio-locks-py",
+        "location": "/usr/lib/python3.12/asyncio/locks.py",
+        "presence": "present",
+        "sha256": "808bece72e0a4c6ab34299ffe555c927a8db475066ce8dc4ba614588fff720db"
+      },
+      {
+        "id": "python-usr-lib-python3-12-asyncio-log-py",
+        "location": "/usr/lib/python3.12/asyncio/log.py",
+        "presence": "present",
+        "sha256": "80e4cc3ded4b138baba486519e7444801a23d6ac35f229d336a407a96af7e8d2"
+      },
+      {
+        "id": "python-usr-lib-python3-12-asyncio-mixins-py",
+        "location": "/usr/lib/python3.12/asyncio/mixins.py",
+        "presence": "present",
+        "sha256": "8f4a3e16eca845ebfba422550cbcee7340ec8166d2bff6b750a8ed0de6b9ae3c"
+      },
+      {
+        "id": "python-usr-lib-python3-12-asyncio-protocols-py",
+        "location": "/usr/lib/python3.12/asyncio/protocols.py",
+        "presence": "present",
+        "sha256": "1d1b49988c338b4ef06e30f9e92d9db2e00080c341f0a3f573bb8312deb8aff6"
+      },
+      {
+        "id": "python-usr-lib-python3-12-asyncio-queues-py",
+        "location": "/usr/lib/python3.12/asyncio/queues.py",
+        "presence": "present",
+        "sha256": "8f020744ebd1f557dcb051a1530b504447660df906c2127a94bbcc8450ea7ef9"
+      },
+      {
+        "id": "python-usr-lib-python3-12-asyncio-runners-py",
+        "location": "/usr/lib/python3.12/asyncio/runners.py",
+        "presence": "present",
+        "sha256": "005535b70acf976133dda890b7c7f9076401fd7b532afeb27a1a68e863219072"
+      },
+      {
+        "id": "python-usr-lib-python3-12-asyncio-selector-events-py",
+        "location": "/usr/lib/python3.12/asyncio/selector_events.py",
+        "presence": "present",
+        "sha256": "245aa4847860755514fbf3de9494da4156b9cc57ca1e17f046744db37be6214d"
+      },
+      {
+        "id": "python-usr-lib-python3-12-asyncio-sslproto-py",
+        "location": "/usr/lib/python3.12/asyncio/sslproto.py",
+        "presence": "present",
+        "sha256": "c747273038c3d27d0447f84eace19faf6c0e2730a0aa89639f9a40af41b5d180"
+      },
+      {
+        "id": "python-usr-lib-python3-12-asyncio-staggered-py",
+        "location": "/usr/lib/python3.12/asyncio/staggered.py",
+        "presence": "present",
+        "sha256": "ff289bdc20a50ad9620393479d785bc653e71c2e3298f53ab27907cd136498e9"
+      },
+      {
+        "id": "python-usr-lib-python3-12-asyncio-streams-py",
+        "location": "/usr/lib/python3.12/asyncio/streams.py",
+        "presence": "present",
+        "sha256": "6ec5c70fd95b0d51cc1e81cd21e8abe8c1b69650148d6bb75ab4aa4797319bd4"
+      },
+      {
+        "id": "python-usr-lib-python3-12-asyncio-subprocess-py",
+        "location": "/usr/lib/python3.12/asyncio/subprocess.py",
+        "presence": "present",
+        "sha256": "7b70605716334f63cc482123b2aaa3b7c5bb7138eeab63a037bd8068d43307c1"
+      },
+      {
+        "id": "python-usr-lib-python3-12-asyncio-taskgroups-py",
+        "location": "/usr/lib/python3.12/asyncio/taskgroups.py",
+        "presence": "present",
+        "sha256": "04895039b4870219ba5b94d42f3dccf996b4bf26108a54c47f30326eae4af0cc"
+      },
+      {
+        "id": "python-usr-lib-python3-12-asyncio-tasks-py",
+        "location": "/usr/lib/python3.12/asyncio/tasks.py",
+        "presence": "present",
+        "sha256": "6f6aad82d597fea1800004075b9a2481604da0035f1143af1eb267823ec460e3"
+      },
+      {
+        "id": "python-usr-lib-python3-12-asyncio-threads-py",
+        "location": "/usr/lib/python3.12/asyncio/threads.py",
+        "presence": "present",
+        "sha256": "39d37295383641565f0c08bd992e2f661dc8051eb17e890b834fce96bde0910e"
+      },
+      {
+        "id": "python-usr-lib-python3-12-asyncio-timeouts-py",
+        "location": "/usr/lib/python3.12/asyncio/timeouts.py",
+        "presence": "present",
+        "sha256": "3e40ca0dca3e54776579797837cd4936d73d04aae09fe0cf83ce1e5449d00163"
+      },
+      {
+        "id": "python-usr-lib-python3-12-asyncio-transports-py",
+        "location": "/usr/lib/python3.12/asyncio/transports.py",
+        "presence": "present",
+        "sha256": "940108bc133de399f38928cad3274f463096168d8a3ee5148f2478d3cb636f1c"
+      },
+      {
+        "id": "python-usr-lib-python3-12-asyncio-trsock-py",
+        "location": "/usr/lib/python3.12/asyncio/trsock.py",
+        "presence": "present",
+        "sha256": "c0eac37debcc51b702b808f6b7ed3e417343f5ff5f57125dad600a27eb082328"
+      },
+      {
+        "id": "python-usr-lib-python3-12-asyncio-unix-events-py",
+        "location": "/usr/lib/python3.12/asyncio/unix_events.py",
+        "presence": "present",
+        "sha256": "1fff06cce78763800f05f4d2bebfcdbc07ebf9564ca7e7222e0d91e39dee08c9"
+      },
+      {
+        "id": "python-usr-lib-python3-12-base64-py",
+        "location": "/usr/lib/python3.12/base64.py",
+        "presence": "present",
+        "sha256": "65c70b5b6361c6f7a71ecc2df0f55315474b669221dd8d81d7c1ae8d56748ada"
+      },
+      {
+        "id": "python-usr-lib-python3-12-bisect-py",
+        "location": "/usr/lib/python3.12/bisect.py",
+        "presence": "present",
+        "sha256": "f1cf7b85fc36b5da249813fc5ab97d9464f8cc1bc817f7146206fa2713e35999"
+      },
+      {
+        "id": "python-usr-lib-python3-12-bz2-py",
+        "location": "/usr/lib/python3.12/bz2.py",
+        "presence": "present",
+        "sha256": "76ab3252924e71e859d7d90e8d3db13b6554975cfcac0fdadced4de7f8779330"
+      },
+      {
+        "id": "python-usr-lib-python3-12-concurrent-init-py",
+        "location": "/usr/lib/python3.12/concurrent/__init__.py",
+        "presence": "present",
+        "sha256": "87ad5c8954dd56fbbca04517bf87477ff4dce575170c7dd1281d7ef1f4214ac8"
+      },
+      {
+        "id": "python-usr-lib-python3-12-concurrent-futures-init-py",
+        "location": "/usr/lib/python3.12/concurrent/futures/__init__.py",
+        "presence": "present",
+        "sha256": "9bcec785db3eddc6d462883957ba6d3ff4370501fece505101444bae542883e8"
+      },
+      {
+        "id": "python-usr-lib-python3-12-concurrent-futures-base-py",
+        "location": "/usr/lib/python3.12/concurrent/futures/_base.py",
+        "presence": "present",
+        "sha256": "8c6d5f09f7c535d40fa1c30ebfcb35e0601c2abf32286a82cf151af7ddf72473"
+      },
+      {
+        "id": "python-usr-lib-python3-12-contextvars-py",
+        "location": "/usr/lib/python3.12/contextvars.py",
+        "presence": "present",
+        "sha256": "5ed260be8d1f4fe92261b7810b4bb1e8539c42093d7493f677d076e1a87f459a"
+      },
+      {
+        "id": "python-usr-lib-python3-12-copy-py",
+        "location": "/usr/lib/python3.12/copy.py",
+        "presence": "present",
+        "sha256": "cbd25547933176fcf6bb05c2adc9f4796d15ac20b9b82dcf890daea7203daeab"
+      },
+      {
+        "id": "python-usr-lib-python3-12-dataclasses-py",
+        "location": "/usr/lib/python3.12/dataclasses.py",
+        "presence": "present",
+        "sha256": "0e449d55d6206b0022f541ba32be88fafc934ff71d9aa65f31f101ca6147f2ae"
+      },
+      {
+        "id": "python-usr-lib-python3-12-difflib-py",
+        "location": "/usr/lib/python3.12/difflib.py",
+        "presence": "present",
+        "sha256": "0c6afc23568d55b3e9ac914f9c5361e3033e778aa5b58d3cc82835fc5c638679"
+      },
+      {
+        "id": "python-usr-lib-python3-12-dis-py",
+        "location": "/usr/lib/python3.12/dis.py",
+        "presence": "present",
+        "sha256": "f6f02f5966fed0b1ce95768dc59d7905c64f60f454d79eed67fbeaa724069031"
+      },
+      {
+        "id": "python-usr-lib-python3-12-gettext-py",
+        "location": "/usr/lib/python3.12/gettext.py",
+        "presence": "present",
+        "sha256": "1cc6fd33bdce3bb29c0c37ec9a2f5bf15a315e9776b329247e6675c028a8af39"
+      },
+      {
+        "id": "python-usr-lib-python3-12-hashlib-py",
+        "location": "/usr/lib/python3.12/hashlib.py",
+        "presence": "present",
+        "sha256": "6dbdebf270868b391080e21dc9687eddfaf321c965ad979f68d3f5c423c613ab"
+      },
+      {
+        "id": "python-usr-lib-python3-12-heapq-py",
+        "location": "/usr/lib/python3.12/heapq.py",
+        "presence": "present",
+        "sha256": "6d43277e5c76fc0f073cd388fcff852d14d068f6bb6d4886c340f8b75a1229a9"
+      },
+      {
+        "id": "python-usr-lib-python3-12-inspect-py",
+        "location": "/usr/lib/python3.12/inspect.py",
+        "presence": "present",
+        "sha256": "13945f061d93cf7b8f812d2afc279ff0b3aea799c7146b1c0c58c6e644bbc3e1"
+      },
+      {
+        "id": "python-usr-lib-python3-12-lib-dynload-asyncio-cpython-312-x86-64-linux-gnu-so",
+        "location": "/usr/lib/python3.12/lib-dynload/_asyncio.cpython-312-x86_64-linux-gnu.so",
+        "presence": "present",
+        "sha256": "bf62de8aaab17955c9164e582ae7ea0aae3a704e2d8068ff6da12dbf29f784e5"
+      },
+      {
+        "id": "python-usr-lib-python3-12-lib-dynload-bz2-cpython-312-x86-64-linux-gnu-so",
+        "location": "/usr/lib/python3.12/lib-dynload/_bz2.cpython-312-x86_64-linux-gnu.so",
+        "presence": "present",
+        "sha256": "eff8df23cdc54d38ce9ca600d07c21ccfd7f22bd52a0720e599e6828d3e2eb76"
+      },
+      {
+        "id": "python-usr-lib-python3-12-lib-dynload-contextvars-cpython-312-x86-64-linux-gnu-so",
+        "location": "/usr/lib/python3.12/lib-dynload/_contextvars.cpython-312-x86_64-linux-gnu.so",
+        "presence": "present",
+        "sha256": "da24b21e136402103121806aa5b031bc50e1576a44cd4a0e1f60bc16fd936706"
+      },
+      {
+        "id": "python-usr-lib-python3-12-lib-dynload-hashlib-cpython-312-x86-64-linux-gnu-so",
+        "location": "/usr/lib/python3.12/lib-dynload/_hashlib.cpython-312-x86_64-linux-gnu.so",
+        "presence": "present",
+        "sha256": "8dc6cda6dd9495b95a2bfb5b26e8cf06b72f36dc0213d958b9277a958287f0fe"
+      },
+      {
+        "id": "python-usr-lib-python3-12-lib-dynload-lzma-cpython-312-x86-64-linux-gnu-so",
+        "location": "/usr/lib/python3.12/lib-dynload/_lzma.cpython-312-x86_64-linux-gnu.so",
+        "presence": "present",
+        "sha256": "cb298120e40f064dc047e638d911f8b3b0abf625bf1d6bd07902b46efd820fd7"
+      },
+      {
+        "id": "python-usr-lib-python3-12-lib-dynload-ssl-cpython-312-x86-64-linux-gnu-so",
+        "location": "/usr/lib/python3.12/lib-dynload/_ssl.cpython-312-x86_64-linux-gnu.so",
+        "presence": "present",
+        "sha256": "80c755c80688b92e0f32af9168a605f1283256077f35d30f6cf518252f2a6660"
+      },
+      {
+        "id": "python-usr-lib-python3-12-linecache-py",
+        "location": "/usr/lib/python3.12/linecache.py",
+        "presence": "present",
+        "sha256": "c985113d9219c02950916e75090158bccf44cacac09014741b1c59b07968d111"
+      },
+      {
+        "id": "python-usr-lib-python3-12-locale-py",
+        "location": "/usr/lib/python3.12/locale.py",
+        "presence": "present",
+        "sha256": "d1134b7212bad37b7b81339061dc37a19a194aa183ec2cb60412cf365993b151"
+      },
+      {
+        "id": "python-usr-lib-python3-12-logging-init-py",
+        "location": "/usr/lib/python3.12/logging/__init__.py",
+        "presence": "present",
+        "sha256": "43f86bbc08fdd5c7b6e697abffe1381f534a92bb32e1f1aee8360d6a142592a1"
+      },
+      {
+        "id": "python-usr-lib-python3-12-lzma-py",
+        "location": "/usr/lib/python3.12/lzma.py",
+        "presence": "present",
+        "sha256": "58fb9d2fdc8a8af7b25e218f17ea3b51bdfa53bdf40f440ab33c605974ca5c2e"
+      },
+      {
+        "id": "python-usr-lib-python3-12-opcode-py",
+        "location": "/usr/lib/python3.12/opcode.py",
+        "presence": "present",
+        "sha256": "192f6008508f28d3273bff42eaea9b01c8394dab1607cd36aea778bdd166c3a6"
+      },
+      {
+        "id": "python-usr-lib-python3-12-pprint-py",
+        "location": "/usr/lib/python3.12/pprint.py",
+        "presence": "present",
+        "sha256": "1585c8d74d7f485590db2af46680ae0a73737ca9fb66022b2bcbbc4c4925e203"
+      },
+      {
+        "id": "python-usr-lib-python3-12-random-py",
+        "location": "/usr/lib/python3.12/random.py",
+        "presence": "present",
+        "sha256": "0693d4ded36916f5b07d6c395cc331dbf1011bb70e90daaa29eaa32490a09425"
+      },
+      {
+        "id": "python-usr-lib-python3-12-selectors-py",
+        "location": "/usr/lib/python3.12/selectors.py",
+        "presence": "present",
+        "sha256": "1eeb102373e18c96311203f30c516e785bd8642275aa0bd66e43a284c9692385"
+      },
+      {
+        "id": "python-usr-lib-python3-12-shutil-py",
+        "location": "/usr/lib/python3.12/shutil.py",
+        "presence": "present",
+        "sha256": "819e518cb7a539d09b2526138015541b34d2646afb9c2f6ae4ffd476d6a0fcf4"
+      },
+      {
+        "id": "python-usr-lib-python3-12-signal-py",
+        "location": "/usr/lib/python3.12/signal.py",
+        "presence": "present",
+        "sha256": "0363c964c90ac0b3e515de5749205e6e6454051a1211058375d84d91eab6071a"
+      },
+      {
+        "id": "python-usr-lib-python3-12-socket-py",
+        "location": "/usr/lib/python3.12/socket.py",
+        "presence": "present",
+        "sha256": "b59366f7c35583a274c8031351c146d9c64c4e680adf45d99a3335536a20a6cc"
+      },
+      {
+        "id": "python-usr-lib-python3-12-ssl-py",
+        "location": "/usr/lib/python3.12/ssl.py",
+        "presence": "present",
+        "sha256": "ca7dd38c7d39af5112b9669abffcef3f1bb374fb8fa0a2cd071aea09fce203da"
+      },
+      {
+        "id": "python-usr-lib-python3-12-string-py",
+        "location": "/usr/lib/python3.12/string.py",
+        "presence": "present",
+        "sha256": "24aeae1f0526250f442022022bf98df9a823b1cb330543ee79e70e44907462e9"
+      },
+      {
+        "id": "python-usr-lib-python3-12-struct-py",
+        "location": "/usr/lib/python3.12/struct.py",
+        "presence": "present",
+        "sha256": "9c231f9497caf513a22dee8f790b07f969b0e45854a0bdd6dd84b492e08c2856"
+      },
+      {
+        "id": "python-usr-lib-python3-12-subprocess-py",
+        "location": "/usr/lib/python3.12/subprocess.py",
+        "presence": "present",
+        "sha256": "baa9f9138d8d20df6284f67e7d2e790f847f65e2c5370de322d54cccd737f2d9"
+      },
+      {
+        "id": "python-usr-lib-python3-12-tempfile-py",
+        "location": "/usr/lib/python3.12/tempfile.py",
+        "presence": "present",
+        "sha256": "8c8033ed1426ace79e07a6608887d2a1694d817d63d61b04c3d59339f24b4269"
+      },
+      {
+        "id": "python-usr-lib-python3-12-textwrap-py",
+        "location": "/usr/lib/python3.12/textwrap.py",
+        "presence": "present",
+        "sha256": "62867e40cdea6669b361f72af4d7daf0359f207c92cbeddfc7c7506397c1f31c"
+      },
+      {
+        "id": "python-usr-lib-python3-12-token-py",
+        "location": "/usr/lib/python3.12/token.py",
+        "presence": "present",
+        "sha256": "fc76ed1a1cbdb2c961d27cd67acee766abcfcdab06661701db4d9524efb5bd41"
+      },
+      {
+        "id": "python-usr-lib-python3-12-tokenize-py",
+        "location": "/usr/lib/python3.12/tokenize.py",
+        "presence": "present",
+        "sha256": "a39cd5ee895abc085117448fba78ccc18bea3faf073ac18c5365b26e0dd1fe7c"
+      },
+      {
+        "id": "python-usr-lib-python3-12-traceback-py",
+        "location": "/usr/lib/python3.12/traceback.py",
+        "presence": "present",
+        "sha256": "a96b7d5bfe46a8be9b90613b1555dbd795d51f46aec6b769af06cec465bee39e"
+      },
+      {
+        "id": "python-usr-lib-python3-12-unittest-init-py",
+        "location": "/usr/lib/python3.12/unittest/__init__.py",
+        "presence": "present",
+        "sha256": "32ed48385c0377bc2900a76e9a6acc3705aeef402c72de8554b3c637420506f0"
+      },
+      {
+        "id": "python-usr-lib-python3-12-unittest-case-py",
+        "location": "/usr/lib/python3.12/unittest/case.py",
+        "presence": "present",
+        "sha256": "45bac6d80a4fc3a0dea8340a80681e30b263f017b4a5002cb8f489a632e0f987"
+      },
+      {
+        "id": "python-usr-lib-python3-12-unittest-loader-py",
+        "location": "/usr/lib/python3.12/unittest/loader.py",
+        "presence": "present",
+        "sha256": "b7d18839241a4339d4913e73867c639e2a7dd20345f53c9fb30be5c639b20513"
+      },
+      {
+        "id": "python-usr-lib-python3-12-unittest-main-py",
+        "location": "/usr/lib/python3.12/unittest/main.py",
+        "presence": "present",
+        "sha256": "db58280574389c0d6cba9559cc51e1787f5b418c4e85d354aa55ca43335c487a"
+      },
+      {
+        "id": "python-usr-lib-python3-12-unittest-mock-py",
+        "location": "/usr/lib/python3.12/unittest/mock.py",
+        "presence": "present",
+        "sha256": "9b7fb2946f5b9a9db9b80247d235e396abc1654fde898f2c2a215503f45a8145"
+      },
+      {
+        "id": "python-usr-lib-python3-12-unittest-result-py",
+        "location": "/usr/lib/python3.12/unittest/result.py",
+        "presence": "present",
+        "sha256": "5db286bdd3821d64150377e554d7edbdd58db7bb8b950772f977e9ec1d535617"
+      },
+      {
+        "id": "python-usr-lib-python3-12-unittest-runner-py",
+        "location": "/usr/lib/python3.12/unittest/runner.py",
+        "presence": "present",
+        "sha256": "76d9beb9c21d0d367a1b040a921ad43f90b7971fcc8cacfccd6f9760bedf1ce2"
+      },
+      {
+        "id": "python-usr-lib-python3-12-unittest-signals-py",
+        "location": "/usr/lib/python3.12/unittest/signals.py",
+        "presence": "present",
+        "sha256": "f8286e818ca56e10e03745bc056cdfd31147678f9a1dc8cb6b0fe96ef9a4362a"
+      },
+      {
+        "id": "python-usr-lib-python3-12-unittest-suite-py",
+        "location": "/usr/lib/python3.12/unittest/suite.py",
+        "presence": "present",
+        "sha256": "ed2da92bc9f97c53403ee2d3d12cc53b16a96e85d596ebc887b5a93458f3f6bc"
+      },
+      {
+        "id": "python-usr-lib-python3-12-unittest-util-py",
+        "location": "/usr/lib/python3.12/unittest/util.py",
+        "presence": "present",
+        "sha256": "fdcc640c3505d16deab9c32eae7c3f5f67c3b5e81c563dc6698fa7fcf403854d"
+      },
+      {
+        "id": "native-bin-bash",
+        "location": "/bin/bash",
+        "presence": "present",
+        "sha256": "bc5945feb8bd26203ebfafea5ce1878bb2e32cb8fb50ab7ae395cfb1e1aaaef1",
+        "length": 1446024,
+        "system_alias": {
+          "platform": "linux-x86_64",
+          "resolved": "/usr/bin/bash",
+          "links": [
+            {
+              "path": "/bin",
+              "target": "usr/bin"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "input_closure": {
+    "status": "declared-complete",
+    "unresolved": [],
+    "bindings": [
+      {
+        "id": "execute-registration",
+        "consumer": "judge:registration",
+        "kind": "installed-executable",
+        "inputs": [
+          "tool:chrono-judge-registration",
+          "input:chrono-judge-registration"
+        ]
+      },
+      {
+        "id": "execute-filemap",
+        "consumer": "judge:filemap",
+        "kind": "installed-executable",
+        "inputs": [
+          "tool:chrono-judge-filemap",
+          "input:chrono-judge-filemap"
+        ]
+      },
+      {
+        "id": "execute-projects",
+        "consumer": "judge:projects",
+        "kind": "installed-executable",
+        "inputs": [
+          "tool:chrono-judge-projects",
+          "input:chrono-judge-projects"
+        ]
+      },
+      {
+        "id": "execute-routes",
+        "consumer": "judge:routes",
+        "kind": "installed-executable",
+        "inputs": [
+          "tool:chrono-judge-routes",
+          "input:chrono-judge-routes"
+        ]
+      },
+      {
+        "id": "execute-cost",
+        "consumer": "judge:cost",
+        "kind": "installed-executable",
+        "inputs": [
+          "tool:chrono-judge-cost",
+          "input:chrono-judge-cost"
+        ]
+      },
+      {
+        "id": "execute-mixed",
+        "consumer": "judge:mixed",
+        "kind": "installed-executable",
+        "inputs": [
+          "tool:chrono-judge-mixed",
+          "input:chrono-judge-mixed"
+        ]
+      },
+      {
+        "id": "execute-workflow",
+        "consumer": "judge:workflow",
+        "kind": "installed-executable",
+        "inputs": [
+          "tool:chrono-judge-workflow",
+          "input:chrono-judge-workflow"
+        ]
+      },
+      {
+        "id": "canonical-check",
+        "consumer": "operation:validate.delta",
+        "kind": "runtime-input",
+        "inputs": [
+          "tool:chrono-harness",
+          "input:chrono-harness",
+          "tool:git",
+          "environment:CHRONO_CHECK_SOURCE",
+          "environment:PATH",
+          "input:git-executable"
+        ]
+      },
+      {
+        "id": "local-input-acquisition",
+        "consumer": "operation:prepare.check.local",
+        "kind": "runtime-input",
+        "inputs": [
+          "tool:chrono-worktree",
+          "input:chrono-worktree",
+          "tool:chrono-inputs",
+          "input:chrono-inputs",
+          "tool:git",
+          "environment:PATH",
+          "environment:HOME",
+          "input:git-executable"
+        ]
+      },
+      {
+        "id": "ci-input-acquisition",
+        "consumer": "operation:prepare.check.ci",
+        "kind": "runtime-input",
+        "inputs": [
+          "tool:chrono-ci",
+          "input:chrono-ci",
+          "tool:chrono-judge-ci",
+          "input:chrono-judge-ci",
+          "tool:chrono-inputs",
+          "input:chrono-inputs",
+          "tool:git",
+          "environment:PATH",
+          "environment:HOME",
+          "environment:GITHUB_EVENT_NAME",
+          "environment:GITHUB_EVENT_PATH",
+          "environment:CHRONO_WORKFLOW_REVISION",
+          "environment:GITHUB_REPOSITORY",
+          "environment:CHRONO_CI_DETECTION",
+          "environment:CHRONO_CI_NEEDS",
+          "environment:GITHUB_RUN_ID",
+          "environment:GITHUB_RUN_ATTEMPT",
+          "environment:GITHUB_JOB",
+          "environment:GH_TOKEN",
+          "input:git-executable"
+        ]
+      },
+      {
+        "id": "verify-installer-storage",
+        "consumer": "script:harness",
+        "kind": "verus-library-verification",
+        "inputs": [
+          "tool:verus",
+          "environment:PATH",
+          "environment:RUSTUP_HOME",
+          "environment:RUSTUP_TOOLCHAIN",
+          "environment:CARGO_HOME",
+          "input:verus",
+          "input:verus-backend",
+          "input:verus-solver",
+          "input:verus-vstd-proof",
+          "input:verus-vstd-rlib",
+          "input:verus-builtin-rlib",
+          "input:verus-builtin-macros",
+          "input:verus-state-machine-macros",
+          "input:rustc-driver",
+          "input:proof-verus-launcher"
+        ]
+      },
+      {
+        "id": "read-message",
+        "consumer": "script:message",
+        "kind": "python-runtime",
+        "inputs": [
+          "tool:python3",
+          "environment:PATH",
+          "environment:HOME",
+          "environment:TMPDIR",
+          "input:python-usr-bin-python3",
+          "input:python-usr-lib-python3-12-collections-abc-py",
+          "input:python-usr-lib-python3-12-sitebuiltins-py",
+          "input:python-usr-lib-python3-12-weakrefset-py",
+          "input:python-usr-lib-python3-12-abc-py",
+          "input:python-usr-lib-python3-12-codecs-py",
+          "input:python-usr-lib-python3-12-collections-init-py",
+          "input:python-usr-lib-python3-12-contextlib-py",
+          "input:python-usr-lib-python3-12-copyreg-py",
+          "input:python-usr-lib-python3-12-encodings-init-py",
+          "input:python-usr-lib-python3-12-encodings-aliases-py",
+          "input:python-usr-lib-python3-12-encodings-utf-8-py",
+          "input:python-usr-lib-python3-12-enum-py",
+          "input:python-usr-lib-python3-12-fnmatch-py",
+          "input:python-usr-lib-python3-12-functools-py",
+          "input:python-usr-lib-python3-12-genericpath-py",
+          "input:python-usr-lib-python3-12-importlib-init-py",
+          "input:python-usr-lib-python3-12-importlib-abc-py",
+          "input:python-usr-lib-python3-12-importlib-bootstrap-py",
+          "input:python-usr-lib-python3-12-importlib-bootstrap-external-py",
+          "input:python-usr-lib-python3-12-importlib-machinery-py",
+          "input:python-usr-lib-python3-12-importlib-util-py",
+          "input:python-usr-lib-python3-12-io-py",
+          "input:python-usr-lib-python3-12-ipaddress-py",
+          "input:python-usr-lib-python3-12-json-init-py",
+          "input:python-usr-lib-python3-12-json-decoder-py",
+          "input:python-usr-lib-python3-12-json-encoder-py",
+          "input:python-usr-lib-python3-12-json-scanner-py",
+          "input:python-usr-lib-python3-12-keyword-py",
+          "input:python-usr-lib-python3-12-lib-dynload-json-cpython-312-x86-64-linux-gnu-so",
+          "input:python-usr-lib-python3-12-ntpath-py",
+          "input:python-usr-lib-python3-12-operator-py",
+          "input:python-usr-lib-python3-12-os-py",
+          "input:python-usr-lib-python3-12-pathlib-py",
+          "input:python-usr-lib-python3-12-pkgutil-py",
+          "input:python-usr-lib-python3-12-posixpath-py",
+          "input:python-usr-lib-python3-12-re-init-py",
+          "input:python-usr-lib-python3-12-re-casefix-py",
+          "input:python-usr-lib-python3-12-re-compiler-py",
+          "input:python-usr-lib-python3-12-re-constants-py",
+          "input:python-usr-lib-python3-12-re-parser-py",
+          "input:python-usr-lib-python3-12-reprlib-py",
+          "input:python-usr-lib-python3-12-runpy-py",
+          "input:python-usr-lib-python3-12-site-py",
+          "input:python-usr-lib-python3-12-sitecustomize-py",
+          "input:python-usr-lib-python3-12-stat-py",
+          "input:python-usr-lib-python3-12-threading-py",
+          "input:python-usr-lib-python3-12-types-py",
+          "input:python-usr-lib-python3-12-typing-py",
+          "input:python-usr-lib-python3-12-urllib-init-py",
+          "input:python-usr-lib-python3-12-urllib-parse-py",
+          "input:python-usr-lib-python3-12-warnings-py",
+          "input:python-usr-lib-python3-12-weakref-py",
+          "input:python-usr-lib-python3-12-zipimport-py",
+          "input:python-usr-lib-python3-dist-packages-distutils-hack-init-py",
+          "input:python-usr-lib-python3-dist-packages-apport-python-hook-py",
+          "input:python-usr-lib-python3-dist-packages-zope-init-py"
+        ]
+      },
+      {
+        "id": "check-message",
+        "consumer": "script:example",
+        "kind": "python-runtime",
+        "inputs": [
+          "tool:python3",
+          "environment:PATH",
+          "environment:HOME",
+          "environment:TMPDIR",
+          "input:python-usr-bin-python3",
+          "input:python-usr-lib-python3-12-collections-abc-py",
+          "input:python-usr-lib-python3-12-sitebuiltins-py",
+          "input:python-usr-lib-python3-12-weakrefset-py",
+          "input:python-usr-lib-python3-12-abc-py",
+          "input:python-usr-lib-python3-12-codecs-py",
+          "input:python-usr-lib-python3-12-collections-init-py",
+          "input:python-usr-lib-python3-12-contextlib-py",
+          "input:python-usr-lib-python3-12-copyreg-py",
+          "input:python-usr-lib-python3-12-encodings-init-py",
+          "input:python-usr-lib-python3-12-encodings-aliases-py",
+          "input:python-usr-lib-python3-12-encodings-utf-8-py",
+          "input:python-usr-lib-python3-12-enum-py",
+          "input:python-usr-lib-python3-12-fnmatch-py",
+          "input:python-usr-lib-python3-12-functools-py",
+          "input:python-usr-lib-python3-12-genericpath-py",
+          "input:python-usr-lib-python3-12-importlib-init-py",
+          "input:python-usr-lib-python3-12-importlib-abc-py",
+          "input:python-usr-lib-python3-12-importlib-bootstrap-py",
+          "input:python-usr-lib-python3-12-importlib-bootstrap-external-py",
+          "input:python-usr-lib-python3-12-importlib-machinery-py",
+          "input:python-usr-lib-python3-12-importlib-util-py",
+          "input:python-usr-lib-python3-12-io-py",
+          "input:python-usr-lib-python3-12-ipaddress-py",
+          "input:python-usr-lib-python3-12-json-init-py",
+          "input:python-usr-lib-python3-12-json-decoder-py",
+          "input:python-usr-lib-python3-12-json-encoder-py",
+          "input:python-usr-lib-python3-12-json-scanner-py",
+          "input:python-usr-lib-python3-12-keyword-py",
+          "input:python-usr-lib-python3-12-lib-dynload-json-cpython-312-x86-64-linux-gnu-so",
+          "input:python-usr-lib-python3-12-ntpath-py",
+          "input:python-usr-lib-python3-12-operator-py",
+          "input:python-usr-lib-python3-12-os-py",
+          "input:python-usr-lib-python3-12-pathlib-py",
+          "input:python-usr-lib-python3-12-pkgutil-py",
+          "input:python-usr-lib-python3-12-posixpath-py",
+          "input:python-usr-lib-python3-12-re-init-py",
+          "input:python-usr-lib-python3-12-re-casefix-py",
+          "input:python-usr-lib-python3-12-re-compiler-py",
+          "input:python-usr-lib-python3-12-re-constants-py",
+          "input:python-usr-lib-python3-12-re-parser-py",
+          "input:python-usr-lib-python3-12-reprlib-py",
+          "input:python-usr-lib-python3-12-runpy-py",
+          "input:python-usr-lib-python3-12-site-py",
+          "input:python-usr-lib-python3-12-sitecustomize-py",
+          "input:python-usr-lib-python3-12-stat-py",
+          "input:python-usr-lib-python3-12-threading-py",
+          "input:python-usr-lib-python3-12-types-py",
+          "input:python-usr-lib-python3-12-typing-py",
+          "input:python-usr-lib-python3-12-urllib-init-py",
+          "input:python-usr-lib-python3-12-urllib-parse-py",
+          "input:python-usr-lib-python3-12-warnings-py",
+          "input:python-usr-lib-python3-12-weakref-py",
+          "input:python-usr-lib-python3-12-zipimport-py",
+          "input:python-usr-lib-python3-dist-packages-distutils-hack-init-py",
+          "input:python-usr-lib-python3-dist-packages-apport-python-hook-py",
+          "input:python-usr-lib-python3-dist-packages-zope-init-py"
+        ]
+      },
+      {
+        "id": "check-host-installation",
+        "consumer": "script:harness",
+        "kind": "python-runtime",
+        "inputs": [
+          "tool:python3",
+          "environment:PATH",
+          "environment:HOME",
+          "environment:TMPDIR",
+          "input:python-usr-bin-python3",
+          "input:python-usr-lib-python3-12-collections-abc-py",
+          "input:python-usr-lib-python3-12-compression-py",
+          "input:python-usr-lib-python3-12-sitebuiltins-py",
+          "input:python-usr-lib-python3-12-weakrefset-py",
+          "input:python-usr-lib-python3-12-abc-py",
+          "input:python-usr-lib-python3-12-argparse-py",
+          "input:python-usr-lib-python3-12-ast-py",
+          "input:python-usr-lib-python3-12-asyncio-init-py",
+          "input:python-usr-lib-python3-12-asyncio-base-events-py",
+          "input:python-usr-lib-python3-12-asyncio-base-futures-py",
+          "input:python-usr-lib-python3-12-asyncio-base-subprocess-py",
+          "input:python-usr-lib-python3-12-asyncio-base-tasks-py",
+          "input:python-usr-lib-python3-12-asyncio-constants-py",
+          "input:python-usr-lib-python3-12-asyncio-coroutines-py",
+          "input:python-usr-lib-python3-12-asyncio-events-py",
+          "input:python-usr-lib-python3-12-asyncio-exceptions-py",
+          "input:python-usr-lib-python3-12-asyncio-format-helpers-py",
+          "input:python-usr-lib-python3-12-asyncio-futures-py",
+          "input:python-usr-lib-python3-12-asyncio-locks-py",
+          "input:python-usr-lib-python3-12-asyncio-log-py",
+          "input:python-usr-lib-python3-12-asyncio-mixins-py",
+          "input:python-usr-lib-python3-12-asyncio-protocols-py",
+          "input:python-usr-lib-python3-12-asyncio-queues-py",
+          "input:python-usr-lib-python3-12-asyncio-runners-py",
+          "input:python-usr-lib-python3-12-asyncio-selector-events-py",
+          "input:python-usr-lib-python3-12-asyncio-sslproto-py",
+          "input:python-usr-lib-python3-12-asyncio-staggered-py",
+          "input:python-usr-lib-python3-12-asyncio-streams-py",
+          "input:python-usr-lib-python3-12-asyncio-subprocess-py",
+          "input:python-usr-lib-python3-12-asyncio-taskgroups-py",
+          "input:python-usr-lib-python3-12-asyncio-tasks-py",
+          "input:python-usr-lib-python3-12-asyncio-threads-py",
+          "input:python-usr-lib-python3-12-asyncio-timeouts-py",
+          "input:python-usr-lib-python3-12-asyncio-transports-py",
+          "input:python-usr-lib-python3-12-asyncio-trsock-py",
+          "input:python-usr-lib-python3-12-asyncio-unix-events-py",
+          "input:python-usr-lib-python3-12-base64-py",
+          "input:python-usr-lib-python3-12-bisect-py",
+          "input:python-usr-lib-python3-12-bz2-py",
+          "input:python-usr-lib-python3-12-codecs-py",
+          "input:python-usr-lib-python3-12-collections-init-py",
+          "input:python-usr-lib-python3-12-concurrent-init-py",
+          "input:python-usr-lib-python3-12-concurrent-futures-init-py",
+          "input:python-usr-lib-python3-12-concurrent-futures-base-py",
+          "input:python-usr-lib-python3-12-contextlib-py",
+          "input:python-usr-lib-python3-12-contextvars-py",
+          "input:python-usr-lib-python3-12-copy-py",
+          "input:python-usr-lib-python3-12-copyreg-py",
+          "input:python-usr-lib-python3-12-dataclasses-py",
+          "input:python-usr-lib-python3-12-difflib-py",
+          "input:python-usr-lib-python3-12-dis-py",
+          "input:python-usr-lib-python3-12-encodings-init-py",
+          "input:python-usr-lib-python3-12-encodings-aliases-py",
+          "input:python-usr-lib-python3-12-encodings-utf-8-py",
+          "input:python-usr-lib-python3-12-enum-py",
+          "input:python-usr-lib-python3-12-fnmatch-py",
+          "input:python-usr-lib-python3-12-functools-py",
+          "input:python-usr-lib-python3-12-genericpath-py",
+          "input:python-usr-lib-python3-12-gettext-py",
+          "input:python-usr-lib-python3-12-hashlib-py",
+          "input:python-usr-lib-python3-12-heapq-py",
+          "input:python-usr-lib-python3-12-importlib-init-py",
+          "input:python-usr-lib-python3-12-importlib-abc-py",
+          "input:python-usr-lib-python3-12-importlib-bootstrap-py",
+          "input:python-usr-lib-python3-12-importlib-bootstrap-external-py",
+          "input:python-usr-lib-python3-12-importlib-machinery-py",
+          "input:python-usr-lib-python3-12-importlib-util-py",
+          "input:python-usr-lib-python3-12-inspect-py",
+          "input:python-usr-lib-python3-12-io-py",
+          "input:python-usr-lib-python3-12-ipaddress-py",
+          "input:python-usr-lib-python3-12-json-init-py",
+          "input:python-usr-lib-python3-12-json-decoder-py",
+          "input:python-usr-lib-python3-12-json-encoder-py",
+          "input:python-usr-lib-python3-12-json-scanner-py",
+          "input:python-usr-lib-python3-12-keyword-py",
+          "input:python-usr-lib-python3-12-lib-dynload-asyncio-cpython-312-x86-64-linux-gnu-so",
+          "input:python-usr-lib-python3-12-lib-dynload-bz2-cpython-312-x86-64-linux-gnu-so",
+          "input:python-usr-lib-python3-12-lib-dynload-contextvars-cpython-312-x86-64-linux-gnu-so",
+          "input:python-usr-lib-python3-12-lib-dynload-hashlib-cpython-312-x86-64-linux-gnu-so",
+          "input:python-usr-lib-python3-12-lib-dynload-json-cpython-312-x86-64-linux-gnu-so",
+          "input:python-usr-lib-python3-12-lib-dynload-lzma-cpython-312-x86-64-linux-gnu-so",
+          "input:python-usr-lib-python3-12-lib-dynload-ssl-cpython-312-x86-64-linux-gnu-so",
+          "input:python-usr-lib-python3-12-linecache-py",
+          "input:python-usr-lib-python3-12-locale-py",
+          "input:python-usr-lib-python3-12-logging-init-py",
+          "input:python-usr-lib-python3-12-lzma-py",
+          "input:python-usr-lib-python3-12-ntpath-py",
+          "input:python-usr-lib-python3-12-opcode-py",
+          "input:python-usr-lib-python3-12-operator-py",
+          "input:python-usr-lib-python3-12-os-py",
+          "input:python-usr-lib-python3-12-pathlib-py",
+          "input:python-usr-lib-python3-12-pkgutil-py",
+          "input:python-usr-lib-python3-12-posixpath-py",
+          "input:python-usr-lib-python3-12-pprint-py",
+          "input:python-usr-lib-python3-12-random-py",
+          "input:python-usr-lib-python3-12-re-init-py",
+          "input:python-usr-lib-python3-12-re-casefix-py",
+          "input:python-usr-lib-python3-12-re-compiler-py",
+          "input:python-usr-lib-python3-12-re-constants-py",
+          "input:python-usr-lib-python3-12-re-parser-py",
+          "input:python-usr-lib-python3-12-reprlib-py",
+          "input:python-usr-lib-python3-12-runpy-py",
+          "input:python-usr-lib-python3-12-selectors-py",
+          "input:python-usr-lib-python3-12-shutil-py",
+          "input:python-usr-lib-python3-12-signal-py",
+          "input:python-usr-lib-python3-12-site-py",
+          "input:python-usr-lib-python3-12-sitecustomize-py",
+          "input:python-usr-lib-python3-12-socket-py",
+          "input:python-usr-lib-python3-12-ssl-py",
+          "input:python-usr-lib-python3-12-stat-py",
+          "input:python-usr-lib-python3-12-string-py",
+          "input:python-usr-lib-python3-12-struct-py",
+          "input:python-usr-lib-python3-12-subprocess-py",
+          "input:python-usr-lib-python3-12-tempfile-py",
+          "input:python-usr-lib-python3-12-textwrap-py",
+          "input:python-usr-lib-python3-12-threading-py",
+          "input:python-usr-lib-python3-12-token-py",
+          "input:python-usr-lib-python3-12-tokenize-py",
+          "input:python-usr-lib-python3-12-traceback-py",
+          "input:python-usr-lib-python3-12-types-py",
+          "input:python-usr-lib-python3-12-typing-py",
+          "input:python-usr-lib-python3-12-unittest-init-py",
+          "input:python-usr-lib-python3-12-unittest-case-py",
+          "input:python-usr-lib-python3-12-unittest-loader-py",
+          "input:python-usr-lib-python3-12-unittest-main-py",
+          "input:python-usr-lib-python3-12-unittest-mock-py",
+          "input:python-usr-lib-python3-12-unittest-result-py",
+          "input:python-usr-lib-python3-12-unittest-runner-py",
+          "input:python-usr-lib-python3-12-unittest-signals-py",
+          "input:python-usr-lib-python3-12-unittest-suite-py",
+          "input:python-usr-lib-python3-12-unittest-util-py",
+          "input:python-usr-lib-python3-12-urllib-init-py",
+          "input:python-usr-lib-python3-12-urllib-parse-py",
+          "input:python-usr-lib-python3-12-warnings-py",
+          "input:python-usr-lib-python3-12-weakref-py",
+          "input:python-usr-lib-python3-12-zipimport-py",
+          "input:python-usr-lib-python3-dist-packages-distutils-hack-init-py",
+          "input:python-usr-lib-python3-dist-packages-apport-python-hook-py",
+          "input:python-usr-lib-python3-dist-packages-zope-init-py",
+          "tool:bash",
+          "input:native-bin-bash",
+          "tool:chrono-ci",
+          "input:chrono-ci"
+        ]
+      },
+      {
+        "id": "install-components",
+        "consumer": "script:installer",
+        "kind": "installation",
+        "inputs": [
+          "tool:bash",
+          "input:native-bin-bash",
+          "tool:python3",
+          "tool:mise",
+          "environment:PATH",
+          "environment:HOME",
+          "environment:GITHUB_ACTIONS",
+          "environment:RUNNER_TEMP",
+          "environment:CHRONO_EXAMPLE_INSTALL_ROOT",
+          "environment:MISE_DATA_DIR",
+          "environment:MISE_INSTALLS_DIR",
+          "environment:MISE_INSTALL_STORE_DIR",
+          "environment:MISE_DOWNLOADS_DIR",
+          "environment:XDG_DATA_HOME",
+          "environment:TMPDIR",
+          "input:python-usr-bin-python3",
+          "input:python-usr-lib-python3-12-collections-abc-py",
+          "input:python-usr-lib-python3-12-compression-py",
+          "input:python-usr-lib-python3-12-sitebuiltins-py",
+          "input:python-usr-lib-python3-12-weakrefset-py",
+          "input:python-usr-lib-python3-12-abc-py",
+          "input:python-usr-lib-python3-12-argparse-py",
+          "input:python-usr-lib-python3-12-ast-py",
+          "input:python-usr-lib-python3-12-asyncio-init-py",
+          "input:python-usr-lib-python3-12-asyncio-base-events-py",
+          "input:python-usr-lib-python3-12-asyncio-base-futures-py",
+          "input:python-usr-lib-python3-12-asyncio-base-subprocess-py",
+          "input:python-usr-lib-python3-12-asyncio-base-tasks-py",
+          "input:python-usr-lib-python3-12-asyncio-constants-py",
+          "input:python-usr-lib-python3-12-asyncio-coroutines-py",
+          "input:python-usr-lib-python3-12-asyncio-events-py",
+          "input:python-usr-lib-python3-12-asyncio-exceptions-py",
+          "input:python-usr-lib-python3-12-asyncio-format-helpers-py",
+          "input:python-usr-lib-python3-12-asyncio-futures-py",
+          "input:python-usr-lib-python3-12-asyncio-locks-py",
+          "input:python-usr-lib-python3-12-asyncio-log-py",
+          "input:python-usr-lib-python3-12-asyncio-mixins-py",
+          "input:python-usr-lib-python3-12-asyncio-protocols-py",
+          "input:python-usr-lib-python3-12-asyncio-queues-py",
+          "input:python-usr-lib-python3-12-asyncio-runners-py",
+          "input:python-usr-lib-python3-12-asyncio-selector-events-py",
+          "input:python-usr-lib-python3-12-asyncio-sslproto-py",
+          "input:python-usr-lib-python3-12-asyncio-staggered-py",
+          "input:python-usr-lib-python3-12-asyncio-streams-py",
+          "input:python-usr-lib-python3-12-asyncio-subprocess-py",
+          "input:python-usr-lib-python3-12-asyncio-taskgroups-py",
+          "input:python-usr-lib-python3-12-asyncio-tasks-py",
+          "input:python-usr-lib-python3-12-asyncio-threads-py",
+          "input:python-usr-lib-python3-12-asyncio-timeouts-py",
+          "input:python-usr-lib-python3-12-asyncio-transports-py",
+          "input:python-usr-lib-python3-12-asyncio-trsock-py",
+          "input:python-usr-lib-python3-12-asyncio-unix-events-py",
+          "input:python-usr-lib-python3-12-base64-py",
+          "input:python-usr-lib-python3-12-bisect-py",
+          "input:python-usr-lib-python3-12-bz2-py",
+          "input:python-usr-lib-python3-12-codecs-py",
+          "input:python-usr-lib-python3-12-collections-init-py",
+          "input:python-usr-lib-python3-12-concurrent-init-py",
+          "input:python-usr-lib-python3-12-concurrent-futures-init-py",
+          "input:python-usr-lib-python3-12-concurrent-futures-base-py",
+          "input:python-usr-lib-python3-12-contextlib-py",
+          "input:python-usr-lib-python3-12-contextvars-py",
+          "input:python-usr-lib-python3-12-copy-py",
+          "input:python-usr-lib-python3-12-copyreg-py",
+          "input:python-usr-lib-python3-12-dataclasses-py",
+          "input:python-usr-lib-python3-12-difflib-py",
+          "input:python-usr-lib-python3-12-dis-py",
+          "input:python-usr-lib-python3-12-encodings-init-py",
+          "input:python-usr-lib-python3-12-encodings-aliases-py",
+          "input:python-usr-lib-python3-12-encodings-utf-8-py",
+          "input:python-usr-lib-python3-12-enum-py",
+          "input:python-usr-lib-python3-12-fnmatch-py",
+          "input:python-usr-lib-python3-12-functools-py",
+          "input:python-usr-lib-python3-12-genericpath-py",
+          "input:python-usr-lib-python3-12-gettext-py",
+          "input:python-usr-lib-python3-12-hashlib-py",
+          "input:python-usr-lib-python3-12-heapq-py",
+          "input:python-usr-lib-python3-12-importlib-init-py",
+          "input:python-usr-lib-python3-12-importlib-abc-py",
+          "input:python-usr-lib-python3-12-importlib-bootstrap-py",
+          "input:python-usr-lib-python3-12-importlib-bootstrap-external-py",
+          "input:python-usr-lib-python3-12-importlib-machinery-py",
+          "input:python-usr-lib-python3-12-importlib-util-py",
+          "input:python-usr-lib-python3-12-inspect-py",
+          "input:python-usr-lib-python3-12-io-py",
+          "input:python-usr-lib-python3-12-ipaddress-py",
+          "input:python-usr-lib-python3-12-json-init-py",
+          "input:python-usr-lib-python3-12-json-decoder-py",
+          "input:python-usr-lib-python3-12-json-encoder-py",
+          "input:python-usr-lib-python3-12-json-scanner-py",
+          "input:python-usr-lib-python3-12-keyword-py",
+          "input:python-usr-lib-python3-12-lib-dynload-asyncio-cpython-312-x86-64-linux-gnu-so",
+          "input:python-usr-lib-python3-12-lib-dynload-bz2-cpython-312-x86-64-linux-gnu-so",
+          "input:python-usr-lib-python3-12-lib-dynload-contextvars-cpython-312-x86-64-linux-gnu-so",
+          "input:python-usr-lib-python3-12-lib-dynload-hashlib-cpython-312-x86-64-linux-gnu-so",
+          "input:python-usr-lib-python3-12-lib-dynload-json-cpython-312-x86-64-linux-gnu-so",
+          "input:python-usr-lib-python3-12-lib-dynload-lzma-cpython-312-x86-64-linux-gnu-so",
+          "input:python-usr-lib-python3-12-lib-dynload-ssl-cpython-312-x86-64-linux-gnu-so",
+          "input:python-usr-lib-python3-12-linecache-py",
+          "input:python-usr-lib-python3-12-locale-py",
+          "input:python-usr-lib-python3-12-logging-init-py",
+          "input:python-usr-lib-python3-12-lzma-py",
+          "input:python-usr-lib-python3-12-ntpath-py",
+          "input:python-usr-lib-python3-12-opcode-py",
+          "input:python-usr-lib-python3-12-operator-py",
+          "input:python-usr-lib-python3-12-os-py",
+          "input:python-usr-lib-python3-12-pathlib-py",
+          "input:python-usr-lib-python3-12-pkgutil-py",
+          "input:python-usr-lib-python3-12-posixpath-py",
+          "input:python-usr-lib-python3-12-pprint-py",
+          "input:python-usr-lib-python3-12-random-py",
+          "input:python-usr-lib-python3-12-re-init-py",
+          "input:python-usr-lib-python3-12-re-casefix-py",
+          "input:python-usr-lib-python3-12-re-compiler-py",
+          "input:python-usr-lib-python3-12-re-constants-py",
+          "input:python-usr-lib-python3-12-re-parser-py",
+          "input:python-usr-lib-python3-12-reprlib-py",
+          "input:python-usr-lib-python3-12-runpy-py",
+          "input:python-usr-lib-python3-12-selectors-py",
+          "input:python-usr-lib-python3-12-shutil-py",
+          "input:python-usr-lib-python3-12-signal-py",
+          "input:python-usr-lib-python3-12-site-py",
+          "input:python-usr-lib-python3-12-sitecustomize-py",
+          "input:python-usr-lib-python3-12-socket-py",
+          "input:python-usr-lib-python3-12-ssl-py",
+          "input:python-usr-lib-python3-12-stat-py",
+          "input:python-usr-lib-python3-12-string-py",
+          "input:python-usr-lib-python3-12-struct-py",
+          "input:python-usr-lib-python3-12-subprocess-py",
+          "input:python-usr-lib-python3-12-tempfile-py",
+          "input:python-usr-lib-python3-12-textwrap-py",
+          "input:python-usr-lib-python3-12-threading-py",
+          "input:python-usr-lib-python3-12-token-py",
+          "input:python-usr-lib-python3-12-tokenize-py",
+          "input:python-usr-lib-python3-12-traceback-py",
+          "input:python-usr-lib-python3-12-types-py",
+          "input:python-usr-lib-python3-12-typing-py",
+          "input:python-usr-lib-python3-12-unittest-init-py",
+          "input:python-usr-lib-python3-12-unittest-case-py",
+          "input:python-usr-lib-python3-12-unittest-loader-py",
+          "input:python-usr-lib-python3-12-unittest-main-py",
+          "input:python-usr-lib-python3-12-unittest-mock-py",
+          "input:python-usr-lib-python3-12-unittest-result-py",
+          "input:python-usr-lib-python3-12-unittest-runner-py",
+          "input:python-usr-lib-python3-12-unittest-signals-py",
+          "input:python-usr-lib-python3-12-unittest-suite-py",
+          "input:python-usr-lib-python3-12-unittest-util-py",
+          "input:python-usr-lib-python3-12-urllib-init-py",
+          "input:python-usr-lib-python3-12-urllib-parse-py",
+          "input:python-usr-lib-python3-12-warnings-py",
+          "input:python-usr-lib-python3-12-weakref-py",
+          "input:python-usr-lib-python3-12-zipimport-py",
+          "input:python-usr-lib-python3-dist-packages-distutils-hack-init-py",
+          "input:python-usr-lib-python3-dist-packages-apport-python-hook-py",
+          "input:python-usr-lib-python3-dist-packages-zope-init-py"
+        ]
+      }
+    ]
+  },
+  "tools": [
+    {
+      "id": "git",
+      "program": "/usr/bin/git",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "git version 2.56.1"
+    },
+    {
+      "id": "mise",
+      "program": "mise",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "2026.11.12 linux-x64 (2026-11-21)"
+    },
+    {
+      "id": "verus",
+      "program": ".chrono-harness/bin/verus",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "Verus\n  Version: 0.2026.04.24.f8e1704\n  Profile: release\n  Platform: linux_x86_64\n  Toolchain: 1.95.0-x86_64-unknown-linux-gnu"
+    },
+    {
+      "id": "chrono-judge-registration",
+      "program": ".chrono-harness/bin/chrono-judge-registration",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "chrono-judge-registration 0.1.24"
+    },
+    {
+      "id": "chrono-judge-filemap",
+      "program": ".chrono-harness/bin/chrono-judge-filemap",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "chrono-judge-filemap 0.1.15"
+    },
+    {
+      "id": "chrono-judge-projects",
+      "program": ".chrono-harness/bin/chrono-judge-projects",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "chrono-judge-projects 0.1.20"
+    },
+    {
+      "id": "chrono-judge-routes",
+      "program": ".chrono-harness/bin/chrono-judge-routes",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "chrono-judge-routes 0.1.14"
+    },
+    {
+      "id": "chrono-judge-cost",
+      "program": ".chrono-harness/bin/chrono-judge-cost",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "chrono-judge-cost 0.1.8"
+    },
+    {
+      "id": "chrono-judge-mixed",
+      "program": ".chrono-harness/bin/chrono-judge-mixed",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "chrono-judge-mixed 0.1.11"
+    },
+    {
+      "id": "chrono-judge-workflow",
+      "program": ".chrono-harness/bin/chrono-judge-workflow",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "chrono-judge-workflow 0.1.12"
+    },
+    {
+      "id": "chrono-harness",
+      "program": ".chrono-harness/bin/chrono-harness",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "chrono-harness 0.1.34"
+    },
+    {
+      "id": "chrono-judge-ci",
+      "program": ".chrono-harness/bin/chrono-judge-ci",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "chrono-judge-ci 0.1.21"
+    },
+    {
+      "id": "chrono-ci",
+      "program": ".chrono-harness/bin/chrono-ci",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "chrono-ci 0.1.15"
+    },
+    {
+      "id": "chrono-worktree",
+      "program": ".chrono-harness/bin/chrono-worktree",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "chrono-worktree 0.1.25"
+    },
+    {
+      "id": "chrono-inputs",
+      "program": ".chrono-harness/bin/chrono-inputs",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "chrono-inputs 0.1.12"
+    },
+    {
+      "id": "bash",
+      "program": "/bin/bash",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)\nCopyright (C) 2022 Free Software Foundation, Inc.\nLicense GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>\n\nThis is free software; you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law."
+    },
+    {
+      "id": "python3",
+      "program": "/usr/bin/python3.12",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "Python 3.12.3"
+    }
+  ],
+  "semantic_fields": [],
+  "artifacts": [
+    {
+      "path": ".chrono-harness/bin/",
+      "owner": "host",
+      "kind": "installed-tools",
+      "tracked": false
+    },
+    {
+      "path": ".chrono-harness/state/",
+      "owner": "host",
+      "kind": "evidence",
+      "tracked": false
+    },
+    {
+      "path": "__pycache__/",
+      "owner": "host",
+      "kind": "python-cache",
+      "tracked": false
+    }
+  ]
+}

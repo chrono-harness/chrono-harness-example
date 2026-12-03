@@ -1,5 +1,5 @@
 {
-  "schema": "chrono-worktree-config/v2",
+  "schema": "chrono-worktree-config/v3",
   "host_config": ".chrono-harness/config.json",
   "diagnostics_program": ".chrono-harness/bin/chrono-diagnostics",
   "registration_program": ".chrono-harness/bin/chrono-judge-registration",
@@ -30,7 +30,8 @@
       "feature": "integration",
       "integration": "integration"
     },
-    "optional_input_file": ".chrono-harness/state/tool-selection/versions.toml"
+    "optional_input_file": ".chrono-harness/state/tool-selection/versions.toml",
+    "inputs_program": ".chrono-harness/bin/chrono-inputs"
   },
   "automatic_cleanup": ".chrono-harness/cleanup.json",
   "maintenance_operations": {
