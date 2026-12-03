@@ -259,7 +259,7 @@
         "id": "chrono-inputs",
         "location": ".chrono-harness/bin/chrono-inputs",
         "presence": "present",
-        "sha256": "0bf060c7fffcfc875110a2f86154c40e2101849f6fcbfbab8e449344abdb8c47"
+        "sha256": "e1534762da5fb3ddaf364bcc76f2901400fb929ac2e3bda8d985fd0cdfcf9903"
       },
       {
         "id": "git-executable",
@@ -1860,7 +1860,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": "chrono-inputs 0.1.11"
+      "expected_version": "chrono-inputs 0.1.12"
     },
     {
       "id": "bash",
