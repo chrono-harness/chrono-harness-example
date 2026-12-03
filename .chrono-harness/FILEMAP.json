@@ -664,7 +664,7 @@
     {
       "path": ".chrono-harness/config-linux-x86_64.json",
       "owner": "host",
-      "surface": "policy",
+      "surface": "judge-policy",
       "cost": "unmeasured",
       "edges": [
         {
@@ -680,7 +680,7 @@
     {
       "path": ".chrono-harness/config-macos-aarch64.json",
       "owner": "host",
-      "surface": "policy",
+      "surface": "judge-policy",
       "cost": "unmeasured",
       "edges": [
         {
@@ -696,7 +696,7 @@
     {
       "path": ".chrono-harness/judges-linux-x86_64.json",
       "owner": "host",
-      "surface": "policy",
+      "surface": "judge-policy",
       "cost": "unmeasured",
       "edges": [
         {
@@ -712,7 +712,7 @@
     {
       "path": ".chrono-harness/judges-macos-aarch64.json",
       "owner": "host",
-      "surface": "policy",
+      "surface": "judge-policy",
       "cost": "unmeasured",
       "edges": [
         {

@@ -93,7 +93,7 @@ strict_host_adapters: {}
 tool_install_channels: pinned
 tool_versions:
     chrono-ci: v0.1.13
-    chrono-diagnostics: v0.1.8
+    chrono-diagnostics: stable
     chrono-distribution: v0.1.10
     chrono-harness: v0.1.34
     chrono-judge-ci: v0.1.21
