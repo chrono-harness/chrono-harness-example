@@ -109,7 +109,7 @@ if [ "$hosted" = 1 ]; then
         .config/mise/conf.d/chrono-harness.toml > "$mise_dir/mise.toml"
     export MISE_TRUSTED_CONFIG_PATHS="$PWD:$mise_dir"
 fi
-# Only the harness unit compiles the installed Verus root.
+# The harness unit and the standalone business check compile the Verus root.
 if [ "$install_rust" = 1 ]; then
     "$mise" install rust
 fi

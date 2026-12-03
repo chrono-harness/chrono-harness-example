@@ -97,6 +97,6 @@ if __name__ == "__main__":
     # The suffix preserves a trailing newline in a directory passed through sh.
     data = storage()
     hosted = os.environ.get("GITHUB_ACTIONS") == "true"
-    harness = os.environ.get("GITHUB_JOB") == "unit_harness"
-    print(RUST[2 * hosted + harness], LINKS)
+    runs_proofs = os.environ.get("GITHUB_JOB") in ("unit_harness", "standalone")
+    print(RUST[2 * hosted + runs_proofs], LINKS)
     print(data, end=".")
