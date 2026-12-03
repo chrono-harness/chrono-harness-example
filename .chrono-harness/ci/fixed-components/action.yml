@@ -33,7 +33,13 @@ runs:
     - id: judge-filemap
       uses: chrono-harness/chrono-harness-judge-filemap@b5a5da0a9d10264d0a9f23fa6d36e9b5cb5a0cc3
     - id: judge-projects
-      uses: chrono-harness/chrono-harness-judge-projects@9073de94ee004271f2181fddea56a4306747e876
+      shell: bash
+      run: |
+        export MISE_TRUSTED_CONFIG_PATHS="$GITHUB_WORKSPACE"
+        mise install http:chrono-judge-projects
+        directory=$(mktemp -d "$RUNNER_TEMP/chrono-component.XXXXXXXX")
+        install -m 700 "$(mise which chrono-judge-projects)" "$directory/chrono-judge-projects"
+        printf 'executable=%s/chrono-judge-projects\n' "$directory" >> "$GITHUB_OUTPUT"
     - id: judge-registration
       uses: chrono-harness/chrono-harness-judge-registration@6a3dc233173f77af5e5bb5a0001547aaddd163e2
     - id: judge-routes
