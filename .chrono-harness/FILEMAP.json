@@ -686,5 +686,20 @@
       "timeout_seconds": 600,
       "output_limit_bytes": 1048576
     }
+  },
+  "configuration_edges": {
+    "schema": "chrono-filemap-configuration-edges/v1",
+    "configurations": [
+      {
+        "config": ".chrono-harness/config.json",
+        "edges": [
+          {
+            "kind": "runtime-input",
+            "from": "environment:GITHUB_JOB",
+            "to": "operation:prepare.check.ci"
+          }
+        ]
+      }
+    ]
   }
 }
