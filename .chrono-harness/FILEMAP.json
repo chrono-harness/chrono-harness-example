@@ -472,7 +472,16 @@
           "kind": "test-execution",
           "to": "test:harness"
         }
-      ]
+      ],
+      "verification": {
+        "role": "program",
+        "roots": [
+          {
+            "path": ".chrono-harness/ci/installer_storage.rs",
+            "operation": "verify.installer-storage"
+          }
+        ]
+      }
     },
     {
       "path": ".github/verify-template.py",

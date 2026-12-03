@@ -1875,7 +1875,7 @@
     },
     {
       "id": "python3",
-      "program": "/usr/bin/python3",
+      "program": "/usr/bin/python3.12",
       "resolution": "PATH-once",
       "version_argv": [
         "--version"
