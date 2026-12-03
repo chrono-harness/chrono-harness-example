@@ -2534,11 +2534,6 @@
           },
           {
             "kind": "runtime-input",
-            "from": "environment:GITHUB_JOB",
-            "to": "script:installer"
-          },
-          {
-            "kind": "runtime-input",
             "from": "environment:RUNNER_TEMP",
             "to": "script:installer"
           },
@@ -4975,11 +4970,6 @@
           {
             "kind": "runtime-input",
             "from": "environment:GITHUB_ACTIONS",
-            "to": "script:installer"
-          },
-          {
-            "kind": "runtime-input",
-            "from": "environment:GITHUB_JOB",
             "to": "script:installer"
           },
           {

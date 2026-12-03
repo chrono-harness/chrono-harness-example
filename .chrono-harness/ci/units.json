@@ -20,7 +20,8 @@
     "timeout_minutes": 45,
     "bootstrap": [
       "/bin/sh",
-      ".chrono-harness/ci/install.sh"
+      ".chrono-harness/ci/install.sh",
+      "--with-rust=${{ !needs.detect.result }}"
     ],
     "runner": ".chrono-harness/bin/chrono-harness",
     "generator": ".chrono-harness/bin/chrono-ci",
@@ -54,7 +55,8 @@
       "timeout_minutes": 45,
       "bootstrap": [
         "/bin/sh",
-        ".chrono-harness/ci/install.sh"
+        ".chrono-harness/ci/install.sh",
+        "--with-rust"
       ],
       "context_path": ".chrono-harness/state/harness/event.json",
       "artifact_directory": ".chrono-harness/state/harness/"

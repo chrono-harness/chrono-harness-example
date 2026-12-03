@@ -1573,7 +1573,6 @@
           "environment:PATH",
           "environment:HOME",
           "environment:GITHUB_ACTIONS",
-          "environment:GITHUB_JOB",
           "environment:RUNNER_TEMP",
           "environment:CHRONO_EXAMPLE_INSTALL_ROOT",
           "environment:MISE_DATA_DIR",
