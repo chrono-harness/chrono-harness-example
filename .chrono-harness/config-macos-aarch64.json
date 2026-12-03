@@ -75,7 +75,7 @@
     "report_path": ".chrono-harness/state/collection/check.json",
     "collection_limits": {
       "manifest_bytes": 8388608,
-      "report_bytes": 8388608
+      "report_bytes": 33554432
     }
   },
   "facts_git": {
