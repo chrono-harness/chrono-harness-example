@@ -82,22 +82,6 @@
       }
     },
     {
-      "path": "message.txt",
-      "owner": "host",
-      "surface": "product",
-      "cost": "unmeasured",
-      "edges": [
-        {
-          "kind": "test-execution",
-          "to": "test:example"
-        }
-      ],
-      "verification": {
-        "role": "data",
-        "roots": []
-      }
-    },
-    {
       "path": ".chrono-harness/config.json",
       "owner": "host",
       "surface": "product",
