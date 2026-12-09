@@ -1,4 +1,4 @@
-_commit: v0.1.73-alpha.410
+_commit: v0.1.74-alpha.423
 _src_path: gh:chrono-harness/chrono-harness-copier
 check_landed_dependencies: false
 dependabot_auto_merge: true
@@ -89,6 +89,7 @@ release_plan: {}
 repository: chrono-harness/chrono-harness-example
 required_check: Example / aggregate / pull_request
 roadmap_actions_lock: false
+rust_contracts: false
 strict_host_adapters: {}
 tool_install_channels: pinned
 tool_versions:
