@@ -41,7 +41,7 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 2
           persist-credentials: false
-      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92
         with:
           version: 2026.11.12
           cache: false
@@ -64,7 +64,7 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 2
           persist-credentials: false
-      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92
         with:
           version: 2026.11.12
           cache: false
@@ -146,7 +146,7 @@ jobs:
           ref: ${{ needs.landed.outputs.action }}
           path: .component-action
           persist-credentials: false
-      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92
         with:
           version: 2026.11.12
           install: false
