@@ -11,7 +11,7 @@ runs:
         add_shims_to_path: false
         export_path: false
     - id: pr-client
-      uses: chrono-harness/chrono-harness-pr@c7c153f80fdc7dd5db7e28b1182f9467131b37c8
+      uses: chrono-harness/chrono-harness-pr@08e43b909fb764186fc12c6272df1919f245fd0c
     - id: ci-client
       uses: chrono-harness/chrono-harness-ci@499502d09a8b8bb5e675450e6b79bf6821980d52
     - id: diagnostics
