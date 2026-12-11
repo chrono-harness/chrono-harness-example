@@ -7,6 +7,8 @@ on:
       - .github/verify-template.py
       - .chrono-harness/ci/host_decisions.py
       - .chrono-harness/ci/installer_storage.rs
+      - .chrono-harness/installer/mise.toml
+      - .chrono-harness/installer/request.json
       - .chrono-harness/install-tools.sh
       - .config/mise/conf.d/.gitignore
       - .config/mise/conf.d/chrono-harness.toml
