@@ -1,18 +1,12 @@
-//! Host decisions used by the standalone Python example and the CI bootstrap.
-//! Python supplies JSON, Unicode strip and resolved paths. The shell supplies
-//! environment presence, uname and file observations. Neither adapter needs
-//! the proof toolchain to start.
+//! Host policies for the standalone example, template adoption and archive context.
 use vstd::prelude::*;
 
 #[path = "archive-context/src/policy.rs"]
 mod archive_policy;
 
-// The Python and shell adapters load these rows before Verus is installed.
+// The Python example reads its whitespace and example inputs from these rows.
 macro_rules! host_projection {
     () => { r#"0009 000A 000B 000C 000D 001C 001D 001E 001F 0020 0085 00A0 1680 2000 2001 2002 2003 2004 2005 2006 2007 2008 2009 200A 2028 2029 202F 205F 3000
-01223333
-1101
-cfcfrrkk
 [["  hello  ","hello"],["\t\n",""],["  hello world\n","hello world"],["\u001c\u200aword\u3000","word"],["\u200bword\u200b","\u200bword\u200b"]]
 "# };
 }
@@ -106,39 +100,7 @@ proof fn adoption_identities()
     assert(adoption_projection!()@.subrange(328, 344) =~= "executable equal"@);
 }
 
-spec fn storage_choice(explicit: bool, mise: bool, xdg: bool) -> char {
-    if explicit { '3' } else if mise { '2' } else if xdg { '1' } else { '0' }
-}
-
-spec fn rust_choice(hosted: bool, harness: bool) -> char {
-    if !hosted || harness { '1' } else { '0' }
-}
-
-spec fn link_choice(symlink: bool, same: bool, occupied: bool) -> char {
-    if symlink { if same { 'k' } else { 'r' } }
-    else if occupied { 'f' }
-    else { 'c' }
-}
-
 spec fn bit(value: bool) -> int { if value { 1 } else { 0 } }
-
-proof fn all_storage_observations(a: bool, b: bool, c: bool) {
-    reveal_projection();
-    reveal_strlit("01223333");
-    assert(projection().subrange(145, 153)[4 * bit(a) + 2 * bit(b) + bit(c)] == storage_choice(a, b, c));
-}
-
-proof fn all_rust_observations(a: bool, b: bool) {
-    reveal_projection();
-    reveal_strlit("1101");
-    assert(projection().subrange(154, 158)[2 * bit(a) + bit(b)] == rust_choice(a, b));
-}
-
-proof fn all_link_observations(a: bool, b: bool, c: bool) {
-    reveal_projection();
-    reveal_strlit("cfcfrrkk");
-    assert(projection().subrange(159, 167)[4 * bit(a) + 2 * bit(b) + bit(c)] == link_choice(a, b, c));
-}
 
 spec fn is_space(c: char) -> bool {
     0x09 <= c as int <= 0x0d || 0x1c <= c as int <= 0x20 ||
@@ -182,27 +144,18 @@ spec fn projection() -> Seq<char> {
 
 proof fn reveal_projection()
     ensures
-        projection().len() == 312,
+        projection().len() == 289,
         projection().subrange(0, 144) == "0009 000A 000B 000C 000D 001C 001D 001E 001F 0020 0085 00A0 1680 2000 2001 2002 2003 2004 2005 2006 2007 2008 2009 200A 2028 2029 202F 205F 3000"@,
-        projection().subrange(145, 153) == "01223333"@,
-        projection().subrange(154, 158) == "1101"@,
-        projection().subrange(159, 167) == "cfcfrrkk"@,
-        projection().subrange(168, 311) == r#"[["  hello  ","hello"],["\t\n",""],["  hello world\n","hello world"],["\u001c\u200aword\u3000","word"],["\u200bword\u200b","\u200bword\u200b"]]"#@,
+        projection().subrange(145, 288) == r#"[["  hello  ","hello"],["\t\n",""],["  hello world\n","hello world"],["\u001c\u200aword\u3000","word"],["\u200bword\u200b","\u200bword\u200b"]]"#@,
         forall|index: int|
-            index == 144 || index == 153 || index == 158 || index == 167 || index == 311
+            index == 144 || index == 288
             ==> #[trigger] projection()[index] == '\n',
 {
     reveal_strlit(host_projection!());
     reveal_strlit("0009 000A 000B 000C 000D 001C 001D 001E 001F 0020 0085 00A0 1680 2000 2001 2002 2003 2004 2005 2006 2007 2008 2009 200A 2028 2029 202F 205F 3000");
-    reveal_strlit("01223333");
-    reveal_strlit("1101");
-    reveal_strlit("cfcfrrkk");
     reveal_strlit(r#"[["  hello  ","hello"],["\t\n",""],["  hello world\n","hello world"],["\u001c\u200aword\u3000","word"],["\u200bword\u200b","\u200bword\u200b"]]"#);
     assert(projection().subrange(0, 144) =~= "0009 000A 000B 000C 000D 001C 001D 001E 001F 0020 0085 00A0 1680 2000 2001 2002 2003 2004 2005 2006 2007 2008 2009 200A 2028 2029 202F 205F 3000"@);
-    assert(projection().subrange(145, 153) =~= "01223333"@);
-    assert(projection().subrange(154, 158) =~= "1101"@);
-    assert(projection().subrange(159, 167) =~= "cfcfrrkk"@);
-    assert(projection().subrange(168, 311) =~= r#"[["  hello  ","hello"],["\t\n",""],["  hello world\n","hello world"],["\u001c\u200aword\u3000","word"],["\u200bword\u200b","\u200bword\u200b"]]"#@);
+    assert(projection().subrange(145, 288) =~= r#"[["  hello  ","hello"],["\t\n",""],["  hello world\n","hello world"],["\u001c\u200aword\u3000","word"],["\u200bword\u200b","\u200bword\u200b"]]"#@);
 }
 
 }

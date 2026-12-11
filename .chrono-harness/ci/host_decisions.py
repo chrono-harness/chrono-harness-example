@@ -1,6 +1,5 @@
-"""Adapt Python, shell and GitHub observations to the verified host decisions."""
+"""Apply the example and template adoption policies to Python observations."""
 import json
-import os
 import re
 import sys
 from functools import cache
@@ -16,34 +15,9 @@ def projection(name):
     return SOURCE.read_text(encoding="utf-8").split(start, 1)[1].split('"#', 1)[0]
 
 
-WHITESPACE, STORAGE, RUST, LINKS, BUSINESS_CASES = projection("host_projection").splitlines()
+WHITESPACE, BUSINESS_CASES = projection("host_projection").splitlines()
 TRIM_CHARS = "".join(chr(int(code, 16)) for code in WHITESPACE.split())
 BUSINESS_CASES = json.loads(BUSINESS_CASES)
-
-
-def storage():
-    """Reject the first contained path, or return the selected data directory."""
-    overrides = [os.environ.get(name) for name in
-                 ("CHRONO_EXAMPLE_INSTALL_ROOT", "MISE_DATA_DIR", "XDG_DATA_HOME")]
-    explicit, mise, xdg = overrides
-    decision = int(STORAGE[4 * bool(explicit) + 2 * bool(mise) + bool(xdg)])
-    if decision == 0:
-        data = os.environ["HOME"] + "/.local/share/mise"
-    elif decision == 1:
-        data = xdg + "/mise"
-    else:
-        data = (mise, explicit)[decision - 2]
-    installs = os.environ.get("MISE_INSTALLS_DIR") or data + "/installs"
-    store = os.environ.get("MISE_INSTALL_STORE_DIR") or installs
-    downloads = os.environ.get("MISE_DOWNLOADS_DIR") or data + "/downloads"
-    checkout = Path.cwd()
-    for location in (data, installs, store, downloads):
-        destination = Path(location).resolve()
-        if destination == checkout or checkout in destination.parents:
-            print(f"Choose a mise storage directory outside the checkout: {destination}",
-                  file=sys.stderr)
-            raise SystemExit(2)
-    return data
 
 
 @cache
@@ -77,14 +51,4 @@ if __name__ == "__main__":
             raise SystemExit(str(error))
         raise SystemExit(0)
 
-    # The suffix preserves a trailing newline in a directory passed through sh.
-    data = storage()
-    hosted = os.environ.get("GITHUB_ACTIONS") == "true"
-    options = {(): False, ("--with-rust",): True, ("--with-rust=true",): True,
-               ("--with-rust=false",): False}
-    try:
-        needs_rust = options[tuple(sys.argv[1:])]
-    except KeyError:
-        raise SystemExit("expected --with-rust or --with-rust=true|false")
-    print(RUST[2 * hosted + needs_rust], LINKS)
-    print(data, end=".")
+    raise SystemExit("expected --adopted-executable ACTUAL EXPECTED VERSION PLATFORM")
