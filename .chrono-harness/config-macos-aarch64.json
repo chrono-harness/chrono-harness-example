@@ -1157,9 +1157,14 @@
       },
       {
         "id": "archive-rustc",
-        "location": ".chrono-harness/bin/rustc",
+        "location": "bin/rustc",
         "presence": "present",
-        "sha256": "b829b733131d4e1673eeebd1f34d06ae1e9ff4977b051313cf42e2a9e79ecf1c"
+        "sha256": "b829b733131d4e1673eeebd1f34d06ae1e9ff4977b051313cf42e2a9e79ecf1c",
+        "relative_to_sysroot": {
+          "tool": "verus",
+          "toolchain": "1.95.0-aarch64-apple-darwin",
+          "target": "aarch64-apple-darwin"
+        }
       }
     ]
   },

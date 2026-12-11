@@ -1132,9 +1132,14 @@
       },
       {
         "id": "archive-rustc",
-        "location": ".chrono-harness/bin/rustc",
+        "location": "bin/rustc",
         "presence": "present",
-        "sha256": "bff349e72704ff70bc08a234a3847338e797065bbedde5e556808bc87b7bf7c6"
+        "sha256": "bff349e72704ff70bc08a234a3847338e797065bbedde5e556808bc87b7bf7c6",
+        "relative_to_sysroot": {
+          "tool": "verus",
+          "toolchain": "1.95.0-x86_64-unknown-linux-gnu",
+          "target": "x86_64-unknown-linux-gnu"
+        }
       }
     ]
   },
