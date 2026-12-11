@@ -54,7 +54,7 @@ macro_rules! adoption_examples {
 
 verus! {
 
-pub fn policy_inputs() -> [&'static str; 17] {
+pub fn policy_inputs() -> [&'static str; 18] {
     [
         host_projection!(),
         include_str!("install.sh"),
@@ -73,6 +73,7 @@ pub fn policy_inputs() -> [&'static str; 17] {
         include_str!("../install-tools.sh"),
         include_str!("../../.github/workflows/template-adoption.yml"),
         include_str!("../../.github/workflows/pr-adoption.yml"),
+        include_str!("pr-adoption.sh"),
     ]
 }
 
@@ -94,12 +95,15 @@ proof fn adoption_identities()
     ensures
         adoption_projection!()@.subrange(7, 48) == r##""gh:chrono-harness/chrono-harness-copier""##@,
         adoption_projection!()@.subrange(136, 147) == r##""CLAUDE.md""##@,
+        adoption_projection!()@.subrange(328, 344) == "executable equal"@,
 {
     reveal_strlit(adoption_projection!());
     reveal_strlit(r##""gh:chrono-harness/chrono-harness-copier""##);
     reveal_strlit(r##""CLAUDE.md""##);
     assert(adoption_projection!()@.subrange(7, 48) =~= r##""gh:chrono-harness/chrono-harness-copier""##@);
     assert(adoption_projection!()@.subrange(136, 147) =~= r##""CLAUDE.md""##@);
+    reveal_strlit("executable equal");
+    assert(adoption_projection!()@.subrange(328, 344) =~= "executable equal"@);
 }
 
 spec fn storage_choice(explicit: bool, mise: bool, xdg: bool) -> char {

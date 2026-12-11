@@ -16,10 +16,8 @@ version=$(mise config get --file "$pin" "$tool.version")
 checksum=$(mise config get --file "$pin" "$tool.platforms.$platform.checksum")
 digest=$(shasum -a 256 < "$release")
 actual="sha256:${digest%% *}"
-if [[ "$actual" != "$checksum" ]]; then
-  printf 'chrono-pr %s for %s has %s, expected %s\n' "$version" "$platform" "$actual" "$checksum" >&2
-  exit 1
-fi
+python3 -B .chrono-harness/ci/host_decisions.py \
+  --adopted-executable "$actual" "$checksum" "$version" "$platform"
 
 test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
 landed_commit=$GITHUB_SHA

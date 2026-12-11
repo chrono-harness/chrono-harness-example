@@ -67,6 +67,16 @@ def require(group, rule, observed, error, expected=None):
 
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["--adopted-executable"]:
+        actual, expected, version, platform = sys.argv[2:]
+        try:
+            require("adoption", "executable", actual,
+                    f"chrono-pr {version} for {platform} has {actual}, expected {expected}",
+                    expected)
+        except ValueError as error:
+            raise SystemExit(str(error))
+        raise SystemExit(0)
+
     # The suffix preserves a trailing newline in a directory passed through sh.
     data = storage()
     hosted = os.environ.get("GITHUB_ACTIONS") == "true"
