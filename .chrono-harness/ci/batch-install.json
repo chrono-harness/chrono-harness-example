@@ -1,0 +1,69 @@
+{
+  "storage_override": "CHRONO_EXAMPLE_INSTALL_ROOT",
+  "stage_prefix": "example-mise.",
+  "recipe": ".config/mise/conf.d/chrono-harness.toml",
+  "tools": [
+    "chrono-distribution",
+    "chrono-diagnostics",
+    "chrono-pr",
+    "chrono-harness",
+    "chrono-ci",
+    "chrono-judge-ci",
+    "chrono-worktree",
+    "chrono-judge-registration",
+    "chrono-judge-projects",
+    "chrono-judge-filemap",
+    "chrono-judge-routes",
+    "chrono-inputs",
+    "chrono-judge-cost",
+    "chrono-judge-mixed",
+    "chrono-judge-workflow",
+    "verus"
+  ],
+  "components": [
+    [
+      "chrono-pr",
+      "CHRONO_CI_PR_EXECUTABLE"
+    ],
+    [
+      "chrono-ci",
+      "CHRONO_CI_EXECUTABLE"
+    ],
+    [
+      "chrono-diagnostics",
+      "CHRONO_CI_DIAGNOSTICS_EXECUTABLE"
+    ],
+    [
+      "chrono-distribution",
+      "CHRONO_CI_DISTRIBUTION_EXECUTABLE"
+    ],
+    [
+      "chrono-harness",
+      "CHRONO_CI_RUNNER_EXECUTABLE"
+    ],
+    [
+      "chrono-worktree",
+      "CHRONO_CI_WORKTREE_EXECUTABLE"
+    ],
+    [
+      "chrono-judge-ci",
+      "CHRONO_CI_JUDGE_CI_EXECUTABLE"
+    ],
+    [
+      "chrono-judge-filemap",
+      "CHRONO_CI_JUDGE_FILEMAP_EXECUTABLE"
+    ],
+    [
+      "chrono-judge-projects",
+      "CHRONO_CI_JUDGE_PROJECTS_EXECUTABLE"
+    ],
+    [
+      "chrono-judge-registration",
+      "CHRONO_CI_JUDGE_REGISTRATION_EXECUTABLE"
+    ],
+    [
+      "chrono-judge-routes",
+      "CHRONO_CI_JUDGE_ROUTES_EXECUTABLE"
+    ]
+  ]
+}
