@@ -1,0 +1,43 @@
+name: Example verification worktree origin
+on:
+  push:
+    branches: [verification/759-origin]
+permissions:
+  contents: read
+jobs:
+  origin:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: e099de53bb19d8b3c7c6a93f015a35efefd071d6
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.chrono-harness/ci/fixed-components
+      - run: sh .chrono-harness/ci/install.sh
+      - name: Verify the registered worktree and emit its origin
+        env:
+          CANDIDATE_BASE: e099de53bb19d8b3c7c6a93f015a35efefd071d6
+          CANDIDATE_HEAD: ff85c7344fd14064fd0fdd1997db765c60be05ed
+          CHRONO_CHECK_SOURCE: local
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/759-verification-ownership"
+          .chrono-harness/bin/chrono-worktree start --host-root . --config .chrono-harness/worktree.json --kind integration --name 759-verification-ownership --path "$root"
+          cd "$root"
+          test "$(git rev-parse HEAD)" = "$CANDIDATE_BASE"
+          git merge --ff-only "$CANDIDATE_HEAD"
+          test "$(git rev-parse HEAD)" = "$CANDIDATE_HEAD"
+          sh .chrono-harness/ci/install.sh --with-rust
+          .chrono-harness/bin/chrono-harness check
+          .chrono-harness/bin/chrono-ci worktree-origin --context .chrono-harness/state/local/context.json
+      - name: Retain failed native acquisition
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: native-acquisition-example759
+          path: ${{ runner.temp }}/759-verification-ownership/.chrono-harness/state/preparation/acquisition-*.json
+          include-hidden-files: true
+          retention-days: 1
+          if-no-files-found: ignore
