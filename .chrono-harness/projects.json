@@ -107,6 +107,8 @@
           "operation": "archive.check-context",
           "tool": "cargo",
           "argv": [
+            "--config",
+            "build.rustc=\".chrono-harness/bin/rustc\"",
             "test",
             "--locked",
             "--manifest-path",

@@ -3356,6 +3356,11 @@
             "kind": "runtime-input",
             "from": "input:archive-cargo",
             "to": "script:harness"
+          },
+          {
+            "kind": "runtime-input",
+            "from": "input:archive-rustc",
+            "to": "script:harness"
           }
         ]
       },
@@ -5835,6 +5840,11 @@
           {
             "kind": "runtime-input",
             "from": "input:archive-cargo",
+            "to": "script:harness"
+          },
+          {
+            "kind": "runtime-input",
+            "from": "input:archive-rustc",
             "to": "script:harness"
           }
         ]

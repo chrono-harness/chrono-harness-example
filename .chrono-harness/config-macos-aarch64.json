@@ -1154,6 +1154,12 @@
         "location": ".chrono-harness/bin/cargo",
         "presence": "present",
         "sha256": "c512bff73c86143b557463f021d0c3d5b0490d97d65040ba59ea2b3427784758"
+      },
+      {
+        "id": "archive-rustc",
+        "location": ".chrono-harness/bin/rustc",
+        "presence": "present",
+        "sha256": "b829b733131d4e1673eeebd1f34d06ae1e9ff4977b051313cf42e2a9e79ecf1c"
       }
     ]
   },
@@ -1771,7 +1777,8 @@
           "environment:HOME",
           "environment:CARGO_HOME",
           "environment:RUSTUP_HOME",
-          "environment:RUSTUP_TOOLCHAIN"
+          "environment:RUSTUP_TOOLCHAIN",
+          "input:archive-rustc"
         ]
       }
     ]
