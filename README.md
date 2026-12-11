@@ -10,6 +10,8 @@
 
 模板默认配置全部项目工具。运行 `mise trust` 和 `mise install` 安装本仓所选工具。示例的登记式检查使用其中八个命令，运行 `sh .chrono-harness/ci/install.sh` 会从相应工具仓的固定发行安装这八项，并在工作树内建立链接。可用 CHRONO_EXAMPLE_INSTALL_ROOT 指定工作树外的安装目录。
 
+首次离线运行也需要先检查工具存储目录，再报告缺少 mise。检出包含 Linux x86_64 和 macOS arm64 的已发布 Rust 安装器。原入口按平台启动它，固定组件顺序见 [batch-install.json](.chrono-harness/ci/batch-install.json)。两件程序来自同一份[发行及 SHA256SUMS](https://github.com/chrono-harness/chrono-harness-host-bootstrap/releases/tag/v0.1.20-alpha.1)。
+
 项目登记标明生产脚本与专属测试的语言。scoped CI 调用本仓安装的 projects 判官核对配对并执行选中的计划。projects 通过已安装的 routes 校验计划和执行回执。
 
 检查 Python 业务逻辑时运行 `python3 -B check.py`。验证 CI 配置和生成的工作流时运行 `.chrono-harness/bin/chrono-ci verify --host-root . --config .chrono-harness/ci/units.json`。安装目录的测试入口是 `python3 -B .chrono-harness/ci/check-install-location.py`。
