@@ -1123,6 +1123,24 @@
             }
           ]
         }
+      },
+      {
+        "id": "archive-cargo",
+        "location": ".chrono-harness/bin/cargo",
+        "presence": "present",
+        "sha256": "841072d1d92f9e841d9ba5b0814182a0adf064acf4527cd120967b7bc49dcb66"
+      },
+      {
+        "id": "archive-rustc",
+        "location": "bin/rustc",
+        "presence": "present",
+        "sha256": "bff349e72704ff70bc08a234a3847338e797065bbedde5e556808bc87b7bf7c6",
+        "relative_to_sysroot": {
+          "tool": "verus",
+          "toolchain": "1.95.0-x86_64-unknown-linux-gnu",
+          "target": "x86_64-unknown-linux-gnu"
+        },
+        "length": 644784
       }
     ]
   },
@@ -1722,6 +1740,21 @@
           "input:python-usr-lib-python3-dist-packages-apport-python-hook-py",
           "input:python-usr-lib-python3-dist-packages-zope-init-py"
         ]
+      },
+      {
+        "id": "check-archive-context",
+        "consumer": "script:harness",
+        "kind": "runtime-input",
+        "inputs": [
+          "tool:cargo",
+          "input:archive-cargo",
+          "environment:PATH",
+          "environment:HOME",
+          "environment:CARGO_HOME",
+          "environment:RUSTUP_HOME",
+          "environment:RUSTUP_TOOLCHAIN",
+          "input:archive-rustc"
+        ]
       }
     ]
   },
@@ -1878,6 +1911,15 @@
         "--version"
       ],
       "expected_version": "Python 3.12.3"
+    },
+    {
+      "id": "cargo",
+      "program": ".chrono-harness/bin/cargo",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)"
     }
   ],
   "semantic_fields": [],

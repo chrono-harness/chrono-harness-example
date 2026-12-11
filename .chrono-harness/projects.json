@@ -102,6 +102,22 @@
             "version": "0.2026.04.24.f8e1704",
             "commit": "f8e17045c4ac17a02e566b8997070f2eecc255be"
           }
+        },
+        "check-archive-context": {
+          "operation": "archive.check-context",
+          "tool": "cargo",
+          "argv": [
+            "--config",
+            "build.rustc=\".chrono-harness/bin/rustc\"",
+            "test",
+            "--locked",
+            "--manifest-path",
+            ".chrono-harness/ci/archive-context/Cargo.toml",
+            "--target-dir",
+            ".chrono-harness/state/archive-target",
+            "--test",
+            "contract"
+          ]
         }
       },
       "language": "python"

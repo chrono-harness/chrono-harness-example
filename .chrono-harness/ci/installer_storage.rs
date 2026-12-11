@@ -4,19 +4,16 @@
 //! the proof toolchain to start.
 use vstd::prelude::*;
 
+#[path = "archive-context/src/policy.rs"]
+mod archive_policy;
+
 // The Python and shell adapters load these rows before Verus is installed.
 macro_rules! host_projection {
     () => { r#"0009 000A 000B 000C 000D 001C 001D 001E 001F 0020 0085 00A0 1680 2000 2001 2002 2003 2004 2005 2006 2007 2008 2009 200A 2028 2029 202F 205F 3000
-2
-validate.delta
-40 64
-0123456789abcdef
 01223333
 1101
 cfcfrrkk
 [["  hello  ","hello"],["\t\n",""],["  hello world\n","hello world"],["\u001c\u200aword\u3000","word"],["\u200bword\u200b","\u200bword\u200b"]]
-SOBCT
-SSSSSSSSSSSSSSSSOOOOOOOOBBBBCCT+
 "# };
 }
 
@@ -57,13 +54,14 @@ macro_rules! adoption_examples {
 
 verus! {
 
-pub fn policy_inputs() -> [&'static str; 14] {
+pub fn policy_inputs() -> [&'static str; 15] {
     [
         host_projection!(),
         include_str!("install.sh"),
         include_str!("host_decisions.py"),
         include_str!("check-install-location.py"),
-        include_str!("archive-context.py"),
+        include_str!("archive-context/src/main.rs"),
+        include_str!("archive-context/tests/contract.rs"),
         include_str!("../../.github/workflows/full-round.yml"),
         include_str!("../../message.py"),
         include_str!("../../check.py"),
@@ -121,39 +119,19 @@ spec fn bit(value: bool) -> int { if value { 1 } else { 0 } }
 proof fn all_storage_observations(a: bool, b: bool, c: bool) {
     reveal_projection();
     reveal_strlit("01223333");
-    assert(projection().subrange(185, 193)[4 * bit(a) + 2 * bit(b) + bit(c)] == storage_choice(a, b, c));
+    assert(projection().subrange(145, 153)[4 * bit(a) + 2 * bit(b) + bit(c)] == storage_choice(a, b, c));
 }
 
 proof fn all_rust_observations(a: bool, b: bool) {
     reveal_projection();
     reveal_strlit("1101");
-    assert(projection().subrange(194, 198)[2 * bit(a) + bit(b)] == rust_choice(a, b));
+    assert(projection().subrange(154, 158)[2 * bit(a) + bit(b)] == rust_choice(a, b));
 }
 
 proof fn all_link_observations(a: bool, b: bool, c: bool) {
     reveal_projection();
     reveal_strlit("cfcfrrkk");
-    assert(projection().subrange(199, 207)[4 * bit(a) + 2 * bit(b) + bit(c)] == link_choice(a, b, c));
-}
-
-spec fn oid_digit(c: char) -> bool {
-    '0' <= c <= '9' || 'a' <= c <= 'f'
-}
-
-proof fn all_oid_characters(c: char) {
-    reveal_strlit("0123456789abcdef");
-    reveal_projection();
-    let digits = projection().subrange(168, 184);
-    assert forall|i: int| 0 <= i < digits.len() implies oid_digit(#[trigger] digits[i]) by {};
-    if oid_digit(c) {
-        let index = if c <= '9' { c as int - '0' as int } else { c as int - 'a' as int + 10 };
-        assert(digits[index] == c);
-        assert(digits.contains(c));
-    } else if digits.contains(c) {
-        let index = choose|i: int| 0 <= i < digits.len() && digits[i] == c;
-        assert(oid_digit(digits[index]));
-    }
-    assert(digits.contains(c) == oid_digit(c));
+    assert(projection().subrange(159, 167)[4 * bit(a) + 2 * bit(b) + bit(c)] == link_choice(a, b, c));
 }
 
 spec fn is_space(c: char) -> bool {
@@ -192,73 +170,33 @@ proof fn business_cases() {
     assert(strips("\u{200b}word\u{200b}"@, 0, 6, "\u{200b}word\u{200b}"@));
 }
 
-// Cumulative acceptance rests on the first failed observation. Schema and
-// operation are distinct observations with the same reported error.
-spec fn context_contract(schema: bool, operation: bool, base: bool, candidate: bool, tip: bool) -> char {
-    if !schema { 'S' } else if !operation { 'O' } else if !base { 'B' }
-    else if !candidate { 'C' } else if !tip { 'T' } else { '+' }
-}
-
-proof fn all_context_observations(schema: bool, operation: bool, base: bool, candidate: bool, tip: bool) {
-    reveal_projection();
-    reveal_strlit("SOBCT");
-    reveal_strlit("SSSSSSSSSSSSSSSSOOOOOOOOBBBBCCT+");
-    let order = projection().subrange(352, 357);
-    let first = if !schema { order[0] } else if !operation { order[1] }
-        else if !base { order[2] } else if !candidate { order[3] }
-        else if !tip { order[4] } else { '+' };
-    let key = 16 * bit(schema) + 8 * bit(operation) + 4 * bit(base) + 2 * bit(candidate) + bit(tip);
-    assert(first == context_contract(schema, operation, base, candidate, tip));
-    assert(projection().subrange(358, 390)[key] == first);
-}
-
-// Boundaries of the lines consumed by the adapter. The proof checks their
-// separators as well as the complete contents of each interpreted field.
 spec fn projection() -> Seq<char> {
     host_projection!()@
 }
 
 proof fn reveal_projection()
     ensures
-        projection().len() == 391,
+        projection().len() == 312,
         projection().subrange(0, 144) == "0009 000A 000B 000C 000D 001C 001D 001E 001F 0020 0085 00A0 1680 2000 2001 2002 2003 2004 2005 2006 2007 2008 2009 200A 2028 2029 202F 205F 3000"@,
-        projection()[145] == '2',
-        projection().subrange(147, 161) == "validate.delta"@,
-        projection().subrange(162, 167) == "40 64"@,
-        projection().subrange(168, 184) == "0123456789abcdef"@,
-        projection().subrange(185, 193) == "01223333"@,
-        projection().subrange(194, 198) == "1101"@,
-        projection().subrange(199, 207) == "cfcfrrkk"@,
-        projection().subrange(208, 351) == r#"[["  hello  ","hello"],["\t\n",""],["  hello world\n","hello world"],["\u001c\u200aword\u3000","word"],["\u200bword\u200b","\u200bword\u200b"]]"#@,
-        projection().subrange(352, 357) == "SOBCT"@,
-        projection().subrange(358, 390) == "SSSSSSSSSSSSSSSSOOOOOOOOBBBBCCT+"@,
+        projection().subrange(145, 153) == "01223333"@,
+        projection().subrange(154, 158) == "1101"@,
+        projection().subrange(159, 167) == "cfcfrrkk"@,
+        projection().subrange(168, 311) == r#"[["  hello  ","hello"],["\t\n",""],["  hello world\n","hello world"],["\u001c\u200aword\u3000","word"],["\u200bword\u200b","\u200bword\u200b"]]"#@,
         forall|index: int|
-            index == 144 || index == 146 || index == 161 || index == 167 ||
-            index == 184 || index == 193 || index == 198 || index == 207 || index == 351 ||
-            index == 357 || index == 390
+            index == 144 || index == 153 || index == 158 || index == 167 || index == 311
             ==> #[trigger] projection()[index] == '\n',
 {
     reveal_strlit(host_projection!());
     reveal_strlit("0009 000A 000B 000C 000D 001C 001D 001E 001F 0020 0085 00A0 1680 2000 2001 2002 2003 2004 2005 2006 2007 2008 2009 200A 2028 2029 202F 205F 3000");
-    reveal_strlit("validate.delta");
-    reveal_strlit("40 64");
-    reveal_strlit("0123456789abcdef");
     reveal_strlit("01223333");
     reveal_strlit("1101");
     reveal_strlit("cfcfrrkk");
-    reveal_strlit("SOBCT");
-    reveal_strlit("SSSSSSSSSSSSSSSSOOOOOOOOBBBBCCT+");
     reveal_strlit(r#"[["  hello  ","hello"],["\t\n",""],["  hello world\n","hello world"],["\u001c\u200aword\u3000","word"],["\u200bword\u200b","\u200bword\u200b"]]"#);
     assert(projection().subrange(0, 144) =~= "0009 000A 000B 000C 000D 001C 001D 001E 001F 0020 0085 00A0 1680 2000 2001 2002 2003 2004 2005 2006 2007 2008 2009 200A 2028 2029 202F 205F 3000"@);
-    assert(projection().subrange(147, 161) =~= "validate.delta"@);
-    assert(projection().subrange(162, 167) =~= "40 64"@);
-    assert(projection().subrange(168, 184) =~= "0123456789abcdef"@);
-    assert(projection().subrange(185, 193) =~= "01223333"@);
-    assert(projection().subrange(194, 198) =~= "1101"@);
-    assert(projection().subrange(199, 207) =~= "cfcfrrkk"@);
-    assert(projection().subrange(352, 357) =~= "SOBCT"@);
-    assert(projection().subrange(358, 390) =~= "SSSSSSSSSSSSSSSSOOOOOOOOBBBBCCT+"@);
-    assert(projection().subrange(208, 351) =~= r#"[["  hello  ","hello"],["\t\n",""],["  hello world\n","hello world"],["\u001c\u200aword\u3000","word"],["\u200bword\u200b","\u200bword\u200b"]]"#@);
+    assert(projection().subrange(145, 153) =~= "01223333"@);
+    assert(projection().subrange(154, 158) =~= "1101"@);
+    assert(projection().subrange(159, 167) =~= "cfcfrrkk"@);
+    assert(projection().subrange(168, 311) =~= r#"[["  hello  ","hello"],["\t\n",""],["  hello world\n","hello world"],["\u001c\u200aword\u3000","word"],["\u200bword\u200b","\u200bword\u200b"]]"#@);
 }
 
 }
