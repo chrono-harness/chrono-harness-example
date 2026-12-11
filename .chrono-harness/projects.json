@@ -112,7 +112,7 @@
             "--manifest-path",
             ".chrono-harness/ci/archive-context/Cargo.toml",
             "--target-dir",
-            "{operation_state}/archive-target",
+            ".chrono-harness/state/archive-target",
             "--test",
             "contract"
           ]
