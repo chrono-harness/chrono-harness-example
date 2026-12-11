@@ -1148,6 +1148,12 @@
         "location": "/bin/bash",
         "presence": "present",
         "sha256": "d59c6f2312e551e9c46497329d435b6ec74fbc46e9155b84170f377127ed004e"
+      },
+      {
+        "id": "archive-cargo",
+        "location": ".chrono-harness/bin/cargo",
+        "presence": "present",
+        "sha256": "c512bff73c86143b557463f021d0c3d5b0490d97d65040ba59ea2b3427784758"
       }
     ]
   },
@@ -1753,6 +1759,20 @@
           "input:python-applications-xcode-app-contents-developer-library-frameworks-python3-framework-versions-3-9-lib-python3-9-weakref-py",
           "input:python-applications-xcode-app-contents-developer-usr-bin-python3"
         ]
+      },
+      {
+        "id": "check-archive-context",
+        "consumer": "script:harness",
+        "kind": "runtime-input",
+        "inputs": [
+          "tool:cargo",
+          "input:archive-cargo",
+          "environment:PATH",
+          "environment:HOME",
+          "environment:CARGO_HOME",
+          "environment:RUSTUP_HOME",
+          "environment:RUSTUP_TOOLCHAIN"
+        ]
       }
     ]
   },
@@ -1909,6 +1929,15 @@
         "--version"
       ],
       "expected_version": "Python 3.9.6"
+    },
+    {
+      "id": "cargo",
+      "program": ".chrono-harness/bin/cargo",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)"
     }
   ],
   "semantic_fields": [],

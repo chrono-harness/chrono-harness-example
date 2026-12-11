@@ -26,6 +26,7 @@ class InstallLocation(unittest.TestCase):
                 '#!/bin/sh\n'
                 'case "$1" in\n'
                 ' install) printf "%s" "$MISE_DATA_DIR" > "$INSTALL_CALLS";;\n'
+                ' exec) printf "%s/cargo\\n" "$MISE_DATA_DIR";;\n'
                 ' which) printf "%s/%s\\n" "$MISE_DATA_DIR" "$2";;\n'
                 ' *) exit 1;;\n'
                 'esac\n'
@@ -119,6 +120,7 @@ class InstallLocation(unittest.TestCase):
                 '#!/bin/sh\n'
                 'if [ "$1" = install ]; then shift; printf "%s " "$@" >> "$INSTALL_CALLS"; printf "\\n" >> "$INSTALL_CALLS"; '
                 'if [ -f mise.toml ]; then cat mise.toml > "$INSTALL_RECIPE"; fi; fi\n'
+                'if [ "$1" = exec ] && [ "$2 $3 $4 $5" = "-- rustup which cargo" ]; then printf "%s/cargo\\n" "$MISE_DATA_DIR"; fi\n'
                 'if [ "$1" = which ]; then printf "%s/%s\\n" "$MISE_DATA_DIR" "$2"; fi\n'
             )
             stub.chmod(0o755)

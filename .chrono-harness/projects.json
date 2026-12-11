@@ -105,11 +105,8 @@
         },
         "check-archive-context": {
           "operation": "archive.check-context",
-          "tool": "mise",
+          "tool": "cargo",
           "argv": [
-            "exec",
-            "--",
-            "cargo",
             "test",
             "--locked",
             "--manifest-path",

@@ -3346,6 +3346,16 @@
             "kind": "runtime-input",
             "from": "input:python-usr-lib-python3-dist-packages-zope-init-py",
             "to": "script:installer"
+          },
+          {
+            "kind": "runtime-input",
+            "from": "tool:cargo",
+            "to": "script:harness"
+          },
+          {
+            "kind": "runtime-input",
+            "from": "input:archive-cargo",
+            "to": "script:harness"
           }
         ]
       },
@@ -5816,6 +5826,16 @@
             "kind": "runtime-input",
             "from": "input:python-applications-xcode-app-contents-developer-usr-bin-python3",
             "to": "script:installer"
+          },
+          {
+            "kind": "runtime-input",
+            "from": "tool:cargo",
+            "to": "script:harness"
+          },
+          {
+            "kind": "runtime-input",
+            "from": "input:archive-cargo",
+            "to": "script:harness"
           }
         ]
       }

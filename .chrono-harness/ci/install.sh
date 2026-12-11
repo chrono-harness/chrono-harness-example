@@ -70,6 +70,7 @@ if [ "$hosted" = 1 ]; then
 fi
 fixed_executable() {
     case $1 in
+        cargo) printf '%s' "$archive_cargo" ;;
         chrono-pr) printf '%s' "${CHRONO_CI_PR_EXECUTABLE:-}" ;;
         chrono-ci) printf '%s' "${CHRONO_CI_EXECUTABLE:-}" ;;
         chrono-diagnostics) printf '%s' "${CHRONO_CI_DIAGNOSTICS_EXECUTABLE:-}" ;;
@@ -112,6 +113,8 @@ fi
 # The harness unit and the standalone business check compile the Verus root.
 if [ "$install_rust" = 1 ]; then
     "$mise" install rust
+    archive_cargo=$("$mise" exec -- rustup which cargo)
+    tools="$tools cargo"
 fi
 mise_tools() {
     (cd "$mise_dir" && "$mise" "$@")
