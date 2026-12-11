@@ -530,14 +530,21 @@
       "owner": "host",
       "surface": "product",
       "cost": "unmeasured",
-      "edges": []
-    },
-    {
-      "path": ".github/roadmap.cjs",
-      "owner": "host",
-      "surface": "product",
-      "cost": "unmeasured",
-      "edges": []
+      "edges": [
+        {
+          "kind": "test-execution",
+          "to": "test:harness"
+        }
+      ],
+      "verification": {
+        "role": "program",
+        "roots": [
+          {
+            "path": ".chrono-harness/ci/installer_storage.rs",
+            "operation": "verify.installer-storage"
+          }
+        ]
+      }
     },
     {
       "path": ".github/workflows/full-round.yml",
@@ -605,7 +612,16 @@
           "kind": "test-execution",
           "to": "test:harness"
         }
-      ]
+      ],
+      "verification": {
+        "role": "program",
+        "roots": [
+          {
+            "path": ".chrono-harness/ci/installer_storage.rs",
+            "operation": "verify.installer-storage"
+          }
+        ]
+      }
     },
     {
       "path": ".config/mise/conf.d/.gitignore",

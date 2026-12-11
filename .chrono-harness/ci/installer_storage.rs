@@ -54,7 +54,7 @@ macro_rules! adoption_examples {
 
 verus! {
 
-pub fn policy_inputs() -> [&'static str; 15] {
+pub fn policy_inputs() -> [&'static str; 17] {
     [
         host_projection!(),
         include_str!("install.sh"),
@@ -69,6 +69,8 @@ pub fn policy_inputs() -> [&'static str; 15] {
         adoption_projection!(),
         adoption_examples!(),
         include_str!("../../.github/verify-template.py"),
+        include_str!("../../.github/workflows/issue-roadmap.yml"),
+        include_str!("../install-tools.sh"),
         include_str!("../../.github/workflows/template-adoption.yml"),
         include_str!("../../.github/workflows/pr-adoption.yml"),
     ]

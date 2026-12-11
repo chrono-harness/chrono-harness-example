@@ -63,13 +63,6 @@ order_checksums() {
         macos-arm64) linux=$3; macos=$2 ;;
     esac
 }
-more_release_pages() {
-    case "$1" in
-        next) return 0 ;;
-        done) return 1 ;;
-        *) fail "Unexpected release page state: $1" ;;
-    esac
-}
 accept_checksum() {
     if [ "$1" = "$2" ]; then
         return 0
@@ -99,7 +92,7 @@ publish_selection() {
 }
 
 if [ "${CHRONO_TOOL_CHANNEL+x}" = x ]; then validate_override "$CHRONO_TOOL_CHANNEL"; fi
-select_platform "$(uname -s)-$(uname -m)" a993a03da1855439a31a1b61574968953cb5637c3c03ba27a04e51a87c6032a4 b54fe6d0d63ee7b9607866c3d063074a7d1b27f81289992f8a8bae2a6a2bd762
+select_platform "$(uname -s)-$(uname -m)" 2b45bf955ca252da1d16459410d1a3844719beeddfd310b5e5179e3c1e5a5ffe c9f82ac42e28ab1a8f785b5502baa8c52e31b8d17ac84bbcadc143b0f25f92ad
 verify() {
     if command -v sha256sum >/dev/null 2>&1; then digest=$(sha256sum < "$1")
     else digest=$(shasum -a 256 < "$1"); fi
@@ -177,36 +170,13 @@ resolve_dynamic() {
         downloads=$(mktemp -d "$temp_parent/chrono-install.XXXXXXXX")
         seed=$downloads/chrono-host-release
         curl --disable --proto '=https' --proto-redir '=https' --fail --silent --show-error --location \
-            "https://github.com/chrono-harness/chrono-harness-host-release/releases/download/v0.1.16-alpha.4/chrono-host-release-$asset?request=${downloads##*/}" -o "$seed"
+            "https://github.com/chrono-harness/chrono-harness-host-release/releases/download/v0.1.16-alpha.11/chrono-host-release-$asset?request=${downloads##*/}" -o "$seed"
         verify "$seed" "$seed_sha"
         chmod 700 "$seed"
     fi
     pages=$downloads/${repository#*/}
     if [ ! -d "$pages" ]; then
-        mkdir "$pages"
-        page=1
-        while :; do
-            set -- --disable --proto '=https' --fail --silent --show-error
-            auth=
-            if [ -n "${GITHUB_TOKEN:-}" ]; then
-                auth="Authorization: Bearer $GITHUB_TOKEN"
-                set -- "$@" -H @-
-            fi
-            # Fixed-width names preserve GitHub's order when the resolver receives the glob.
-            file=$(printf '%020d' "$page")
-            if curl "$@" -D "$pages/$file.headers" -o "$pages/$file.json" \
-                "https://api.github.com/repos/$repository/releases?per_page=100&page=$page" <<AUTH
-$auth
-AUTH
-            then :
-            else
-                fetch_status=$?
-                echo "Failed to read releases for $repository (page $page)." >&2
-                exit "$fetch_status"
-            fi
-            state=$("$seed" resolve-install-v1 --page-state "$pages/$file.headers")
-            if more_release_pages "$state"; then page=$((page + 1)); else break; fi
-        done
+        "$seed" resolve-install-v1 --download-pages "$repository" "$pages"
     fi
     "$seed" resolve-install-v1 --fresh-mise-tool "$command" "$repository" "$selector" \
         "$command-linux-x86_64" "$command-macos-aarch64" "$pages"/*.json >> "$manifest"
