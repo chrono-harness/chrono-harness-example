@@ -51,6 +51,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash .chrono-harness/ci/pr-adoption.sh
+      - name: Verify the installed contribution queue offline
+        run: mise exec -- chrono-pr verify-contribution-queue "$(mise which chrono-pr)"
   stable:
     if: github.event_name == 'push' || github.event_name == 'pull_request'
     name: Stable component / ${{ matrix.runner }}
