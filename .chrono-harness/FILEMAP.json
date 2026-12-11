@@ -533,13 +533,6 @@
       "edges": []
     },
     {
-      "path": ".github/roadmap.cjs",
-      "owner": "host",
-      "surface": "product",
-      "cost": "unmeasured",
-      "edges": []
-    },
-    {
       "path": ".github/workflows/full-round.yml",
       "owner": "host",
       "surface": "product",

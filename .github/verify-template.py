@@ -65,7 +65,6 @@ def verify(rendered):
     for path in [".chrono-harness/install-tools.sh", ".config/mise/conf.d/.gitignore",
                  ".config/mise/conf.d/selected-chrono-harness.toml",
                  ".github/dependabot.yml", ".github/workflows/dependabot-auto-merge.yml",
-                 ".github/roadmap.cjs",
                  ".github/PULL_REQUEST_TEMPLATE.md", ".github/ISSUE_TEMPLATE/bug.yml",
                  ".github/ISSUE_TEMPLATE/documentation.yml", ".github/ISSUE_TEMPLATE/enhancement.yml",
                  ".github/ISSUE_TEMPLATE/question.yml", "docs/licenses/methodology-attribution.md", "docs/licenses/trureturing-Apache-2.0.txt"]:
