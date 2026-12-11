@@ -102,6 +102,23 @@
             "version": "0.2026.04.24.f8e1704",
             "commit": "f8e17045c4ac17a02e566b8997070f2eecc255be"
           }
+        },
+        "check-archive-context": {
+          "operation": "archive.check-context",
+          "tool": "mise",
+          "argv": [
+            "exec",
+            "--",
+            "cargo",
+            "test",
+            "--locked",
+            "--manifest-path",
+            ".chrono-harness/ci/archive-context/Cargo.toml",
+            "--target-dir",
+            "{operation_state}/archive-target",
+            "--test",
+            "contract"
+          ]
         }
       },
       "language": "python"

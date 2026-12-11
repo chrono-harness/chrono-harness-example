@@ -1,18 +1,11 @@
 """Exercise the installer without downloading any tools."""
-import contextlib
-import hashlib
-import io
-from itertools import product
 import json
 import os
 from pathlib import Path
-import runpy
 import shutil
 import subprocess
-import sys
 import tempfile
 import unittest
-from unittest.mock import patch
 
 from host_decisions import projection, require
 
@@ -237,53 +230,6 @@ class InstallLocation(unittest.TestCase):
             self.assertEqual(result.returncode, 1, result.stderr)
             self.assertEqual(link.read_text(), "existing file")
             self.assertIn("http:verus", installed_commands()[0])
-
-
-class ContextArchive(unittest.TestCase):
-    def test_archive_keeps_original_and_rejects_in_field_order(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            output = root / "workflow-output"
-            original = Path.cwd()
-            base, candidate = "a" * 40, "b" * 64
-            context = {"schema_version": 2, "operation": "validate.delta", "base": base,
-                       "candidate": candidate, "dev_tip": base}
-            archive = INSTALLER.with_name("archive-context.py")
-
-            def archive_context(raw, stream):
-                with patch.dict(os.environ, FULL_CONTEXT=raw, GITHUB_OUTPUT=str(output)):
-                    with contextlib.redirect_stdout(stream):
-                        runpy.run_path(str(archive))
-
-            with patch.object(sys, "path", [str(archive.parent), *sys.path]):
-                try:
-                    os.chdir(root)
-                    expected = runpy.run_path(str(archive.with_name(
-                        "host_decisions.py")))["CONTEXT_EXPECTED"]
-                    errors = {"S": "expected full check context", "O": "expected full check context",
-                              "B": "invalid fixed base", "C": "invalid fixed candidate",
-                              "T": "the development tip differs"}
-                    invalid = (1, "other", base.upper(), "b" * 41, "other")
-                    for flags, first_failure in zip(product((False, True), repeat=5), expected):
-                        if first_failure == "+":
-                            continue
-                        supplied = {field: value if good else bad
-                                    for (field, value), good, bad in
-                                    zip(context.items(), flags, invalid)}
-                        with self.subTest(supplied=supplied):
-                            with self.assertRaisesRegex(ValueError, errors[first_failure]):
-                                archive_context(json.dumps(supplied), io.StringIO())
-                            self.assertFalse(Path("context.json").exists())
-                            self.assertFalse(output.exists())
-                    raw = json.dumps(context, indent=2) + "\n"
-                    stream = io.StringIO()
-                    archive_context(raw, stream)
-                    self.assertEqual(Path("context.json").read_bytes(), raw.encode())
-                    self.assertEqual(output.read_text(), f"name=full-round-{candidate}-{base}\n")
-                    digest = hashlib.sha256(raw.encode()).hexdigest()
-                    self.assertEqual(stream.getvalue(), f"Context SHA-256 {digest}\n")
-                finally:
-                    os.chdir(original)
 
 
 class Adoption(unittest.TestCase):

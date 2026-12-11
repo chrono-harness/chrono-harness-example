@@ -16,11 +16,8 @@ def projection(name):
     return SOURCE.read_text(encoding="utf-8").split(start, 1)[1].split('"#', 1)[0]
 
 
-(WHITESPACE, SCHEMA, OPERATION, OID_LENGTHS, OID_DIGITS, STORAGE, RUST, LINKS,
- BUSINESS_CASES, CONTEXT_ORDER, CONTEXT_EXPECTED) = projection("host_projection").splitlines()
+WHITESPACE, STORAGE, RUST, LINKS, BUSINESS_CASES = projection("host_projection").splitlines()
 TRIM_CHARS = "".join(chr(int(code, 16)) for code in WHITESPACE.split())
-OID_LENGTHS = frozenset(map(int, OID_LENGTHS.split()))
-OID_DIGITS = frozenset(OID_DIGITS)
 BUSINESS_CASES = json.loads(BUSINESS_CASES)
 
 
@@ -47,30 +44,6 @@ def storage():
                   file=sys.stderr)
             raise SystemExit(2)
     return data
-
-
-def valid_oid(oid):
-    if not isinstance(oid, str):
-        raise TypeError("expected string or bytes-like object")
-    return len(oid) in OID_LENGTHS and OID_DIGITS.issuperset(oid)
-
-
-def full_context(raw):
-    context = json.loads(raw)
-    schema_error = "expected full check context schema 2"
-    checks = {
-        "S": (lambda: context["schema_version"] == int(SCHEMA), schema_error),
-        "O": (lambda: context["operation"] == OPERATION, schema_error),
-        "B": (lambda: valid_oid(context["base"]), "invalid fixed base"),
-        "C": (lambda: valid_oid(context["candidate"]), "invalid fixed candidate"),
-        "T": (lambda: context["base"] == context["dev_tip"],
-              "the development tip differs from the base"),
-    }
-    for step in CONTEXT_ORDER:
-        observes_valid, error = checks[step]
-        if not observes_valid():
-            raise ValueError(error)
-    return context
 
 
 @cache
