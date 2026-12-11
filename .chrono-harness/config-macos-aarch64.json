@@ -1164,7 +1164,8 @@
           "tool": "verus",
           "toolchain": "1.95.0-aarch64-apple-darwin",
           "target": "aarch64-apple-darwin"
-        }
+        },
+        "length": 412504
       }
     ]
   },
