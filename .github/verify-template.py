@@ -62,7 +62,8 @@ def verify(rendered):
     host_guide = os.readlink(host / "AGENTS.md")
     require_adoption("guide-pair", rendered_guide, error, host_guide)
     require_adoption("guide", host_guide, error)
-    for path in [".chrono-harness/install-tools.sh", ".config/mise/conf.d/.gitignore",
+    for path in [".chrono-harness/install-tools.sh", ".chrono-harness/installer/mise.toml",
+                 ".chrono-harness/installer/request.json", ".config/mise/conf.d/.gitignore",
                  ".config/mise/conf.d/selected-chrono-harness.toml",
                  ".github/dependabot.yml", ".github/workflows/dependabot-auto-merge.yml",
                  ".github/PULL_REQUEST_TEMPLATE.md", ".github/ISSUE_TEMPLATE/bug.yml",
