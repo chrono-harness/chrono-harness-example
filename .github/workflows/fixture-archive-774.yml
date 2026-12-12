@@ -30,6 +30,9 @@ jobs:
           mkdir -p "$folder" "$RUNNER_TEMP/result"
           cp "$RUNNER_TEMP/archive-target/release/libarchive_context_host.$extension" "$folder/archive_context_host.abi3.so"
           cp "$folder/archive_context_host.abi3.so" "$RUNNER_TEMP/result/"
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.14'
       - name: Compare the public command to its fixed original
         shell: bash
         run: |
@@ -41,6 +44,7 @@ jobs:
           done
           ln -s "$PWD" "$area/example-archive"
           /usr/bin/python3 fixture/774/observe.py "$area"
+          python3.14 fixture/774/observe.py "$area"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
