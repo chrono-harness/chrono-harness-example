@@ -1,6 +1,11 @@
 //! Host policies for the standalone example, template adoption and archive context.
 use vstd::prelude::*;
 
+#[path = "../../.github/template-verifier/src/policy.rs"]
+mod template_verifier_policy;
+#[path = "../../.github/template-verifier/src/driver.rs"]
+mod template_verifier_driver;
+
 #[path = "archive-context/src/policy.rs"]
 mod archive_policy;
 #[path = "archive-context/src/driver.rs"]
@@ -50,7 +55,7 @@ macro_rules! adoption_examples {
 
 verus! {
 
-pub fn policy_inputs() -> [&'static str; 23] {
+pub fn policy_inputs() -> [&'static str; 27] {
     [
         host_projection!(),
         include_str!("install.sh"),
@@ -69,6 +74,10 @@ pub fn policy_inputs() -> [&'static str; 23] {
         adoption_projection!(),
         adoption_examples!(),
         include_str!("../../.github/verify-template.py"),
+        include_str!("../../.github/template-verifier/src/lib.rs"),
+        include_str!("../../.github/template-verifier/src/render.rs"),
+        include_str!("../../.github/template-verifier/src/diagnostics.rs"),
+        include_str!("../../.github/template-verifier/build.rs"),
         include_str!("../../.github/roadmap.cjs"),
         include_str!("../../.github/workflows/issue-roadmap.yml"),
         include_str!("../install-tools.sh"),
