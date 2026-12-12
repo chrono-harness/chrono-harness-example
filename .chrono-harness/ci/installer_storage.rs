@@ -3,6 +3,8 @@ use vstd::prelude::*;
 
 #[path = "archive-context/src/policy.rs"]
 mod archive_policy;
+#[path = "archive-context/src/driver.rs"]
+mod archive_driver;
 
 // The Python example reads its whitespace and example inputs from these rows.
 macro_rules! host_projection {
@@ -48,13 +50,17 @@ macro_rules! adoption_examples {
 
 verus! {
 
-pub fn policy_inputs() -> [&'static str; 19] {
+pub fn policy_inputs() -> [&'static str; 23] {
     [
         host_projection!(),
         include_str!("install.sh"),
         include_str!("host_decisions.py"),
         include_str!("check-install-location.py"),
         include_str!("archive-context/src/main.rs"),
+        include_str!("archive-context.py"),
+        include_str!("archive-context/build.rs"),
+        include_str!("archive-context/src/lib.rs"),
+        include_str!("archive-context/src/python_trace.rs"),
         include_str!("archive-context/tests/contract.rs"),
         include_str!("../../.github/workflows/full-round.yml"),
         include_str!("../../message.py"),
