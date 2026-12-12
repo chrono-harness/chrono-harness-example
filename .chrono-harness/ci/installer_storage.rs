@@ -64,7 +64,7 @@ macro_rules! adoption_examples {
 
 verus! {
 
-pub fn policy_inputs() -> [&'static str; 33] {
+pub fn policy_inputs() -> [&'static str; 37] {
     [
         host_projection!(),
         include_str!("install.sh"),
