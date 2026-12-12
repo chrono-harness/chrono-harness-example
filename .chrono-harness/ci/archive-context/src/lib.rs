@@ -10,7 +10,6 @@ use pyo3::exceptions::{PyTypeError, PyValueError};
 use pyo3::prelude::*;
 use pyo3::types::{PyBytes, PyDict, PyString};
 use python_trace::{ArchiveFailure, Site};
-use sha2::{Digest, Sha256};
 use std::path::Path;
 
 type ResultAt<T> = Result<T, ArchiveFailure>;
@@ -109,10 +108,10 @@ impl Archive for PythonArchive<'_> {
             }
             Stage::PublishName => self.publish_name(),
             Stage::PrintDigest => {
-                let digest = Sha256::digest(self.raw.as_bytes());
+                let digest = policy::context_sha256(self.raw.as_bytes());
                 py.import("builtins")
                     .and_then(|m| {
-                        m.call_method1("print", ("Context SHA-256", format!("{digest:x}")))
+                        m.call_method1("print", ("Context SHA-256", digest))
                     })
                     .at(Site::PrintDigest)?;
                 Ok(())
@@ -198,7 +197,7 @@ fn preserve(py: Python<'_>) -> ResultAt<()> {
         .and_then(|json| json.call_method1("loads", (&raw,)))
         .at(Site::Decode)?;
     let raw = raw
-        .downcast_into::<PyBytes>()
+        .cast_into::<PyBytes>()
         .expect("str.encode returns bytes");
     driver::run_archive(&mut PythonArchive {
         py,

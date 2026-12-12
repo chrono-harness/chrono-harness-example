@@ -55,7 +55,7 @@ impl<'py> Host<'py> {
             .get("subprocess")?
             .call_method("check_output", (git,), Some(&kwargs))?
             .call_method0("split")?;
-        let tokens = output.downcast::<PyList>()?;
+        let tokens = output.cast::<PyList>()?;
         if tokens.len() != 2 {
             let message = if tokens.len() < 2 {
                 format!(

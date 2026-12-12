@@ -21,19 +21,19 @@ pub trait Adoption {
     spec fn observations(&self) -> Seq<(Stage, int)>;
 
     fn attempt(&mut self, stage: Stage) -> (outcome: Result<(), u8>)
-        ensures self.observations()
+        ensures final(self).observations()
             == old(self).observations().push((stage, observed_code(outcome)));
 }
 
 pub fn run_checks<A: Adoption>(host: &mut A) -> (outcome: Result<(), u8>)
     ensures
-        1 <= host.observations().len() - old(host).observations().len() <= 8,
-        forall|i: int| 0 <= i < host.observations().len() - old(host).observations().len()
-            ==> (#[trigger] host.observations()[old(host).observations().len() + i]).0 == order()[i],
-        forall|i: int| 0 <= i < host.observations().len() - old(host).observations().len() - 1
-            ==> (#[trigger] host.observations()[old(host).observations().len() + i]).1 == -1,
-        host.observations().last().1 == observed_code(outcome),
-        outcome.is_ok() ==> host.observations().len() == old(host).observations().len() + 8,
+        1 <= final(host).observations().len() - old(host).observations().len() <= 8,
+        forall|i: int| 0 <= i < final(host).observations().len() - old(host).observations().len()
+            ==> (#[trigger] final(host).observations()[old(host).observations().len() + i]).0 == order()[i],
+        forall|i: int| 0 <= i < final(host).observations().len() - old(host).observations().len() - 1
+            ==> (#[trigger] final(host).observations()[old(host).observations().len() + i]).1 == -1,
+        final(host).observations().last().1 == observed_code(outcome),
+        outcome.is_ok() ==> final(host).observations().len() == old(host).observations().len() + 8,
 {
     let stages = [Stage::Release, Stage::Candidate, Stage::Reminders, Stage::Pull, Stage::Stale,
                   Stage::Database, Stage::PushRun, Stage::PullRun];
