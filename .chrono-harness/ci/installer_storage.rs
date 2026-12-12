@@ -3,6 +3,8 @@ use vstd::prelude::*;
 
 #[path = "host-policy/src/decision.rs"]
 mod host_predicate;
+#[path = "install-check/src/order.rs"]
+mod install_check_order;
 
 #[path = "archive-context/src/policy.rs"]
 mod archive_policy;
@@ -53,7 +55,7 @@ macro_rules! adoption_examples {
 
 verus! {
 
-pub fn policy_inputs() -> [&'static str; 25] {
+pub fn policy_inputs() -> [&'static str; 29] {
     [
         host_projection!(),
         include_str!("install.sh"),
@@ -61,6 +63,10 @@ pub fn policy_inputs() -> [&'static str; 25] {
         include_str!("host-policy/src/lib.rs"),
         include_str!("host-policy/build.rs"),
         include_str!("check-install-location.py"),
+        include_str!("install-check/src/lib.rs"),
+        include_str!("install-check/src/scope.rs"),
+        include_str!("install-check/src/command.rs"),
+        include_str!("install-check/build.rs"),
         include_str!("archive-context/src/main.rs"),
         include_str!("archive-context.py"),
         include_str!("archive-context/build.rs"),
