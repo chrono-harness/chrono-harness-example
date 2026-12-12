@@ -27,7 +27,7 @@ runs:
     - id: distribution
       uses: chrono-harness/chrono-harness-distribution@7a35a9c7286b84ca2ae5622c1e996d94e2a3b23b
     - id: runner
-      uses: chrono-harness/chrono-harness-runner@ca7b2881070b58c340aca6c7fd6575d0ddbcaf5d
+      uses: chrono-harness/chrono-harness-runner@4bf6bf7edbba00b85014ccf2b3bd9cf4c1d431f6
     - id: worktree
       uses: chrono-harness/chrono-harness-worktree@6196529be12740d1e2fc6c3ed2ae3f4b5d0ca55f
     - id: judge-ci
