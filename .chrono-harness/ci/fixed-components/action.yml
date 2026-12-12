@@ -39,7 +39,7 @@ runs:
     - id: judge-registration
       uses: chrono-harness/chrono-harness-judge-registration@72fd5d590486e5092f461a4b55d04a0c96f82d95
     - id: judge-routes
-      uses: chrono-harness/chrono-harness-judge-routes@af75afb7e3b3e0463ba46949db169e6108ad3049
+      uses: chrono-harness/chrono-harness-judge-routes@0135512d165d05066f18c664adb8c241ff452f43
     - shell: bash
       env:
         PR_EXECUTABLE: ${{ steps.pr-client.outputs.executable }}
