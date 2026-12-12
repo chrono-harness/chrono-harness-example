@@ -1,0 +1,52 @@
+name: Build and compare the original archive command
+on:
+  push:
+    branches: [fixture/774-original-archive]
+permissions:
+  contents: read
+jobs:
+  archive:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Build the locked ABI3 extension for this runner
+        shell: bash
+        run: |
+          rustup toolchain install 1.95.0 --profile minimal --no-self-update
+          cargo +1.95.0 build --release --locked --features python --lib --manifest-path .chrono-harness/ci/archive-context/Cargo.toml --target-dir "$RUNNER_TEMP/archive-target"
+          case "$RUNNER_OS" in
+            Linux)  platform=linux; extension=so ;;
+            macOS)  platform=darwin; extension=dylib ;;
+          esac
+          folder=".chrono-harness/ci/archive-context/python/$platform"
+          mkdir -p "$folder" "$RUNNER_TEMP/result"
+          cp "$RUNNER_TEMP/archive-target/release/libarchive_context_host.$extension" "$folder/archive_context_host.abi3.so"
+          cp "$folder/archive_context_host.abi3.so" "$RUNNER_TEMP/result/"
+      - name: Compare the public command to its fixed original
+        shell: bash
+        run: |
+          area="$RUNNER_TEMP/comparison"
+          ref=5330b86676cfe27fac00258224311d502d9fb6a3
+          mkdir -p "$area/archive-baseline/.chrono-harness/ci"
+          for file in archive-context.py host_decisions.py installer_storage.rs; do
+            git show "$ref:.chrono-harness/ci/$file" > "$area/archive-baseline/.chrono-harness/ci/$file"
+          done
+          ln -s "$PWD" "$area/example-archive"
+          /usr/bin/python3 fixture/774/observe.py "$area"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: archive-${{ matrix.os }}
+          path: |
+            ${{ runner.temp }}/result/archive_context_host.abi3.so
+            ${{ runner.temp }}/comparison/archive-public-boundaries-*.json
+          if-no-files-found: error
+          retention-days: 1
