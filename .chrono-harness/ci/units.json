@@ -113,6 +113,7 @@
       "harness": ".chrono-harness/state/harness/full-context.json"
     },
     "worktree_origin": {
+      "source": "github-branch-publication",
       "retained_inputs": ".chrono-harness/state/inputs/retained.json",
       "baseline_tool_recipe": ".config/mise/conf.d/chrono-harness.toml"
     }
