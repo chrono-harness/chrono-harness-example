@@ -95,14 +95,14 @@ jobs:
         run: |
           '/bin/sh' '.chrono-harness/ci/install.sh'
       - name: Download measured example baseline inputs
-        if: ${{ fromJSON(needs.detect.outputs.detection).base == 'be3cc17b6d7ba32fc15f0d6554e40d829b80291f' }}
+        if: ${{ fromJSON(needs.detect.outputs.detection).base == '4af44aae077b48763853406269cae1ac98119f93' }}
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          artifact-ids: 16610120735
+          artifact-ids: 16610625435
           merge-multiple: true
-          run-id: 48957390569
+          run-id: 48958809762
           github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/chrono-baseline-16610120735
+          path: ${{ runner.temp }}/chrono-baseline-16610625435
           digest-mismatch: error
       - name: Canonical harness check
         shell: bash
@@ -149,14 +149,14 @@ jobs:
         run: |
           '/bin/sh' '.chrono-harness/ci/install.sh' '--with-rust'
       - name: Download measured harness baseline inputs
-        if: ${{ fromJSON(needs.detect.outputs.detection).base == 'be3cc17b6d7ba32fc15f0d6554e40d829b80291f' }}
+        if: ${{ fromJSON(needs.detect.outputs.detection).base == '4af44aae077b48763853406269cae1ac98119f93' }}
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          artifact-ids: 16610020973
+          artifact-ids: 16610248320
           merge-multiple: true
-          run-id: 48957390569
+          run-id: 48958809762
           github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/chrono-baseline-16610020973
+          path: ${{ runner.temp }}/chrono-baseline-16610248320
           digest-mismatch: error
       - name: Canonical harness check
         shell: bash
