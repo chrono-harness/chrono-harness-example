@@ -108,27 +108,20 @@ jobs:
           fetch-depth: 2
           path: landed
           persist-credentials: false
+      - name: Install the verified landing checkout
+        if: steps.merge.outputs.sha != ''
+        id: checkout-tool
+        uses: chrono-harness/chrono-harness-host-release@c603b7e13b1e68783812dbf737283adb542428b3
       - name: Read the action changed in this merge
         if: steps.merge.outputs.sha != ''
         id: pin
         working-directory: landed
         env:
-          EXPECTED_MERGE: ${{ steps.merge.outputs.sha }}
-          EXPECTED_BASE: ${{ steps.merge.outputs.base }}
+          LANDING_CHECKOUT: ${{ steps.checkout-tool.outputs.executable }}
+          CANDIDATE: ${{ steps.merge.outputs.sha }}
+          BASE: ${{ steps.merge.outputs.base }}
         run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$EXPECTED_MERGE"
-          test "$(git rev-parse HEAD^1)" = "$EXPECTED_BASE"
-          workflow=.github/workflows/pr-adoption.yml
-          read_action() {
-            git show "$1:$workflow" | sed -nE 's/^[[:space:]]*uses: chrono-harness\/chrono-harness-pr@([0-9a-f]{40})[[:space:]]*$/\1/p'
-          }
-          previous=$(read_action HEAD^1)
-          selected=$(read_action HEAD)
-          if [[ -n "$selected" && "$selected" != "$previous" ]]; then
-            [[ "$selected" =~ ^[0-9a-f]{40}$ ]]
-            printf 'sha=%s\naction=%s\n' "$EXPECTED_MERGE" "$selected" >> "$GITHUB_OUTPUT"
-          fi
+          "$LANDING_CHECKOUT" checkout-dependency-landing --pin .github/workflows/pr-adoption.yml chrono-harness/chrono-harness-pr
   stable-landing:
     name: Landed stable component / ${{ matrix.runner }}
     needs: landed
@@ -157,12 +150,16 @@ jobs:
       - name: Install the action from the merged workflow
         id: component
         uses: ./.component-action
+      - name: Install the verified landing checkout
+        id: checkout-tool
+        uses: chrono-harness/chrono-harness-host-release@c603b7e13b1e68783812dbf737283adb542428b3
       - name: Read actual runs from the landed component commit
         env:
           GH_TOKEN: ${{ github.token }}
-          ADOPTED_SHA: ${{ needs.landed.outputs.sha }}
+          LANDING_CHECKOUT: ${{ steps.checkout-tool.outputs.executable }}
+          CANDIDATE: ${{ needs.landed.outputs.sha }}
           RECIPE: ${{ steps.component.outputs.pin }}
           BINARY: ${{ steps.component.outputs.executable }}
         run: |
-          test "$(git rev-parse HEAD)" = "$ADOPTED_SHA"
-          GITHUB_SHA="$ADOPTED_SHA" bash .chrono-harness/ci/pr-adoption.sh "$RECIPE" "$BINARY"
+          "$LANDING_CHECKOUT" checkout-dependency-landing --head
+          GITHUB_SHA="$CANDIDATE" bash .chrono-harness/ci/pr-adoption.sh "$RECIPE" "$BINARY"
