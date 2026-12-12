@@ -18,19 +18,19 @@ pub trait Archive {
     spec fn observations(&self) -> Seq<(Stage, bool)>;
 
     fn attempt(&mut self, stage: Stage) -> (outcome: Result<(), Self::Error>)
-        ensures self.observations()
+        ensures final(self).observations()
             == old(self).observations().push((stage, outcome.is_ok()));
 }
 
 pub fn run_archive<A: Archive>(host: &mut A) -> (outcome: Result<(), A::Error>)
     ensures
-        1 <= host.observations().len() - old(host).observations().len() <= 8,
-        forall|i: int| 0 <= i < host.observations().len() - old(host).observations().len()
-            ==> (#[trigger] host.observations()[old(host).observations().len() + i]).0 == order()[i],
-        forall|i: int| 0 <= i < host.observations().len() - old(host).observations().len() - 1
-            ==> (#[trigger] host.observations()[old(host).observations().len() + i]).1,
-        host.observations().last().1 == outcome.is_ok(),
-        outcome.is_ok() ==> host.observations().len() == old(host).observations().len() + 8,
+        1 <= final(host).observations().len() - old(host).observations().len() <= 8,
+        forall|i: int| 0 <= i < final(host).observations().len() - old(host).observations().len()
+            ==> (#[trigger] final(host).observations()[old(host).observations().len() + i]).0 == order()[i],
+        forall|i: int| 0 <= i < final(host).observations().len() - old(host).observations().len() - 1
+            ==> (#[trigger] final(host).observations()[old(host).observations().len() + i]).1,
+        final(host).observations().last().1 == outcome.is_ok(),
+        outcome.is_ok() ==> final(host).observations().len() == old(host).observations().len() + 8,
 {
     let stages = [Stage::Schema, Stage::Operation, Stage::Base, Stage::Candidate, Stage::Tip,
                   Stage::WriteContext, Stage::PublishName, Stage::PrintDigest];

@@ -1881,6 +1881,7 @@
     }
   ],
   "project_edges": [
+    {"from": "environment:RUNNER_TEMP", "kind": "runtime-input", "to": "operation:prepare.check.ci"},
     {
       "kind": "test-execution",
       "from": "script:message",

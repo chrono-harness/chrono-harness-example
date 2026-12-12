@@ -1,7 +1,6 @@
 mod policy;
 
 use serde_json::value::RawValue;
-use sha2::{Digest, Sha256};
 use std::borrow::Cow;
 use std::collections::BTreeMap;
 use std::env;
@@ -124,7 +123,7 @@ fn archive(
         .open(output()?)
         .map_err(|e| e.to_string())?;
     writeln!(file, "name=full-round-{candidate}-{base}").map_err(|e| e.to_string())?;
-    writeln!(log, "Context SHA-256 {:x}", Sha256::digest(raw.as_bytes())).map_err(|e| e.to_string())
+    writeln!(log, "Context SHA-256 {}", policy::context_sha256(raw.as_bytes())).map_err(|e| e.to_string())
 }
 
 fn main() -> std::process::ExitCode {

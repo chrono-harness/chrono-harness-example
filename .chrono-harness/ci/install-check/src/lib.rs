@@ -255,7 +255,7 @@ fn adoption(
     let examples = py
         .import("json")?
         .call_method1("loads", (projection.call1(("adoption_examples",))?,))?;
-    for row in examples.downcast::<PyList>()? {
+    for row in examples.cast::<PyList>()? {
         let rule = row.get_item(0)?;
         let value = row.get_item(1)?;
         let expected = row.get_item(2)?.is_truthy()?;

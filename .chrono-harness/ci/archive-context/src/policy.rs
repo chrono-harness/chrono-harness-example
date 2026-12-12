@@ -1,5 +1,17 @@
 use vstd::prelude::*;
 
+#[cfg(not(verus_keep_ghost))]
+pub(crate) fn context_sha256(raw: &[u8]) -> String {
+    use sha2::{Digest, Sha256};
+    use std::fmt::Write;
+
+    let mut hex = String::with_capacity(64);
+    for byte in Sha256::digest(raw) {
+        write!(hex, "{byte:02x}").expect("writing to a String succeeds");
+    }
+    hex
+}
+
 verus! {
 pub fn valid_oid(bytes: &[u8]) -> (accepted: bool)
     ensures accepted == ((bytes.len() == 40 || bytes.len() == 64)

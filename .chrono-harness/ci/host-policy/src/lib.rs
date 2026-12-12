@@ -28,7 +28,7 @@ fn projection<'py>(
 #[pyfunction]
 fn host_values<'py>(py: Python<'py>, raw: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>> {
     let split = raw.call_method0("splitlines")?;
-    let rows = split.downcast::<PyList>()?;
+    let rows = split.cast::<PyList>()?;
     if rows.len() != 2 {
         let message = if rows.len() < 2 {
             format!(
@@ -72,7 +72,7 @@ fn predicate(instruction: &Bound<'_, PyAny>) -> PyResult<Predicate> {
     if instruction.is_exact_instance_of::<PyString>() {
         let encoded = instruction
             .call_method1("encode", ("utf-8", "surrogatepass"))?
-            .downcast_into::<PyBytes>()?;
+            .cast_into::<PyBytes>()?;
         return Ok(decision::predicate(encoded.as_bytes()));
     }
     // Public rules() returns a cached, mutable dict. Preserve Python comparison

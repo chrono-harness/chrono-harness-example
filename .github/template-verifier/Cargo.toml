@@ -9,8 +9,8 @@ name = "template_verifier"
 crate-type = ["cdylib"]
 
 [dependencies]
-pyo3 = { version = "=0.25.1", features = ["extension-module","abi3-py39"] }
-vstd = "=0.0.0-2026-04-20-1748"
+pyo3 = { version = "=0.30.1", features = ["extension-module","abi3-py39"] }
+vstd = "=0.0.0-2026-12-06-0432"
 
 [build-dependencies]
-pyo3-build-config = "=0.25.1"
+pyo3-build-config = "=0.30.1"

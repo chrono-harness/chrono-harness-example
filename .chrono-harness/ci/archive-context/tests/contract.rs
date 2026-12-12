@@ -59,7 +59,6 @@ fn all_validation_outcomes_keep_the_first_error_and_prior_files() {
 
 #[test]
 fn preserves_unicode_bom_whitespace_and_original_digest() {
-    use sha2::{Digest, Sha256};
     let dir = tempfile::tempdir().unwrap();
     let base = "1".repeat(64);
     let candidate = "2".repeat(40);
@@ -75,7 +74,7 @@ fn preserves_unicode_bom_whitespace_and_original_digest() {
     );
     assert_eq!(
         String::from_utf8(result.stdout).unwrap(),
-        format!("Context SHA-256 {:x}\n", Sha256::digest(raw.as_bytes()))
+        "Context SHA-256 5abf2a31dbd9bf4a9e27a52552baa244d3add9f76103ba05a6c841a520f32521\n"
     );
     let again = invoke(dir.path(), &raw, None);
     assert_eq!(again.status.code(), Some(1));
