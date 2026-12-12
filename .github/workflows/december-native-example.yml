@@ -1,0 +1,74 @@
+name: Build the Example host checks with the December toolchain
+on:
+  push:
+    branches: [fixture/167-native-example]
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            python_platform: darwin
+            executable_platform: macos-aarch64
+            library: dylib
+          - os: ubuntu-24.04
+            python_platform: linux
+            executable_platform: linux-x86_64
+            library: so
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.14'
+      - name: Build and import each shipped extension
+        shell: bash
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/example-build
+          PLATFORM: ${{ matrix.python_platform }}
+          EXEC_PLATFORM: ${{ matrix.executable_platform }}
+          LIBRARY: ${{ matrix.library }}
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.100.1 --profile minimal --no-self-update
+          for crate in .chrono-harness/ci/archive-context .chrono-harness/ci/install-check .chrono-harness/ci/host-policy .github/template-verifier; do
+            dll= flags=()
+            case "$crate" in
+              */archive-context) dll=archive_context_host; out="$crate/python/$PLATFORM"; flags=(--features python);;
+              */install-check) dll=install_check; out="$crate/$PLATFORM";;
+              */host-policy) dll=host_policy; out="$crate/$PLATFORM";;
+              */template-verifier) dll=template_verifier; out="$crate/$PLATFORM";;
+            esac
+            cargo +1.100.1 build --locked --release --manifest-path "$crate/Cargo.toml" --lib "${flags[@]}"
+            mkdir -p "result/$out"
+            cp "$CARGO_TARGET_DIR/release/lib$dll.$LIBRARY" "result/$out/$dll.abi3.so"
+            PYTHONPATH="result/$out" python3 -c 'import importlib,sys; importlib.import_module(sys.argv[1])' "$dll"
+            PYTHONPATH="result/$out" /usr/bin/python3 -c 'import importlib,sys; importlib.import_module(sys.argv[1])' "$dll"
+          done
+          cargo +1.100.1 build --release --locked --manifest-path .chrono-harness/ci/install-check/Cargo.toml --bin installer-test-command
+          cp "$CARGO_TARGET_DIR/release/installer-test-command" "result/.chrono-harness/ci/install-check/$PLATFORM/"
+          crate=.chrono-harness/ci/pr-adoption
+          if [ "$PLATFORM" = linux ]; then
+            rustup target add --toolchain 1.100.1 x86_64-unknown-linux-musl
+            CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER=rust-lld cargo +1.100.1 build --release --locked --manifest-path "$crate/Cargo.toml" --bin example-pr-adoption --target x86_64-unknown-linux-musl
+            binary="$CARGO_TARGET_DIR/x86_64-unknown-linux-musl/release/example-pr-adoption"
+          else
+            cargo +1.100.1 build --release --locked --manifest-path "$crate/Cargo.toml" --bin example-pr-adoption
+            binary="$CARGO_TARGET_DIR/release/example-pr-adoption"
+          fi
+          mkdir -p "result/$crate/$EXEC_PLATFORM"
+          cp "$binary" "result/$crate/$EXEC_PLATFORM/example-pr-adoption"
+          cargo +1.100.1 test --release --locked --manifest-path "$crate/Cargo.toml"
+          cargo +1.100.1 test --release --locked --manifest-path .chrono-harness/ci/archive-context/Cargo.toml
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: example-native-${{ matrix.python_platform }}
+          path: result/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 2
