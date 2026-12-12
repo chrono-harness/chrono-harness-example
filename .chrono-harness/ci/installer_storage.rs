@@ -10,6 +10,11 @@ mod host_predicate;
 #[path = "install-check/src/order.rs"]
 mod install_check_order;
 
+#[path = "pr-adoption/src/policy.rs"]
+mod pr_adoption_policy;
+#[path = "pr-adoption/src/driver.rs"]
+mod pr_adoption_driver;
+
 #[path = "archive-context/src/policy.rs"]
 mod archive_policy;
 #[path = "archive-context/src/driver.rs"]
@@ -59,7 +64,7 @@ macro_rules! adoption_examples {
 
 verus! {
 
-pub fn policy_inputs() -> [&'static str; 33] {
+pub fn policy_inputs() -> [&'static str; 37] {
     [
         host_projection!(),
         include_str!("install.sh"),
@@ -94,6 +99,10 @@ pub fn policy_inputs() -> [&'static str; 33] {
         include_str!("../../.github/workflows/template-adoption.yml"),
         include_str!("../../.github/workflows/pr-adoption.yml"),
         include_str!("pr-adoption.sh"),
+        include_str!("pr-adoption/src/main.rs"),
+        include_str!("pr-adoption/src/process.rs"),
+        include_str!("pr-adoption/src/bin/adoption-test-command.rs"),
+        include_str!("pr-adoption/tests/contract.rs"),
     ]
 }
 
