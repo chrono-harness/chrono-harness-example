@@ -118,6 +118,22 @@
             "--test",
             "contract"
           ]
+        },
+        "check-pr-adoption": {
+          "operation": "adoption.check-installed-client",
+          "tool": "cargo",
+          "argv": [
+            "--config",
+            "build.rustc=\".chrono-harness/bin/rustc\"",
+            "test",
+            "--locked",
+            "--manifest-path",
+            ".chrono-harness/ci/pr-adoption/Cargo.toml",
+            "--target-dir",
+            ".chrono-harness/state/pr-adoption-target",
+            "--test",
+            "contract"
+          ]
         }
       },
       "language": "python"
