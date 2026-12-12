@@ -1092,7 +1092,23 @@
       "edges": []
     },
     {
-      "path": ".chrono-harness/installer/mise.toml",
+      "path": ".chrono-harness/installer/chrono-distribution-linux-x86_64",
+      "owner": "host",
+      "surface": "product",
+      "cost": "unmeasured",
+      "edges": [
+        {
+          "kind": "test-execution",
+          "to": "test:harness"
+        }
+      ],
+      "verification": {
+        "role": "data",
+        "roots": []
+      }
+    },
+    {
+      "path": ".chrono-harness/installer/chrono-distribution-macos-aarch64",
       "owner": "host",
       "surface": "product",
       "cost": "unmeasured",

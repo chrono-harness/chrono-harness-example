@@ -4,7 +4,8 @@ use pyo3::types::{PyBool, PyDict, PyList, PySet};
 
 const FILES: &[&str] = &[
     ".chrono-harness/install-tools.sh",
-    ".chrono-harness/installer/mise.toml",
+    ".chrono-harness/installer/chrono-distribution-linux-x86_64",
+    ".chrono-harness/installer/chrono-distribution-macos-aarch64",
     ".chrono-harness/installer/request.json",
     ".config/mise/conf.d/.gitignore",
     ".config/mise/conf.d/selected-chrono-harness.toml",
