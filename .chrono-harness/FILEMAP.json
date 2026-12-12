@@ -3,6 +3,143 @@
   "status": "active",
   "files": [
     {
+      "path": ".chrono-harness/ci/archive-context.py",
+      "owner": "host",
+      "surface": "product",
+      "cost": "unmeasured",
+      "edges": [
+        {
+          "kind": "test-execution",
+          "to": "test:harness"
+        }
+      ],
+      "verification": {
+        "role": "program",
+        "roots": [
+          {
+            "path": ".chrono-harness/ci/installer_storage.rs",
+            "operation": "verify.installer-storage"
+          }
+        ]
+      }
+    },
+    {
+      "path": ".chrono-harness/ci/archive-context/build.rs",
+      "owner": "host",
+      "surface": "product",
+      "cost": "unmeasured",
+      "edges": [
+        {
+          "kind": "test-execution",
+          "to": "test:harness"
+        }
+      ],
+      "verification": {
+        "role": "program",
+        "roots": [
+          {
+            "path": ".chrono-harness/ci/installer_storage.rs",
+            "operation": "verify.installer-storage"
+          }
+        ]
+      }
+    },
+    {
+      "path": ".chrono-harness/ci/archive-context/python/darwin/archive_context_host.abi3.so",
+      "owner": "host",
+      "surface": "product",
+      "cost": "unmeasured",
+      "edges": [
+        {
+          "kind": "test-execution",
+          "to": "test:harness"
+        }
+      ],
+      "verification": {
+        "role": "data",
+        "roots": []
+      }
+    },
+    {
+      "path": ".chrono-harness/ci/archive-context/python/linux/archive_context_host.abi3.so",
+      "owner": "host",
+      "surface": "product",
+      "cost": "unmeasured",
+      "edges": [
+        {
+          "kind": "test-execution",
+          "to": "test:harness"
+        }
+      ],
+      "verification": {
+        "role": "data",
+        "roots": []
+      }
+    },
+    {
+      "path": ".chrono-harness/ci/archive-context/src/driver.rs",
+      "owner": "host",
+      "surface": "product",
+      "cost": "unmeasured",
+      "edges": [
+        {
+          "kind": "test-execution",
+          "to": "test:harness"
+        }
+      ],
+      "verification": {
+        "role": "program",
+        "roots": [
+          {
+            "path": ".chrono-harness/ci/installer_storage.rs",
+            "operation": "verify.installer-storage"
+          }
+        ]
+      }
+    },
+    {
+      "path": ".chrono-harness/ci/archive-context/src/lib.rs",
+      "owner": "host",
+      "surface": "product",
+      "cost": "unmeasured",
+      "edges": [
+        {
+          "kind": "test-execution",
+          "to": "test:harness"
+        }
+      ],
+      "verification": {
+        "role": "program",
+        "roots": [
+          {
+            "path": ".chrono-harness/ci/installer_storage.rs",
+            "operation": "verify.installer-storage"
+          }
+        ]
+      }
+    },
+    {
+      "path": ".chrono-harness/ci/archive-context/src/python_trace.rs",
+      "owner": "host",
+      "surface": "product",
+      "cost": "unmeasured",
+      "edges": [
+        {
+          "kind": "test-execution",
+          "to": "test:harness"
+        }
+      ],
+      "verification": {
+        "role": "program",
+        "roots": [
+          {
+            "path": ".chrono-harness/ci/installer_storage.rs",
+            "operation": "verify.installer-storage"
+          }
+        ]
+      }
+    },
+    {
       "path": "spec/catalog.json",
       "owner": "host",
       "surface": "documentation",
