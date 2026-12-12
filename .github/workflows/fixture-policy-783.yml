@@ -1,0 +1,51 @@
+name: Compare original host policy observations
+on:
+  push:
+    branches: [fixture/783-adoption-policy]
+permissions:
+  contents: read
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.14'
+      - name: Build the Rust host policy extension
+        shell: bash
+        run: |
+          rustup toolchain install 1.95.0 --profile minimal --no-self-update
+          proj=.chrono-harness/ci/host-policy
+          cargo +1.95.0 build --release --locked --manifest-path "$proj/Cargo.toml" --target-dir "$RUNNER_TEMP/build"
+          case "$RUNNER_OS" in
+            macOS) platform=darwin; ext=dylib ;;
+            Linux) platform=linux; ext=so ;;
+          esac
+          mkdir -p "$proj/$platform" "$RUNNER_TEMP/result"
+          cp "$RUNNER_TEMP/build/release/libhost_policy.$ext" "$proj/$platform/host_policy.abi3.so"
+          cp "$proj/$platform/"* "$RUNNER_TEMP/result/"
+      - name: Compare the imported API, CLI and business callers
+        shell: bash
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/original" 5304c2951c4e0e354a567641c5ed53e0712a359c
+          for interpreter in /usr/bin/python3 python3.14; do
+            minor=$("$interpreter" -c 'import sys; print(sys.version_info.minor)')
+            "$interpreter" -B fixture/783/observe.py "$RUNNER_TEMP/original" "$RUNNER_TEMP/result/original-$minor.json"
+            "$interpreter" -B fixture/783/observe.py "$PWD" "$RUNNER_TEMP/result/native-$minor.json"
+            diff -u "$RUNNER_TEMP/result/original-$minor.json" "$RUNNER_TEMP/result/native-$minor.json"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: adoption-policy-${{ matrix.os }}
+          path: ${{ runner.temp }}/result
+          retention-days: 2
