@@ -1,0 +1,50 @@
+name: Compare the original installation checks
+on:
+  push:
+    branches: [fixture/781-original-install-checks]
+permissions:
+  contents: read
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.14'
+      - name: Build the Rust extension and test command
+        shell: bash
+        run: |
+          rustup toolchain install 1.95.0 --profile minimal --no-self-update
+          proj=.chrono-harness/ci/install-check
+          cargo +1.95.0 build --release --locked --manifest-path "$proj/Cargo.toml" --target-dir "$RUNNER_TEMP/build"
+          case "$RUNNER_OS" in
+            macOS) platform=darwin; ext=dylib ;;
+            Linux) platform=linux; ext=so ;;
+          esac
+          mkdir -p "$proj/$platform" "$RUNNER_TEMP/result"
+          cp "$RUNNER_TEMP/build/release/libinstall_check.$ext" "$proj/$platform/install_check.abi3.so"
+          cp "$RUNNER_TEMP/build/release/installer-test-command" "$proj/$platform/"
+          cp "$proj/$platform/"* "$RUNNER_TEMP/result/"
+      - name: Compare all original named tests, selection, discovery, diagnostics and help
+        shell: bash
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/original" 53fae7fd6cd3203b985cb294ccc1d1162e80a89a
+          for interpreter in /usr/bin/python3 python3.14; do
+            minor=$("$interpreter" -c 'import sys; print(sys.version_info.minor)')
+            "$interpreter" fixture/781/replay.py "$RUNNER_TEMP/original" "$PWD" "$RUNNER_TEMP/result/parity-$minor.json"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: install-check-${{ matrix.os }}
+          path: ${{ runner.temp }}/result
+          retention-days: 2
