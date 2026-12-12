@@ -1263,7 +1263,8 @@
           "environment:GITHUB_RUN_ATTEMPT",
           "environment:GITHUB_JOB",
           "environment:GH_TOKEN",
-          "input:git-executable"
+          "input:git-executable",
+          "environment:RUNNER_TEMP"
         ]
       },
       {
