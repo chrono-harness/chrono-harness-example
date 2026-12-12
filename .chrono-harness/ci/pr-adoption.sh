@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 case "$(/usr/bin/uname -sm)" in
-  'Linux x86_64') platform=linux-x86_64; expected=0fca8c7ee222402392faccd37ae6a58fb660014b7f09df38d46fdab8b9a9b212 ;;
-  'Darwin arm64') platform=macos-aarch64; expected=695a2fa6949dc33a64e76df83b0f0b6014c5c6515c9912e259958f4b5173c887 ;;
+  'Linux x86_64') platform=linux-x86_64; expected=43d154b871ab0f4a9e33fa2b1d42996ad99c6b2b9bce82956deebb8465dd17c2 ;;
+  'Darwin arm64') platform=macos-aarch64; expected=98f11a496c58e54501cc383270a75a06de45d5eb0c6e189cfdd313e770d627cd ;;
   *) echo 'Unsupported runner platform' >&2; exit 1 ;;
 esac
 case $0 in */*) directory=${0%/*} ;; *) directory=. ;; esac
