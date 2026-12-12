@@ -229,13 +229,20 @@ impl ArchiveFailure {
                 }
             }
         }
+        let module_filename = py.import("os")?.call_method1("fsdecode", (entry,))?;
         let decisions = entry.with_file_name("host_decisions.py");
+        let decisions_filename = py.import("os")?.call_method1("fsdecode", (decisions,))?;
         let frames = PyList::empty(py);
-        for frame in self.site.frames() {
+        for mut frame in self.site.frames() {
+            // CPython 3.14 locates a failing context-manager exit at its
+            // manager expression. Older interpreters locate the whole with block.
+            if minor >= 14 && matches!(self.site, Site::CloseOutput) {
+                frame.expression = r#"open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8")"#;
+            }
             let filename = if frame.function == "<module>" {
-                entry
+                &module_filename
             } else {
-                &decisions
+                &decisions_filename
             };
             let kwargs = PyDict::new(py);
             kwargs.set_item("lookup_line", false)?;
