@@ -1,0 +1,20 @@
+[package]
+name = "example-install-check"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+name = "install_check"
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3 = { version = "=0.25.1", features = ["abi3-py39", "extension-module"] }
+tempfile = "3"
+
+[build-dependencies]
+pyo3-build-config = "=0.25.1"
+
+[[bin]]
+name = "installer-test-command"
+path = "src/command.rs"

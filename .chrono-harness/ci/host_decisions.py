@@ -7,46 +7,44 @@ from pathlib import Path
 
 
 SOURCE = Path(__file__).with_name("installer_storage.rs")
+sys.path.insert(0, str(SOURCE.parent / "host-policy" / sys.platform))
+try:
+    import host_policy as _native
+finally:
+    sys.path.pop(0)
 
 
 @cache
 def projection(name):
-    start = f'macro_rules! {name} {{\n    () => {{ r#"'
-    return SOURCE.read_text(encoding="utf-8").split(start, 1)[1].split('"#', 1)[0]
+    return _native.projection(name, SOURCE)
 
 
-WHITESPACE, BUSINESS_CASES = projection("host_projection").splitlines()
-TRIM_CHARS = "".join(chr(int(code, 16)) for code in WHITESPACE.split())
-BUSINESS_CASES = json.loads(BUSINESS_CASES)
+WHITESPACE, TRIM_CHARS, BUSINESS_CASES = _native.host_values(projection("host_projection"))
 
 
 @cache
 def rules(group):
-    return dict(line.split(" ", 1) for line in projection(group + "_projection").splitlines())
+    return _native.rules(group, projection)
 
 
 def require(group, rule, observed, error, expected=None):
     """Apply the registered predicate to facts obtained by the adapter."""
-    instruction = rules(group)[rule]
-    if instruction == "equal":
-        accepted = observed == expected
-    elif instruction == "literal-false":
-        accepted = observed is False
-    elif instruction.startswith("pattern "):
-        accepted = re.fullmatch(instruction.removeprefix("pattern "), observed)
-    else:
-        accepted = observed == json.loads(instruction)
-    if rules("admission")["decision"][bool(accepted)] != "a":
-        raise ValueError(error)
+    return _native.require(rules, group, rule, observed, error, expected)
+
+
+
+
+
+
+
+
 
 
 if __name__ == "__main__":
     if sys.argv[1:2] == ["--adopted-executable"]:
         actual, expected, version, platform = sys.argv[2:]
         try:
-            require("adoption", "executable", actual,
-                    f"chrono-pr {version} for {platform} has {actual}, expected {expected}",
-                    expected)
+            _native.executable(require, actual, expected, version, platform)
         except ValueError as error:
             raise SystemExit(str(error))
         raise SystemExit(0)

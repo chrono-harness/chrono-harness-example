@@ -5,6 +5,10 @@ use vstd::prelude::*;
 mod template_verifier_policy;
 #[path = "../../.github/template-verifier/src/driver.rs"]
 mod template_verifier_driver;
+#[path = "host-policy/src/decision.rs"]
+mod host_predicate;
+#[path = "install-check/src/order.rs"]
+mod install_check_order;
 
 #[path = "archive-context/src/policy.rs"]
 mod archive_policy;
@@ -55,12 +59,18 @@ macro_rules! adoption_examples {
 
 verus! {
 
-pub fn policy_inputs() -> [&'static str; 27] {
+pub fn policy_inputs() -> [&'static str; 33] {
     [
         host_projection!(),
         include_str!("install.sh"),
         include_str!("host_decisions.py"),
+        include_str!("host-policy/src/lib.rs"),
+        include_str!("host-policy/build.rs"),
         include_str!("check-install-location.py"),
+        include_str!("install-check/src/lib.rs"),
+        include_str!("install-check/src/scope.rs"),
+        include_str!("install-check/src/command.rs"),
+        include_str!("install-check/build.rs"),
         include_str!("archive-context/src/main.rs"),
         include_str!("archive-context.py"),
         include_str!("archive-context/build.rs"),
