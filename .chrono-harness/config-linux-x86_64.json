@@ -1128,7 +1128,7 @@
         "id": "archive-cargo",
         "location": ".chrono-harness/bin/cargo",
         "presence": "present",
-        "sha256": "841072d1d92f9e841d9ba5b0814182a0adf064acf4527cd120967b7bc49dcb66"
+        "sha256": "f5feea24962b670205ff7e8d9d465e4a2444f8e5b741beb063d3060d09c40f7f"
       },
       {
         "id": "archive-rustc",
