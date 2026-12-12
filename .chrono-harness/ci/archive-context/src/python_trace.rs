@@ -229,13 +229,15 @@ impl ArchiveFailure {
                 }
             }
         }
+        let module_filename = py.import("os")?.call_method1("fsdecode", (entry,))?;
         let decisions = entry.with_file_name("host_decisions.py");
+        let decisions_filename = py.import("os")?.call_method1("fsdecode", (decisions,))?;
         let frames = PyList::empty(py);
         for frame in self.site.frames() {
             let filename = if frame.function == "<module>" {
-                entry
+                &module_filename
             } else {
-                &decisions
+                &decisions_filename
             };
             let kwargs = PyDict::new(py);
             kwargs.set_item("lookup_line", false)?;
