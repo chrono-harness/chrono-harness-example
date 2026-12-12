@@ -120,74 +120,74 @@
         "relative_to_tool": "verus",
         "location": "verus",
         "presence": "present",
-        "sha256": "f11f8a863103a3c8fcaf27e6189edfdba31081516591365b5e29b0a66f570451"
+        "sha256": "f354b71ad913747eb83da0667957e92d406c9e8ad89e3de934403bf5702c49b3"
       },
       {
         "id": "verus-backend",
         "relative_to_tool": "verus",
         "location": "rust_verify",
         "presence": "present",
-        "sha256": "09e1b379773cda9e64e2eb80c495ef0fc64b6684e4ea285f3eb5cf64759e51de"
+        "sha256": "30ba7703262ee6298653f82d42c82dd26278ae5a9e03447d70b964d0bfc367c0"
       },
       {
         "id": "verus-solver",
         "relative_to_tool": "verus",
         "location": "z3",
         "presence": "present",
-        "sha256": "bbb24b8fed27552f7fb7cfdf0ed9101e6e24fd0cc0b9cfb945233b3f2ed333c5"
+        "sha256": "edae32f9e37ea4b5bb35310d72f0e352d0dc07626cac4e9e30bc1ea9a5bc8efb"
       },
       {
         "id": "verus-vstd-proof",
         "relative_to_tool": "verus",
         "location": "vstd.vir",
         "presence": "present",
-        "sha256": "429a7cd94c89b9ca62250da0e46c144d7509fc7cd6d0f8b2b9efe056d382e0f3"
+        "sha256": "d3eb86c3ca5b46927c888108d0c82bbe0139d88661b89b7cbdce83e70ad8c684"
       },
       {
         "id": "verus-vstd-rlib",
         "relative_to_tool": "verus",
         "location": "libvstd.rlib",
         "presence": "present",
-        "sha256": "37af4b28b147c0bb0ffea529e8210e65cd8e8e8ff66c0aee19f49cba69d36581"
+        "sha256": "f7ded0778826c9be7732be8f68fd5decda21ee419054ae3cc0d94098bc8d606c"
       },
       {
         "id": "verus-builtin-rlib",
         "relative_to_tool": "verus",
         "location": "libverus_builtin.rlib",
         "presence": "present",
-        "sha256": "030d256085e0369cf808e72452e876e30d311e394e9238dff3f42e8ad37558f0"
+        "sha256": "86a637ed66acd5a23f19f3cb79b0bba78574a6d41c2dc2b5c32f28af35d2c945"
       },
       {
         "id": "verus-builtin-macros",
         "relative_to_tool": "verus",
         "location": "libverus_builtin_macros.dylib",
         "presence": "present",
-        "sha256": "9e85058d1dd0a4a55b9f370561c7fb45a7fe56f3ec9720009bcff5323d33db5d"
+        "sha256": "7ebc708ddae527cc2ce62a1bac3d3b448a5f50aaf397fb00e7775dd5833114c9"
       },
       {
         "id": "verus-state-machine-macros",
         "relative_to_tool": "verus",
         "location": "libverus_state_machines_macros.dylib",
         "presence": "present",
-        "sha256": "958d50e815616624702567343d539f0cd4b6109141f9a38da4d4cda47201bb5a"
+        "sha256": "b956290d338023d6e74e7575af5d065202a076ade6063ae850c95c24486f0487"
       },
       {
         "id": "rustc-driver",
         "presence": "present",
-        "location": "lib/librustc_driver-eea6b8737cd03a8e.dylib",
+        "location": "lib/librustc_driver-97877d6cb8c2c408.dylib",
         "relative_to_sysroot": {
           "tool": "verus",
-          "toolchain": "1.95.0-aarch64-apple-darwin",
+          "toolchain": "1.100.1-aarch64-apple-darwin",
           "target": "aarch64-apple-darwin"
         },
-        "length": 203876200,
-        "sha256": "d41766d9ed6e9c7959eeb7678b9a6bb301f70948664cd39a8a0d2d83ad23d54e"
+        "length": 89385384,
+        "sha256": "0921190812a701e4c9fe074c39771790869f6ba7560f955aac169282d3169d18"
       },
       {
         "id": "proof-verus-launcher",
         "location": ".chrono-harness/bin/verus",
         "presence": "present",
-        "sha256": "f11f8a863103a3c8fcaf27e6189edfdba31081516591365b5e29b0a66f570451"
+        "sha256": "f354b71ad913747eb83da0667957e92d406c9e8ad89e3de934403bf5702c49b3"
       },
       {
         "id": "chrono-judge-registration",
@@ -247,7 +247,7 @@
         "id": "chrono-ci",
         "location": ".chrono-harness/bin/chrono-ci",
         "presence": "present",
-        "sha256": "8efb19e0a799ee41cad90baf526e90bf50edf0f8534df5be0ac6f398c340dcaf"
+        "sha256": "5ab117e792de28ffd9316df5ac71325f7cc7de9e56046b4325f444fe50908099"
       },
       {
         "id": "chrono-worktree",
@@ -1159,13 +1159,13 @@
         "id": "archive-rustc",
         "location": "bin/rustc",
         "presence": "present",
-        "sha256": "b829b733131d4e1673eeebd1f34d06ae1e9ff4977b051313cf42e2a9e79ecf1c",
+        "sha256": "e0dcbc50f9763a8e66cc16316bf6d70193897fa7059573f6fbedc5d4fad47359",
         "relative_to_sysroot": {
           "tool": "verus",
-          "toolchain": "1.95.0-aarch64-apple-darwin",
+          "toolchain": "1.100.1-aarch64-apple-darwin",
           "target": "aarch64-apple-darwin"
         },
-        "length": 412504
+        "length": 409960
       }
     ]
   },
@@ -1830,7 +1830,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": "Verus\n  Version: 0.2026.04.24.f8e1704\n  Profile: release\n  Platform: macos_aarch64\n  Toolchain: 1.95.0-aarch64-apple-darwin"
+      "expected_version": "Verus\n  Version: 0.2026.12.06.d8ac11a\n  Profile: release\n  Platform: macos_aarch64\n  Toolchain: 1.100.1-aarch64-apple-darwin (overridden by environment variable RUSTUP_TOOLCHAIN)"
     },
     {
       "id": "chrono-judge-registration",
@@ -1920,7 +1920,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": "chrono-ci 0.1.26"
+      "expected_version": "chrono-ci 0.1.27"
     },
     {
       "id": "chrono-worktree",
@@ -1965,7 +1965,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)"
+      "expected_version": "cargo 1.100.1 (3acc79c0c 2026-11-05)"
     }
   ],
   "semantic_fields": [],
