@@ -1,6 +1,8 @@
 //! Host policies for the standalone example, template adoption and archive context.
 use vstd::prelude::*;
 
+#[path = "host-policy/src/decision.rs"]
+mod host_predicate;
 #[path = "install-check/src/order.rs"]
 mod install_check_order;
 
@@ -53,11 +55,13 @@ macro_rules! adoption_examples {
 
 verus! {
 
-pub fn policy_inputs() -> [&'static str; 27] {
+pub fn policy_inputs() -> [&'static str; 29] {
     [
         host_projection!(),
         include_str!("install.sh"),
         include_str!("host_decisions.py"),
+        include_str!("host-policy/src/lib.rs"),
+        include_str!("host-policy/build.rs"),
         include_str!("check-install-location.py"),
         include_str!("install-check/src/lib.rs"),
         include_str!("install-check/src/scope.rs"),
