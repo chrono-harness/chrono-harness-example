@@ -3,7 +3,7 @@ description: Provide verified executables to the registered CI bootstrap.
 runs:
   using: composite
   steps:
-    - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4
+    - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca
       with:
         version: 2026.11.12
         install: false
@@ -13,23 +13,31 @@ runs:
     - id: pr-client
       uses: chrono-harness/chrono-harness-pr@c7c153f80fdc7dd5db7e28b1182f9467131b37c8
     - id: ci-client
-      uses: chrono-harness/chrono-harness-ci@499502d09a8b8bb5e675450e6b79bf6821980d52
+      shell: bash
+      env:
+        MISE_CONFIG_FILE: ${{ github.workspace }}/.config/mise/conf.d/chrono-harness.toml
+      run: |
+        set -euo pipefail
+        mise install http:chrono-ci
+        directory=$(mktemp -d "$RUNNER_TEMP/chrono-component.XXXXXXXX")
+        install -m 0755 "$(mise which chrono-ci)" "$directory/chrono-ci"
+        printf 'executable=%s/chrono-ci\n' "$directory" >> "$GITHUB_OUTPUT"
     - id: diagnostics
       uses: chrono-harness/chrono-harness-diagnostics@d4e99ea00dc68209104bf9bebbcd4d59a396554a
     - id: distribution
       uses: chrono-harness/chrono-harness-distribution@b96aad48ff00023347be1f48e95ddb645f801158
     - id: runner
-      uses: chrono-harness/chrono-harness-runner@dc1ae2f6506047dc34bca23a9a5250c68517aadd
+      uses: chrono-harness/chrono-harness-runner@9d28eb0c4226dcffb1519eb22464589bd72af912
     - id: worktree
       uses: chrono-harness/chrono-harness-worktree@0253f6cdc6a260112b7eb9bff2ca21bbcbf7f784
     - id: judge-ci
-      uses: chrono-harness/chrono-harness-judge-ci@0e601dc5d8ed1ff31f28996eaf3fcfea2c1c46d7
+      uses: chrono-harness/chrono-harness-judge-ci@e49edb2f8e758919bbc847bbdb8ba8b1ea24b91b
     - id: judge-filemap
-      uses: chrono-harness/chrono-harness-judge-filemap@b5a5da0a9d10264d0a9f23fa6d36e9b5cb5a0cc3
+      uses: chrono-harness/chrono-harness-judge-filemap@849c7c73cf4d6a8355393ac54319c1c972c28a08
     - id: judge-projects
-      uses: chrono-harness/chrono-harness-judge-projects@e5ff14cef3028956ae54b9a862c264499c9be4a1
+      uses: chrono-harness/chrono-harness-judge-projects@414291a1df23b2fd8cf1d9468eb6e127d8367325
     - id: judge-registration
-      uses: chrono-harness/chrono-harness-judge-registration@6a3dc233173f77af5e5bb5a0001547aaddd163e2
+      uses: chrono-harness/chrono-harness-judge-registration@c845dfab81af6fd9ffa357412c2f95131d1f2b8c
     - id: judge-routes
       uses: chrono-harness/chrono-harness-judge-routes@354056a4ab5aba498f03aace6ec82e795ce5afcb
     - shell: bash
