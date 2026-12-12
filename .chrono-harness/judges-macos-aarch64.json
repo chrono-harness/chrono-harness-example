@@ -112,8 +112,8 @@
     {
       "id": "workflow",
       "executable": ".chrono-harness/bin/chrono-judge-workflow",
-      "version": "0.1.12",
-      "sha256": "fe70031fc55d156e019575c331807ef1620f74546e248178e44ec0ef4387bfc8",
+      "version": "0.1.15",
+      "sha256": "d16572686518bb393d4dd3c46ec69ded2e13f6f8b869d964d58adda0ca0e63dc",
       "argv": [
         "--protocol",
         "chrono-judge/v1"
