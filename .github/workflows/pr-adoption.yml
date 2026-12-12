@@ -18,6 +18,7 @@ on:
       - .config/mise/conf.d/selected-chrono-harness.toml
       - .github/workflows/pr-adoption.yml
       - .chrono-harness/ci/pr-adoption.sh
+      - .chrono-harness/ci/pr-adoption/**
 permissions:
   contents: read
   actions: read

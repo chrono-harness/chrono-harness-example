@@ -1755,6 +1755,21 @@
           "environment:RUSTUP_TOOLCHAIN",
           "input:archive-rustc"
         ]
+      },
+      {
+        "id": "check-pr-adoption",
+        "consumer": "script:harness",
+        "kind": "runtime-input",
+        "inputs": [
+          "tool:cargo",
+          "input:archive-cargo",
+          "environment:PATH",
+          "environment:HOME",
+          "environment:CARGO_HOME",
+          "environment:RUSTUP_HOME",
+          "environment:RUSTUP_TOOLCHAIN",
+          "input:archive-rustc"
+        ]
       }
     ]
   },
