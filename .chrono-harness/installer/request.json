@@ -23,6 +23,32 @@
 {"command": "chrono-worktree", "repository": "chrono-harness/chrono-harness-worktree", "selector": "pinned"}
 ],
   "selection": "receipt",
-  "bind_registered": false,
+  "command_lines": {
+    "channel": 11,
+"checksum": 191,
+    "cleanup_downloads": 106,
+    "cleanup_work": 105,
+    "digest_sha256sum": 97,
+    "digest_shasum": 98,
+    "download_seed": 172,
+    "downloads": 170,
+    "executable": 175,
+    "fixed_pins": 113,
+    "fixed_table": 39,
+    "install_remaining": 225,
+    "install_selected": 223,
+    "installed_which": 227,
+"other_checksum": 193,
+    "platform": 95,
+    "publish": 88,
+    "remove_empty": 90,
+    "remove_legacy": 236,
+    "resolve": 181,
+    "selection": 232,
+"version": 190,
+    "work": 102
+  },
+  "mise_settings_line": 114,
+"bind_registered": false,
   "resolver": {"version": "0.1.16-alpha.11", "linux_sha256": "2b45bf955ca252da1d16459410d1a3844719beeddfd310b5e5179e3c1e5a5ffe", "macos_sha256": "c9f82ac42e28ab1a8f785b5502baa8c52e31b8d17ac84bbcadc143b0f25f92ad"}
 }
