@@ -832,6 +832,161 @@
       }
     },
     {
+      "path": ".chrono-harness/ci/host-policy/Cargo.toml",
+      "owner": "host",
+      "surface": "product",
+      "cost": "unmeasured",
+      "edges": [
+        {
+          "kind": "test-execution",
+          "to": "test:example"
+        },
+        {
+          "kind": "test-execution",
+          "to": "test:harness"
+        }
+      ],
+      "verification": {
+        "role": "data",
+        "roots": []
+      }
+    },
+    {
+      "path": ".chrono-harness/ci/host-policy/Cargo.lock",
+      "owner": "host",
+      "surface": "product",
+      "cost": "unmeasured",
+      "edges": [
+        {
+          "kind": "test-execution",
+          "to": "test:example"
+        },
+        {
+          "kind": "test-execution",
+          "to": "test:harness"
+        }
+      ],
+      "verification": {
+        "role": "data",
+        "roots": []
+      }
+    },
+    {
+      "path": ".chrono-harness/ci/host-policy/build.rs",
+      "owner": "host",
+      "surface": "product",
+      "cost": "unmeasured",
+      "edges": [
+        {
+          "kind": "test-execution",
+          "to": "test:example"
+        },
+        {
+          "kind": "test-execution",
+          "to": "test:harness"
+        }
+      ],
+      "verification": {
+        "role": "program",
+        "roots": [
+          {
+            "path": ".chrono-harness/ci/installer_storage.rs",
+            "operation": "verify.installer-storage"
+          }
+        ]
+      }
+    },
+    {
+      "path": ".chrono-harness/ci/host-policy/src/lib.rs",
+      "owner": "host",
+      "surface": "product",
+      "cost": "unmeasured",
+      "edges": [
+        {
+          "kind": "test-execution",
+          "to": "test:example"
+        },
+        {
+          "kind": "test-execution",
+          "to": "test:harness"
+        }
+      ],
+      "verification": {
+        "role": "program",
+        "roots": [
+          {
+            "path": ".chrono-harness/ci/installer_storage.rs",
+            "operation": "verify.installer-storage"
+          }
+        ]
+      }
+    },
+    {
+      "path": ".chrono-harness/ci/host-policy/src/decision.rs",
+      "owner": "host",
+      "surface": "product",
+      "cost": "unmeasured",
+      "edges": [
+        {
+          "kind": "test-execution",
+          "to": "test:example"
+        },
+        {
+          "kind": "test-execution",
+          "to": "test:harness"
+        }
+      ],
+      "verification": {
+        "role": "program",
+        "roots": [
+          {
+            "path": ".chrono-harness/ci/installer_storage.rs",
+            "operation": "verify.installer-storage"
+          }
+        ]
+      }
+    },
+    {
+      "path": ".chrono-harness/ci/host-policy/darwin/host_policy.abi3.so",
+      "owner": "host",
+      "surface": "product",
+      "cost": "unmeasured",
+      "edges": [
+        {
+          "kind": "test-execution",
+          "to": "test:example"
+        },
+        {
+          "kind": "test-execution",
+          "to": "test:harness"
+        }
+      ],
+      "verification": {
+        "role": "data",
+        "roots": []
+      }
+    },
+    {
+      "path": ".chrono-harness/ci/host-policy/linux/host_policy.abi3.so",
+      "owner": "host",
+      "surface": "product",
+      "cost": "unmeasured",
+      "edges": [
+        {
+          "kind": "test-execution",
+          "to": "test:example"
+        },
+        {
+          "kind": "test-execution",
+          "to": "test:harness"
+        }
+      ],
+      "verification": {
+        "role": "data",
+        "roots": []
+      }
+    },
+    {
       "path": ".chrono-harness/ci/archive-context.py",
       "owner": "host",
       "surface": "product",
