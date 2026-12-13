@@ -8,7 +8,7 @@
 {"command": "chrono-host-bootstrap", "repository": "chrono-harness/chrono-harness-host-bootstrap", "selector": "pinned"},
 {"command": "chrono-host-release", "repository": "chrono-harness/chrono-harness-host-release", "selector": "pinned"},
 {"command": "chrono-inputs", "repository": "chrono-harness/chrono-harness-inputs", "selector": "pinned"},
-{"command": "chrono-instructions", "repository": "chrono-harness/chrono-harness-instructions", "selector": "v0.1.19"},
+{"command": "chrono-instructions", "repository": "chrono-harness/chrono-harness-instructions", "selector": "v0.1.20"},
 {"command": "chrono-judge-ci", "repository": "chrono-harness/chrono-harness-judge-ci", "selector": "pinned"},
 {"command": "chrono-judge-cost", "repository": "chrono-harness/chrono-harness-judge-cost", "selector": "v0.1.11"},
 {"command": "chrono-judge-filemap", "repository": "chrono-harness/chrono-harness-judge-filemap", "selector": "v0.1.21"},
