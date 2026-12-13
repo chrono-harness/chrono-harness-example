@@ -94,7 +94,7 @@ rust_contracts: false
 strict_host_adapters: {}
 tool_install_channels: pinned
 tool_versions:
-    chrono-ci: v0.1.37
+    chrono-ci: v0.1.39
     chrono-diagnostics: stable
     chrono-harness: v0.1.45
     chrono-instructions: v0.1.18

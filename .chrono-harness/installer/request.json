@@ -1,7 +1,7 @@
 {
   "tools": [
 {"command": "chrono-cache", "repository": "chrono-harness/chrono-harness-cache", "selector": "pinned"},
-{"command": "chrono-ci", "repository": "chrono-harness/chrono-harness-ci", "selector": "v0.1.37"},
+{"command": "chrono-ci", "repository": "chrono-harness/chrono-harness-ci", "selector": "v0.1.39"},
 {"command": "chrono-diagnostics", "repository": "chrono-harness/chrono-harness-diagnostics", "selector": "stable"},
 {"command": "chrono-distribution", "repository": "chrono-harness/chrono-harness-distribution", "selector": "pinned"},
 {"command": "chrono-harness", "repository": "chrono-harness/chrono-harness-runner", "selector": "v0.1.45"},
