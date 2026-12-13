@@ -27,9 +27,9 @@ runs:
     - id: distribution
       uses: chrono-harness/chrono-harness-distribution@c59127e42d69c82e73b52ae77ba2e4aaf62b2260
     - id: runner
-      uses: chrono-harness/chrono-harness-runner@a37eb014e36d4dcedc23c99893b4d1cd6395038e
+      uses: chrono-harness/chrono-harness-runner@4e2c4ee1073b8fcaf779fb0a7ef9719713118927
     - id: worktree
-      uses: chrono-harness/chrono-harness-worktree@10567269edbeb88a532cbc71f32763455e73f54f
+      uses: chrono-harness/chrono-harness-worktree@f0d5c2b3d8e5490296099c5cae858454c678f0d0
     - id: judge-ci
       uses: chrono-harness/chrono-harness-judge-ci@2e40592399b281d1a4a83ee34522e67c31b489d2
     - id: judge-filemap
@@ -37,7 +37,7 @@ runs:
     - id: judge-projects
       uses: chrono-harness/chrono-harness-judge-projects@39c0330f50b7a49b04ec38f68251c4077f954e37
     - id: judge-registration
-      uses: chrono-harness/chrono-harness-judge-registration@44eb926fb19b46d3b517e1aa01bf8b169e5aff53
+      uses: chrono-harness/chrono-harness-judge-registration@98a7c8061da1905d958aacb39f6df7d029bb2544
     - id: judge-routes
       uses: chrono-harness/chrono-harness-judge-routes@fa524e6b77d8517c9a43ffb53ff17030c61b7790
     - shell: bash
