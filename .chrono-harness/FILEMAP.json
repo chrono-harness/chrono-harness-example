@@ -944,38 +944,6 @@
       }
     },
     {
-      "path": ".github/template-verifier/linux/template_verifier.abi3.so",
-      "owner": "host",
-      "surface": "product",
-      "cost": "unmeasured",
-      "edges": [
-        {
-          "kind": "test-execution",
-          "to": "test:harness"
-        }
-      ],
-      "verification": {
-        "role": "data",
-        "roots": []
-      }
-    },
-    {
-      "path": ".github/template-verifier/darwin/template_verifier.abi3.so",
-      "owner": "host",
-      "surface": "product",
-      "cost": "unmeasured",
-      "edges": [
-        {
-          "kind": "test-execution",
-          "to": "test:harness"
-        }
-      ],
-      "verification": {
-        "role": "data",
-        "roots": []
-      }
-    },
-    {
       "path": ".github/workflows/template-adoption.yml",
       "owner": "host",
       "surface": "product",
@@ -1103,7 +1071,7 @@
       "edges": []
     },
     {
-      "path": ".chrono-harness/installer/chrono-distribution-linux-x86_64",
+      "path": ".chrono-harness/installer/fetch.sh",
       "owner": "host",
       "surface": "product",
       "cost": "unmeasured",
@@ -1114,24 +1082,13 @@
         }
       ],
       "verification": {
-        "role": "data",
-        "roots": []
-      }
-    },
-    {
-      "path": ".chrono-harness/installer/chrono-distribution-macos-aarch64",
-      "owner": "host",
-      "surface": "product",
-      "cost": "unmeasured",
-      "edges": [
-        {
-          "kind": "test-execution",
-          "to": "test:harness"
-        }
-      ],
-      "verification": {
-        "role": "data",
-        "roots": []
+        "role": "program",
+        "roots": [
+          {
+            "path": ".chrono-harness/ci/installer_storage.rs",
+            "operation": "verify.installer-storage"
+          }
+        ]
       }
     },
     {

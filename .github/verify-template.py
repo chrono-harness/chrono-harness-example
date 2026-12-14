@@ -25,11 +25,17 @@ RELEASE_VERIFIER = re.compile(
 )
 
 
-sys.path.insert(0, str(Path(__file__).with_name("template-verifier") / sys.platform))
-try:
-    import template_verifier as _native
-finally:
-    sys.path.pop(0)
+with tempfile.TemporaryDirectory() as build:
+    manifest = Path(__file__).with_name("template-verifier") / "Cargo.toml"
+    subprocess.run(["cargo", "build", "--locked", "--manifest-path", manifest,
+                    "--target-dir", build], check=True)
+    library = "libtemplate_verifier" + (".dylib" if sys.platform == "darwin" else ".so")
+    (Path(build) / "debug" / library).rename(Path(build) / "template_verifier.abi3.so")
+    sys.path.insert(0, build)
+    try:
+        import template_verifier as _native
+    finally:
+        sys.path.pop(0)
 
 
 def normalize_release_verifier(workflow):
