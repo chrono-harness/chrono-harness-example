@@ -115,74 +115,6 @@
     ],
     "inputs": [
       {
-        "id": "verus",
-        "relative_to_tool": "verus",
-        "location": "verus",
-        "presence": "present",
-        "sha256": "e3ae645e2621ca57ad29425dbd440fde8ea6e9616b051daf8d08951849530cb8"
-      },
-      {
-        "id": "verus-backend",
-        "relative_to_tool": "verus",
-        "location": "rust_verify",
-        "presence": "present",
-        "sha256": "b98bc7e0cc83d8e4586dd16698966779d66b8a8db39a72d9976b888477d25900"
-      },
-      {
-        "id": "verus-solver",
-        "relative_to_tool": "verus",
-        "location": "z3",
-        "presence": "present",
-        "sha256": "e583c4186a45e72411fa2cb2048401eed03f0f8e5f24694676a8f6271a50b765"
-      },
-      {
-        "id": "verus-vstd-proof",
-        "relative_to_tool": "verus",
-        "location": "vstd.vir",
-        "presence": "present",
-        "sha256": "d2ae943275c9675de33ba59f2248748de0309ad13c6cb5c53fda51553c5881b9"
-      },
-      {
-        "id": "verus-vstd-rlib",
-        "relative_to_tool": "verus",
-        "location": "libvstd.rlib",
-        "presence": "present",
-        "sha256": "bc369e1933b5c237940425889f55cd905e95a3bcdded8c0e636e2f3dc028c6fd"
-      },
-      {
-        "id": "verus-builtin-rlib",
-        "relative_to_tool": "verus",
-        "location": "libverus_builtin.rlib",
-        "presence": "present",
-        "sha256": "9aad910b04c23de56037d23e1f19aeff5d2fbafbe3849335f3a48a4bc6b4f1e3"
-      },
-      {
-        "id": "verus-builtin-macros",
-        "relative_to_tool": "verus",
-        "location": "libverus_builtin_macros.so",
-        "presence": "present",
-        "sha256": "9febc6886a6560fb711138f2db8a2a5e4cf428af8f763e4bec0727846b387e8b"
-      },
-      {
-        "id": "verus-state-machine-macros",
-        "relative_to_tool": "verus",
-        "location": "libverus_state_machines_macros.so",
-        "presence": "present",
-        "sha256": "a1855968b0361f37ade0bf47c4eb2802616c30d4222dd20e917063a9be926232"
-      },
-      {
-        "id": "rustc-driver",
-        "presence": "present",
-        "location": "lib/librustc_driver-4f6ebaf8368ebbbd.so",
-        "relative_to_sysroot": {
-          "tool": "verus",
-          "toolchain": "1.100.1-x86_64-unknown-linux-gnu",
-          "target": "x86_64-unknown-linux-gnu"
-        },
-        "sha256": "c6941304064840a050225a7df1a20e3b062cfeea40d6ce87ab28781bc321c56f",
-        "length": 164147136
-      },
-      {
         "id": "proof-verus-launcher",
         "location": ".chrono-harness/bin/verus",
         "presence": "present",
@@ -265,18 +197,6 @@
         "location": ".chrono-harness/bin/cargo",
         "presence": "present",
         "sha256": "f5feea24962b670205ff7e8d9d465e4a2444f8e5b741beb063d3060d09c40f7f"
-      },
-      {
-        "id": "archive-rustc",
-        "location": "bin/rustc",
-        "presence": "present",
-        "sha256": "4b5fa0c9e8728ad557ac46724cfeee63b8e5849dd3c3e93f9f21ff32967730df",
-        "relative_to_sysroot": {
-          "tool": "verus",
-          "toolchain": "1.100.1-x86_64-unknown-linux-gnu",
-          "target": "x86_64-unknown-linux-gnu"
-        },
-        "length": 647384
       }
     ]
   },
@@ -410,15 +330,6 @@
           "environment:RUSTUP_HOME",
           "environment:RUSTUP_TOOLCHAIN",
           "environment:CARGO_HOME",
-          "input:verus",
-          "input:verus-backend",
-          "input:verus-solver",
-          "input:verus-vstd-proof",
-          "input:verus-vstd-rlib",
-          "input:verus-builtin-rlib",
-          "input:verus-builtin-macros",
-          "input:verus-state-machine-macros",
-          "input:rustc-driver",
           "input:proof-verus-launcher"
         ]
       },
@@ -490,8 +401,7 @@
           "environment:HOME",
           "environment:CARGO_HOME",
           "environment:RUSTUP_HOME",
-          "environment:RUSTUP_TOOLCHAIN",
-          "input:archive-rustc"
+          "environment:RUSTUP_TOOLCHAIN"
         ]
       },
       {
@@ -505,8 +415,7 @@
           "environment:HOME",
           "environment:CARGO_HOME",
           "environment:RUSTUP_HOME",
-          "environment:RUSTUP_TOOLCHAIN",
-          "input:archive-rustc"
+          "environment:RUSTUP_TOOLCHAIN"
         ]
       }
     ]

@@ -2169,51 +2169,6 @@
           },
           {
             "kind": "runtime-input",
-            "from": "input:verus",
-            "to": "script:harness"
-          },
-          {
-            "kind": "runtime-input",
-            "from": "input:verus-backend",
-            "to": "script:harness"
-          },
-          {
-            "kind": "runtime-input",
-            "from": "input:verus-solver",
-            "to": "script:harness"
-          },
-          {
-            "kind": "runtime-input",
-            "from": "input:verus-vstd-proof",
-            "to": "script:harness"
-          },
-          {
-            "kind": "runtime-input",
-            "from": "input:verus-vstd-rlib",
-            "to": "script:harness"
-          },
-          {
-            "kind": "runtime-input",
-            "from": "input:verus-builtin-rlib",
-            "to": "script:harness"
-          },
-          {
-            "kind": "runtime-input",
-            "from": "input:verus-builtin-macros",
-            "to": "script:harness"
-          },
-          {
-            "kind": "runtime-input",
-            "from": "input:verus-state-machine-macros",
-            "to": "script:harness"
-          },
-          {
-            "kind": "runtime-input",
-            "from": "input:rustc-driver",
-            "to": "script:harness"
-          },
-          {
-            "kind": "runtime-input",
             "from": "input:proof-verus-launcher",
             "to": "script:harness"
           },
@@ -2365,11 +2320,6 @@
           {
             "kind": "runtime-input",
             "from": "input:archive-cargo",
-            "to": "script:harness"
-          },
-          {
-            "kind": "runtime-input",
-            "from": "input:archive-rustc",
             "to": "script:harness"
           }
         ]
@@ -2629,51 +2579,6 @@
           },
           {
             "kind": "runtime-input",
-            "from": "input:verus",
-            "to": "script:harness"
-          },
-          {
-            "kind": "runtime-input",
-            "from": "input:verus-backend",
-            "to": "script:harness"
-          },
-          {
-            "kind": "runtime-input",
-            "from": "input:verus-solver",
-            "to": "script:harness"
-          },
-          {
-            "kind": "runtime-input",
-            "from": "input:verus-vstd-proof",
-            "to": "script:harness"
-          },
-          {
-            "kind": "runtime-input",
-            "from": "input:verus-vstd-rlib",
-            "to": "script:harness"
-          },
-          {
-            "kind": "runtime-input",
-            "from": "input:verus-builtin-rlib",
-            "to": "script:harness"
-          },
-          {
-            "kind": "runtime-input",
-            "from": "input:verus-builtin-macros",
-            "to": "script:harness"
-          },
-          {
-            "kind": "runtime-input",
-            "from": "input:verus-state-machine-macros",
-            "to": "script:harness"
-          },
-          {
-            "kind": "runtime-input",
-            "from": "input:rustc-driver",
-            "to": "script:harness"
-          },
-          {
-            "kind": "runtime-input",
             "from": "input:proof-verus-launcher",
             "to": "script:harness"
           },
@@ -2825,11 +2730,6 @@
           {
             "kind": "runtime-input",
             "from": "input:archive-cargo",
-            "to": "script:harness"
-          },
-          {
-            "kind": "runtime-input",
-            "from": "input:archive-rustc",
             "to": "script:harness"
           }
         ]
