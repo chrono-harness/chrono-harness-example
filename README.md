@@ -57,6 +57,8 @@ chrono-worktree host-maintenance-install --host-root . --label-prefix org.chrono
 
 到期只改变清理资格。定时唤醒、业务事件或显式运行 `.chrono-harness/bin/chrono-worktree maintain` 后会再次检查。各入口共用整机独占锁。事件服务未安装时业务 stderr 会报告 `wake-failed`，`requested` 表示数据报已发出，原始维护报告记录实际处置。
 
+定时服务直接调用 `maintain`。事件通知和维护执行者忙时的请求转发需要 socket。若看到 `path must be shorter than SUN_LEN`，请在路径较短的主检出配置事件服务。两平台的[隔离验收](https://github.com/chrono-harness/chrono-harness-example/actions/runs/49828018054)核对了默认配置，实际执行使用短周期。
+
 在 macOS 的用户会话中，从主检出运行以下命令。替换已安装的旧 job 时，先卸载同一检出的旧版本。安装路径需满足 Unix 套接字长度限制。
 
 ```sh
