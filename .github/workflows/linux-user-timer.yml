@@ -27,7 +27,9 @@ jobs:
           git config user.email example-acceptance@example.invalid
           mise trust
           mise install http:chrono-worktree
-          CHRONO_CI_WORKTREE_EXECUTABLE=$(mise which chrono-worktree)
+          directory=$(mktemp -d "$RUNNER_TEMP/chrono-component.XXXXXXXX")
+          CHRONO_CI_WORKTREE_EXECUTABLE="$directory/chrono-worktree"
+          install -m 0755 "$(mise which chrono-worktree)" "$CHRONO_CI_WORKTREE_EXECUTABLE"
           export CHRONO_CI_WORKTREE_EXECUTABLE
           printf '%s  %s\n' 8c806ab92d81289b39c0dbc8fb6eb394d55fa7081813309ab3b674d95429a4e9 "$CHRONO_CI_WORKTREE_EXECUTABLE" | sha256sum -c -
           sh .chrono-harness/ci/install.sh
