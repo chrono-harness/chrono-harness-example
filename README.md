@@ -35,13 +35,27 @@ git show a2ef667c0424b61321b2b724ea3c2916b2155fca:.chrono-harness/config.json
 
 ## 本地任务工作树
 
-工作树配置登记了 24 小时删除窗口。任务中的 Python 缓存、工具链接和中间状态都属于任务工作树，已安装的二进制位于共享安装目录。有长期用途的文件应在窗口内提交到 Git 或上传持久存储。工作树通过本仓安装链接调用固定版本的登记判官。本次工作树升级同时引入了 `registration_program` 配置项。回退到 bootstrap.1 时，随该工具的版本声明一起回退此配置项。清理程序同时读取本仓的 `.chrono-harness/retention.json`，回收新产生且已无使用方的检查原件、工作树操作报告和维护清单。失败原件的诊断窗口为 24 小时。已有的未登记报告需核对具体使用方后处置。CI 任务随 GitHub 托管运行器回收。
+工作树的 [闲置窗口](.chrono-harness/cleanup.json) 是 21600 秒。首次可靠观察、受管使用和最后写入都满六小时后才允许回收。使用方应通过工作树租约访问检出，未登记的外部读者无法由写入时间识别。任务中的 Python 缓存、工具链接和中间状态属于任务工作树，已安装的二进制位于共享安装目录。[检查原件](.chrono-harness/retention.json) 的诊断窗口仍为 24 小时。活跃、未交接或无法确认归属的原件继续受保护。
+
+### 安装或刷新两小时定时维护
+
+在主检出安装固定工具后，使用相同的标签前缀安装和升级本克隆的定时服务。macOS 使用 launchd，Linux 使用 systemd 用户会话。安装工具本身不会启动服务。旧的 socket 服务仍可接收业务事件，原先另装的小时定时器应按下文逐实例停用。现有工作树有旧政策时先核实保管记录，按 `migrate --path` 迁移后再参与维护。
+
+```sh
+sh .chrono-harness/ci/install.sh
+export PATH="$PWD/.chrono-harness/bin:$PATH"
+chrono-worktree host-maintenance-install --host-root . --label-prefix org.chrono-harness.example-timer --worker-pin .config/mise/conf.d/chrono-harness.toml
+```
+
+核对安装回执中 `operation` 为 `maintain`，`interval_seconds` 为 7200。实际处置查维护原件。需要恢复时按 `source_preservation` 的 `original_ref`、`index_ref` 和 `retained_ref` 分别读回原 HEAD、暂存区和工作区。先在新目录检出原 HEAD，依次用 `git read-tree --reset -u "$retained_ref"` 和 `git read-tree "$index_ref"`，再用 `git status` 核对暂存与未跟踪文件。恢复分支留在本地。未声明的忽略文件会阻止原树移除。
+
+移动主检出前或停用定时时运行 `chrono-worktree host-maintenance-uninstall --host-root . --label-prefix org.chrono-harness.example-timer`，等待当前轮次完成。另行安装的事件入口按下文独立停用。
 
 ### 为主检出启用事件触发的维护
 
 在主检出运行 `sh .chrono-harness/ci/install.sh`，在交互 shell 执行 `export PATH="$PWD/.chrono-harness/bin:$PATH"`，并创建用户私有的 `.chrono-harness/state/`。工作树和 runner 在业务完成后向同一 Unix 数据报套接字发送事件。系统激活一个持有协调者排他租约的维护者，按登记的窗口处置工作树、原件和已启用的日志。宿主还登记了两个独立消费者，`chrono-pr pr-reminders` 清理已满 30 天的本地提醒，`chrono-distribution maintain` 回收已满 24 小时且读者已释放的安装下载。某项失败后，其余操作继续，维护报告保存各项真实结果。
 
-到期只改变清理资格。之后首个业务事件或显式运行 `.chrono-harness/bin/chrono-worktree maintain` 时会再次检查；机器空闲时没有固定回收时限。请在窗口内将有价值的产物移入 Git 或其他持久存储。服务未安装时业务 stderr 会报告 `wake-failed`；`requested` 表示数据报已发出，原始维护报告记录实际处置。
+到期只改变清理资格。定时唤醒、业务事件或显式运行 `.chrono-harness/bin/chrono-worktree maintain` 后会再次检查。各入口共用整机独占锁。事件服务未安装时业务 stderr 会报告 `wake-failed`，`requested` 表示数据报已发出，原始维护报告记录实际处置。
 
 在 macOS 的用户会话中，从主检出运行以下命令。替换已安装的旧 job 时，先卸载同一检出的旧版本。安装路径需满足 Unix 套接字长度限制。
 
