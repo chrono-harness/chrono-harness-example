@@ -1,0 +1,81 @@
+name: Linux user timer adoption
+on:
+  push:
+    branches: [integration/876-linux-timer]
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd
+        with:
+          version: 2026.11.12
+          cache: false
+          install: false
+      - name: Verify installed timer and recover a disposable checkout
+        shell: sh
+        run: |
+          set -eu
+          export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+          systemctl --user show-environment >/dev/null
+          root="$RUNNER_TEMP/example-876-isolated-very-long-primary-checkout-for-independent-direct-maintenance-0123456789"
+          git clone -q --no-local "$GITHUB_WORKSPACE" "$root"
+          cd "$root"
+          git switch -c dev
+          git config user.name example-acceptance
+          git config user.email example-acceptance@example.invalid
+          mise trust
+          sh .chrono-harness/ci/install.sh
+          export PATH="$root/.chrono-harness/bin:$PATH"
+          sha256sum .chrono-harness/bin/chrono-worktree
+          target="$RUNNER_TEMP/876-target"
+          git worktree add -b feature/876-positive "$target" HEAD
+          original=$(git rev-parse HEAD)
+          printf 'A\n' > "$target/pair"
+          git -C "$target" add pair
+          printf 'B\n' > "$target/pair"
+          printf 'C\n' > "$target/new"
+          chrono-worktree import --host-root . --path "$target" > "$RUNNER_TEMP/import.json"
+          prefix=org.chrono-harness.example-876
+          chrono-worktree host-maintenance-install --host-root . --label-prefix "$prefix" --worker-pin .config/mise/conf.d/chrono-harness.toml > "$RUNNER_TEMP/install.json"
+          jq . "$RUNNER_TEMP/install.json"
+          jq -e '.interval_seconds==7200 and .operation=="maintain"' "$RUNNER_TEMP/install.json"
+          label=$(jq -r '.target' "$RUNNER_TEMP/install.json")
+          timer="$label.timer"
+          service="$label.service"
+          systemctl --user is-enabled "$timer"
+          systemctl --user cat "$timer" "$service"
+          systemctl --user stop "$timer"
+          units="$HOME/.config/systemd/user"
+          mkdir -p "$units/$timer.d" "$units/$service.d"
+          receipt="$RUNNER_TEMP/receipt"
+          mkfifo "$receipt"
+          printf '[Timer]\nOnStartupSec=\nOnActiveSec=10s\nOnUnitActiveSec=10s\nAccuracySec=1s\n' > "$units/$timer.d/window.conf"
+          printf '[Service]\nExecStopPost=/bin/sh -c \047echo "$$SERVICE_RESULT" > "%s"\047\n' "$receipt" > "$units/$service.d/result.conf"
+          systemctl --user daemon-reload
+          systemctl --user start "$timer"
+          for round in 1 2 3
+          do
+            result=$(timeout 100 cat "$receipt")
+            printf 'timer round %s completed %s\n' "$round" "$result"
+            if [ "$result" != success ]; then
+              journalctl --user -u "$service" --no-pager -o cat | tail -c 4000
+              exit 1
+            fi
+          done
+          systemctl --user stop "$timer"
+          git worktree list --porcelain
+          test ! -e "$target"
+          test "$(git rev-parse feature/876-positive)" = "$original"
+          staged=$(git for-each-ref --format='%(objectname)' 'refs/heads/retained/*/index-*')
+          work=$(git for-each-ref --format='%(objectname)' 'refs/heads/retained/*/source-*')
+          test "$(git show "$staged:pair")" = A
+          test "$(git show "$work:pair")" = B
+          test "$(git show "$work:new")" = C
+          git for-each-ref --format='%(refname) %(objectname)' refs/heads/retained
+          chrono-worktree host-maintenance-uninstall --host-root . --label-prefix "$prefix"
