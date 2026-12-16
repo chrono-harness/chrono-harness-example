@@ -34,6 +34,9 @@ jobs:
           printf '%s  %s\n' 8c806ab92d81289b39c0dbc8fb6eb394d55fa7081813309ab3b674d95429a4e9 "$CHRONO_CI_WORKTREE_EXECUTABLE" | sha256sum -c -
           sh .chrono-harness/ci/install.sh
           export PATH="$root/.chrono-harness/bin:$PATH"
+          test -x .chrono-harness/bin/chrono-harness
+          ls -l .chrono-harness/bin/chrono-harness
+          sha256sum .chrono-harness/bin/chrono-harness
           sha256sum .chrono-harness/bin/chrono-worktree
           target="$RUNNER_TEMP/876-target"
           git worktree add -b feature/876-positive "$target" HEAD
@@ -55,6 +58,22 @@ jobs:
           systemctl --user stop "$timer"
           units="$HOME/.config/systemd/user"
           mkdir -p "$units/$timer.d" "$units/$service.d"
+          for setting in default cwd path
+          do
+            case "$setting" in
+              default) printf '[Service]\n' ;;
+              cwd) printf '[Service]\nWorkingDirectory=%s\n' "$root" ;;
+              path) printf '[Service]\nEnvironment="PATH=%s/.chrono-harness/bin:/usr/local/bin:/usr/bin:/bin"\n' "$root" ;;
+            esac > "$units/$service.d/environment.conf"
+            systemctl --user daemon-reload
+            systemctl --user show "$service" -p WorkingDirectory -p Environment
+            result=0
+            systemctl --user start "$service" || result=$?
+            printf '%s start status %s\n' "$setting" "$result"
+            systemctl --user show "$service" -p ExecMainStatus -p Result
+            journalctl --user -u "$service" -n 4 --no-pager -o cat | cut -c1-330
+            if [ "$setting" = path ]; then test "$result" = 0; fi
+          done
           receipt="$RUNNER_TEMP/receipt"
           mkfifo "$receipt"
           printf '[Timer]\nOnStartupSec=\nOnActiveSec=10s\nOnUnitActiveSec=10s\nAccuracySec=1s\n' > "$units/$timer.d/window.conf"
