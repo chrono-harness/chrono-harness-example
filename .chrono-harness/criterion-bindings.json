@@ -57,6 +57,17 @@
   {"requirement":"example/scheduled-maintenance","criterion":"916c6d9f2fb4134433f204744ced5e72ce4367a2","kind":"host","path":".chrono-harness/chrono-harness-example-maintenance@.service","owner":"host"},
   {"requirement":"example/scheduled-maintenance","criterion":"916c6d9f2fb4134433f204744ced5e72ce4367a2","kind":"rule","rule":"artifact.cleanup","repository":"chrono-harness/chrono-harness-instructions","sha256":"9ccb4292defb365e1725a93697e5a3106edb451d23a050fc1ee4f47a952fbcff"},
 
+  {"requirement":"example/scheduled-maintenance","criterion":"14c183769ce6a7e8890eb2e934e12b7b91d8a3d6","kind":"host","path":".config/mise/conf.d/chrono-harness.toml","owner":"host"},
+  {"requirement":"example/scheduled-maintenance","criterion":"14c183769ce6a7e8890eb2e934e12b7b91d8a3d6","kind":"host","path":".chrono-harness/ci/fixed-components/action.yml","owner":"host"},
+  {"requirement":"example/scheduled-maintenance","criterion":"14c183769ce6a7e8890eb2e934e12b7b91d8a3d6","kind":"host","path":".chrono-harness/worktree.json","owner":"host"},
+  {"requirement":"example/scheduled-maintenance","criterion":"14c183769ce6a7e8890eb2e934e12b7b91d8a3d6","kind":"host","path":".chrono-harness/cleanup.json","owner":"host"},
+  {"requirement":"example/scheduled-maintenance","criterion":"14c183769ce6a7e8890eb2e934e12b7b91d8a3d6","kind":"rule","rule":"artifact.cleanup","repository":"chrono-harness/chrono-harness-instructions","sha256":"9ccb4292defb365e1725a93697e5a3106edb451d23a050fc1ee4f47a952fbcff"},
+
+  {"requirement":"example/scheduled-maintenance","criterion":"849dbeae5664bd113ee181f003dc51099c0aa49d","kind":"host","path":".config/mise/conf.d/chrono-harness.toml","owner":"host"},
+  {"requirement":"example/scheduled-maintenance","criterion":"849dbeae5664bd113ee181f003dc51099c0aa49d","kind":"host","path":".chrono-harness/worktree.json","owner":"host"},
+  {"requirement":"example/scheduled-maintenance","criterion":"849dbeae5664bd113ee181f003dc51099c0aa49d","kind":"host","path":".chrono-harness/cleanup.json","owner":"host"},
+  {"requirement":"example/scheduled-maintenance","criterion":"849dbeae5664bd113ee181f003dc51099c0aa49d","kind":"rule","rule":"artifact.cleanup","repository":"chrono-harness/chrono-harness-instructions","sha256":"9ccb4292defb365e1725a93697e5a3106edb451d23a050fc1ee4f47a952fbcff"},
+
   {"requirement":"example/scheduled-maintenance","criterion":"20857a55bd13bf7ecd39acddda40a822589c553e","kind":"host","path":".chrono-harness/maintenance.json","owner":"host"},
   {"requirement":"example/scheduled-maintenance","criterion":"20857a55bd13bf7ecd39acddda40a822589c553e","kind":"host","path":".chrono-harness/cleanup.json","owner":"host"},
   {"requirement":"example/scheduled-maintenance","criterion":"20857a55bd13bf7ecd39acddda40a822589c553e","kind":"host","path":".chrono-harness/retention.json","owner":"host"},
