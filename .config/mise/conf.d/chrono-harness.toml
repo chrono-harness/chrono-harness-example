@@ -146,11 +146,11 @@ linux-x64 = { url = "https://github.com/chrono-harness/chrono-harness-test-git/r
 macos-arm64 = { url = "https://github.com/chrono-harness/chrono-harness-test-git/releases/download/v0.1.9/chrono-test-git-profile-macos-aarch64", checksum = "sha256:c25b92a854e3b790013c973a29deffdc3d6ad43576fcc18c7c9db9681ddcbf8d" }
 
 [tools."http:chrono-worktree"]
-version = "0.1.35-alpha.3"
+version = "0.1.36-alpha.1"
 bin = "chrono-worktree"
 [tools."http:chrono-worktree".platforms]
-linux-x64 = { url = "https://github.com/chrono-harness/chrono-harness-worktree/releases/download/v0.1.35-alpha.3/chrono-worktree-linux-x86_64", checksum = "sha256:8c806ab92d81289b39c0dbc8fb6eb394d55fa7081813309ab3b674d95429a4e9" }
-macos-arm64 = { url = "https://github.com/chrono-harness/chrono-harness-worktree/releases/download/v0.1.35-alpha.3/chrono-worktree-macos-aarch64", checksum = "sha256:af2b4911ae8c3042f4d7f20b32943264411d1c0a6f80c0f1af5de29ffd79cce9" }
+linux-x64 = { url = "https://github.com/chrono-harness/chrono-harness-worktree/releases/download/v0.1.36-alpha.1/chrono-worktree-linux-x86_64", checksum = "sha256:9fce4a4b204d8a1731e3618bb818e1addd14bb402c2b910577a89cfad3b28ad7" }
+macos-arm64 = { url = "https://github.com/chrono-harness/chrono-harness-worktree/releases/download/v0.1.36-alpha.1/chrono-worktree-macos-aarch64", checksum = "sha256:54551c3004b76f6b3befb97527a6a6e47287507399877f326861a066338ee2b1" }
 
 
 [tools.rust]

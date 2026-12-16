@@ -1,4 +1,4 @@
-name: Linux user timer adoption
+name: Installed user timers
 on:
   push:
     branches: [integration/876-linux-timer]
@@ -6,7 +6,11 @@ permissions:
   contents: read
 jobs:
   deploy:
-    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -17,27 +21,38 @@ jobs:
         shell: sh
         run: |
           set -eu
-          export XDG_RUNTIME_DIR="/run/user/$(id -u)"
-          systemctl --user show-environment >/dev/null
+          case "$RUNNER_OS" in
+            Linux)
+              export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+              systemctl --user show-environment >/dev/null
+              ;;
+            macOS) launchctl print "gui/$(id -u)" >/dev/null ;;
+          esac
           root="$RUNNER_TEMP/example-876-isolated-very-long-primary-checkout-for-independent-direct-maintenance-0123456789"
           git clone -q --no-local "$GITHUB_WORKSPACE" "$root"
           cd "$root"
+          root=$(pwd -P)
           git switch -c dev
           git config user.name example-acceptance
           git config user.email example-acceptance@example.invalid
+          jq -e '.age_policy | select(.idle_after_seconds==21600 and (has("reuse_after_seconds")|not) and (has("delete_after_seconds")|not))' .chrono-harness/cleanup.json
+          jq '.age_policy.idle_after_seconds=16' .chrono-harness/cleanup.json > "$RUNNER_TEMP/short.json"
+          mv "$RUNNER_TEMP/short.json" .chrono-harness/cleanup.json
+          git commit -m 'test: shorten idle observation on this disposable runner' .chrono-harness/cleanup.json
           mise trust
           mise install http:chrono-worktree
           directory=$(mktemp -d "$RUNNER_TEMP/chrono-component.XXXXXXXX")
           CHRONO_CI_WORKTREE_EXECUTABLE="$directory/chrono-worktree"
           install -m 0755 "$(mise which chrono-worktree)" "$CHRONO_CI_WORKTREE_EXECUTABLE"
           export CHRONO_CI_WORKTREE_EXECUTABLE
-          printf '%s  %s\n' 8c806ab92d81289b39c0dbc8fb6eb394d55fa7081813309ab3b674d95429a4e9 "$CHRONO_CI_WORKTREE_EXECUTABLE" | sha256sum -c -
+          shasum -a 256 "$CHRONO_CI_WORKTREE_EXECUTABLE"
           sh .chrono-harness/ci/install.sh
           export PATH="$root/.chrono-harness/bin:$PATH"
           test -x .chrono-harness/bin/chrono-harness
           ls -l .chrono-harness/bin/chrono-harness
-          sha256sum .chrono-harness/bin/chrono-harness
-          sha256sum .chrono-harness/bin/chrono-worktree
+          shasum -a 256 .chrono-harness/bin/chrono-harness
+          shasum -a 256 .chrono-harness/bin/chrono-worktree
+          test "$(shasum -a 256 .chrono-harness/bin/chrono-worktree | cut -c1-64)" = "$(shasum -a 256 "$CHRONO_CI_WORKTREE_EXECUTABLE" | cut -c1-64)"
           target="$RUNNER_TEMP/876-target"
           git worktree add -b feature/876-positive "$target" HEAD
           original=$(git rev-parse HEAD)
@@ -51,31 +66,38 @@ jobs:
           jq . "$RUNNER_TEMP/install.json"
           jq -e '.interval_seconds==7200 and .operation=="maintain"' "$RUNNER_TEMP/install.json"
           label=$(jq -r '.target' "$RUNNER_TEMP/install.json")
+          expected="/usr/bin:/bin:/usr/sbin:/sbin:$root/.chrono-harness/bin"
+          receipt="$RUNNER_TEMP/receipt"
+          mkfifo "$receipt"
+          if [ "$RUNNER_OS" = macOS ]; then
+            plist=$(jq -r '.files[0]' "$RUNNER_TEMP/install.json")
+            plutil -p "$plist"
+            test "$(plutil -extract StartInterval raw "$plist")" = 7200
+            test "$(plutil -extract EnvironmentVariables.PATH raw "$plist")" = "$expected"
+            test "$(plutil -extract ProgramArguments.1 raw "$plist")" = maintain
+            launchctl print "$label" | grep -E 'runs =|run interval|state =|exit code'
+            launchctl bootout "$label"
+            accelerated="$RUNNER_TEMP/short.plist"
+            cp "$plist" "$accelerated"
+            plutil -replace StartInterval -integer 12 "$accelerated"
+            plutil -replace RunAtLoad -bool NO "$accelerated"
+            plutil -replace StandardOutPath -string "$receipt" "$accelerated"
+            exec 3<>"$receipt"
+            launchctl bootstrap "gui/$(id -u)" "$accelerated"
+            jq -nce '[limit(3;inputs | {status,round_started,report_path,results:[.drain[]?.status]})] | . as $rounds | if all(.[];.status=="maintained" and .round_started==true) then $rounds else error("maintenance failed") end' <&3
+            launchctl print "$label" | grep -E 'runs =|run interval|state =|exit code'
+          else
           timer="$label.timer"
           service="$label.service"
           systemctl --user is-enabled "$timer"
           systemctl --user cat "$timer" "$service"
+          systemctl --user cat "$timer" | grep -Fx OnUnitActiveSec=7200
           systemctl --user stop "$timer"
           units="$HOME/.config/systemd/user"
           mkdir -p "$units/$timer.d" "$units/$service.d"
-          for setting in default cwd path
-          do
-            case "$setting" in
-              default) printf '[Service]\n' ;;
-              cwd) printf '[Service]\nWorkingDirectory=%s\n' "$root" ;;
-              path) printf '[Service]\nEnvironment="PATH=%s/.chrono-harness/bin:/usr/local/bin:/usr/bin:/bin"\n' "$root" ;;
-            esac > "$units/$service.d/environment.conf"
-            systemctl --user daemon-reload
-            systemctl --user show "$service" -p WorkingDirectory -p Environment
-            result=0
-            systemctl --user start "$service" || result=$?
-            printf '%s start status %s\n' "$setting" "$result"
-            systemctl --user show "$service" -p ExecMainStatus -p Result
-            journalctl --user -u "$service" -n 4 --no-pager -o cat | cut -c1-330
-            if [ "$setting" = path ]; then test "$result" = 0; fi
-          done
-          receipt="$RUNNER_TEMP/receipt"
-          mkfifo "$receipt"
+          test "$(systemctl --user show "$service" -p Environment --value)" = "PATH=$expected"
+          systemctl --user start "$service"
+          systemctl --user show "$service" -p WorkingDirectory -p Environment -p ExecMainStatus -p Result
           printf '[Timer]\nOnStartupSec=\nOnActiveSec=10s\nOnUnitActiveSec=10s\nAccuracySec=1s\n' > "$units/$timer.d/window.conf"
           printf '[Service]\nExecStopPost=/bin/sh -c \047echo "$$SERVICE_RESULT" > "%s"\047\n' "$receipt" > "$units/$service.d/result.conf"
           systemctl --user daemon-reload
@@ -90,6 +112,7 @@ jobs:
             fi
           done
           systemctl --user stop "$timer"
+          fi
           git worktree list --porcelain
           test ! -e "$target"
           test "$(git rev-parse feature/876-positive)" = "$original"
