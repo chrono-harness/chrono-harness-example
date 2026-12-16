@@ -12,11 +12,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd
-        with:
-          version: 2026.11.12
-          cache: false
-          install: false
+      - uses: ./.chrono-harness/ci/fixed-components
       - name: Verify installed timer and recover a disposable checkout
         shell: sh
         run: |
@@ -30,6 +26,10 @@ jobs:
           git config user.name example-acceptance
           git config user.email example-acceptance@example.invalid
           mise trust
+          mise install http:chrono-worktree
+          CHRONO_CI_WORKTREE_EXECUTABLE=$(mise which chrono-worktree)
+          export CHRONO_CI_WORKTREE_EXECUTABLE
+          printf '%s  %s\n' 8c806ab92d81289b39c0dbc8fb6eb394d55fa7081813309ab3b674d95429a4e9 "$CHRONO_CI_WORKTREE_EXECUTABLE" | sha256sum -c -
           sh .chrono-harness/ci/install.sh
           export PATH="$root/.chrono-harness/bin:$PATH"
           sha256sum .chrono-harness/bin/chrono-worktree
