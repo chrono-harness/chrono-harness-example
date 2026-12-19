@@ -186,6 +186,17 @@
       }
     },
     {
+      "path": ".chrono-harness/maintenance-worker.toml",
+      "owner": "host",
+      "surface": "product",
+      "cost": "unmeasured",
+      "edges": [],
+      "verification": {
+        "role": "data",
+        "roots": []
+      }
+    },
+    {
       "path": ".chrono-harness/ci/check.json",
       "owner": "host",
       "surface": "product",
@@ -1224,6 +1235,27 @@
     },
     {
       "path": ".chrono-harness/install-tools.sh",
+      "owner": "host",
+      "surface": "product",
+      "cost": "unmeasured",
+      "edges": [
+        {
+          "kind": "test-execution",
+          "to": "test:harness"
+        }
+      ],
+      "verification": {
+        "role": "program",
+        "roots": [
+          {
+            "path": ".chrono-harness/ci/installer_storage.rs",
+            "operation": "verify.installer-storage"
+          }
+        ]
+      }
+    },
+    {
+      "path": ".chrono-harness/setup-maintenance.sh",
       "owner": "host",
       "surface": "product",
       "cost": "unmeasured",

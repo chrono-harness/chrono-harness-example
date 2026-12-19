@@ -56,17 +56,11 @@ The [idle window](.chrono-harness/cleanup.json) is 21600 seconds. Six hours must
 
 ### Install or refresh the two-hour timer
 
-Run these commands in the primary checkout. Keep the label prefix when upgrading. macOS uses launchd and Linux uses the systemd user session. Installing tools alone leaves the timer inactive. The old socket can still receive business events. Disable separately installed hourly timers per instance as shown below. For old worktree policies, check custody records and use `migrate --path` before maintenance.
-
-```sh
-sh .chrono-harness/ci/install.sh
-export PATH="$PWD/.chrono-harness/bin:$PATH"
-chrono-worktree host-maintenance-install --host-root . --label-prefix org.chrono-harness.example-timer --worker-pin .config/mise/conf.d/chrono-harness.toml
-```
+Run `mise run harness-setup` in the primary checkout. It installs or updates the timer with the prefix `org.chrono-harness.example-timer` using launchd on macOS or a systemd user session on Linux. CI, linked worktrees and `CHRONO_WORKTREE_TIMER=off` skip installation. Existing timers keep running. The old socket can still receive business events. Disable separately installed hourly timers per instance as shown below. For old worktree policies, check custody records and use `migrate --path` before maintenance.
 
 Check the installation receipt for `operation` equal to `maintain` and `interval_seconds` equal to 7200. Use the maintenance report to see what actually happened. To recover, take `original_ref`, `index_ref` and `retained_ref` from `source_preservation`. They identify the original HEAD, index and working tree. Check out the original HEAD in a fresh directory. Set the shell variables from the receipt. Run `git read-tree --reset -u "$retained_ref"`, then `git read-tree "$index_ref"` and inspect staged and untracked files with `git status`. Recovery branches stay local. Undeclared ignored files prevent removal of the old tree.
 
-Before moving the primary checkout or stopping the timer, run `chrono-worktree host-maintenance-uninstall --host-root . --label-prefix org.chrono-harness.example-timer` and wait for the current round. Disable any separate event service independently.
+Before moving the primary checkout or stopping the timer, run `mise exec -- chrono-worktree host-maintenance-uninstall --host-root . --label-prefix org.chrono-harness.example-timer` and wait for the current round. Disable any separate event service independently.
 
 <a id="为主检出启用事件触发的维护"></a>
 

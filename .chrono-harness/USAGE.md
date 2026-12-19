@@ -47,3 +47,11 @@ The template supports the Z3 solver bundled with the pinned Verus package. `veru
 Read the original `stderr` from your project's failed Verus operation. If the loader reports missing libraries for Z3, use a compatible OS image with those libraries. The template has no custom solver path option. Keep environment isolation and the pinned package intact.
 
 Rerun the same check on the same source and confirm that the proof actually ran, succeeded and verified the expected items. A skipped operation or zero verified items cannot confirm recovery.
+
+<a id="工作树自动维护"></a>
+
+## Automatic worktree maintenance
+
+In the primary checkout, `mise run harness-setup` installs the [pinned worker](maintenance-worker.toml) to check the [host policy](cleanup.json) every two hours. After six idle hours it checks for active users and preserves source changes before removing eligible worktrees. The original branch stays unchanged. Protected directories remain in place. See [worktree recovery](../README.md#manage-local-worktrees) to locate the original commit, index and working tree refs in the receipt.
+
+CI and linked checkouts skip installation. Use `CHRONO_WORKTREE_TIMER=off mise run harness-setup` to skip this installation only. To stop an existing service, run `mise exec -- chrono-worktree host-maintenance-uninstall --host-root . --label-prefix org.chrono-harness.example-timer` in the primary checkout.

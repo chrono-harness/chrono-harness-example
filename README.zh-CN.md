@@ -52,17 +52,11 @@ git show a2ef667c0424b61321b2b724ea3c2916b2155fca:.chrono-harness/config.json
 
 ### 安装或刷新两小时定时维护
 
-在主检出安装固定工具后，使用相同的标签前缀安装和升级本克隆的定时服务。macOS 使用 launchd，Linux 使用 systemd 用户会话。安装工具本身不会启动服务。旧的 socket 服务仍可接收业务事件，原先另装的小时定时器应按下文逐实例停用。现有工作树有旧政策时先核实保管记录，按 `migrate --path` 迁移后再参与维护。
-
-```sh
-sh .chrono-harness/ci/install.sh
-export PATH="$PWD/.chrono-harness/bin:$PATH"
-chrono-worktree host-maintenance-install --host-root . --label-prefix org.chrono-harness.example-timer --worker-pin .config/mise/conf.d/chrono-harness.toml
-```
+在主检出运行 `mise run harness-setup`，默认使用 `org.chrono-harness.example-timer` 安装或更新本克隆的定时服务。macOS 使用 launchd，Linux 使用 systemd 用户会话。CI、关联检出及设置 `CHRONO_WORKTREE_TIMER=off` 时跳过本次安装。已安装的服务继续运行。旧的 socket 服务仍可接收业务事件，原先另装的小时定时器应按下文逐实例停用。现有工作树有旧政策时先核实保管记录，按 `migrate --path` 迁移后再参与维护。
 
 核对安装回执中 `operation` 为 `maintain`，`interval_seconds` 为 7200。实际处置查维护原件。需要恢复时按 `source_preservation` 的 `original_ref`、`index_ref` 和 `retained_ref` 分别读回原 HEAD、暂存区和工作区。先在新目录检出原 HEAD，依次用 `git read-tree --reset -u "$retained_ref"` 和 `git read-tree "$index_ref"`，再用 `git status` 核对暂存与未跟踪文件。恢复分支留在本地。未声明的忽略文件会阻止原树移除。
 
-移动主检出前或停用定时时运行 `chrono-worktree host-maintenance-uninstall --host-root . --label-prefix org.chrono-harness.example-timer`，等待当前轮次完成。另行安装的事件入口按下文独立停用。
+移动主检出前或停用定时时运行 `mise exec -- chrono-worktree host-maintenance-uninstall --host-root . --label-prefix org.chrono-harness.example-timer`，等待当前轮次完成。另行安装的事件入口按下文独立停用。
 
 ### 为主检出启用事件触发的维护
 

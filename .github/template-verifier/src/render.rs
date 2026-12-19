@@ -196,11 +196,14 @@ impl<'py> Host<'py> {
                 .get_item("harness-setup")?
                 .get_item("run")
         };
+        let mut expected = setup(&rendered)?.extract::<Vec<String>>()?;
+        expected.push("sh .chrono-harness/setup-maintenance.sh".to_owned());
+        let expected = PyList::new(self.py, expected)?.into_any();
         self.require(
             "setup",
             &setup(config)?,
-            "host setup must use the rendered tool installer",
-            Some(&setup(&rendered)?),
+            "host setup must run the rendered installer followed by maintenance setup",
+            Some(&expected),
         )?;
         self.require(
             "auto-install",
