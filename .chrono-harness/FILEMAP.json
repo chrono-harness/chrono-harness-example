@@ -721,7 +721,11 @@
           "kind": "test-execution",
           "to": "test:harness"
         }
-      ]
+      ],
+      "verification": {
+        "role": "data",
+        "roots": []
+      }
     },
     {
       "path": ".chrono-harness/rules.json",
@@ -1098,7 +1102,11 @@
       "owner": "host",
       "surface": "documentation",
       "cost": "unmeasured",
-      "edges": []
+      "edges": [],
+      "verification": {
+        "role": "data",
+        "roots": []
+      }
     },
     {
       "path": ".github/ISSUE_TEMPLATE/documentation.zh-CN.yml",
@@ -1138,7 +1146,11 @@
       "owner": "host",
       "surface": "documentation",
       "cost": "unmeasured",
-      "edges": []
+      "edges": [],
+      "verification": {
+        "role": "data",
+        "roots": []
+      }
     },
     {
       "path": ".github/ISSUE_TEMPLATE/question.zh-CN.yml",
@@ -1156,7 +1168,11 @@
       "owner": "host",
       "surface": "documentation",
       "cost": "unmeasured",
-      "edges": []
+      "edges": [],
+      "verification": {
+        "role": "data",
+        "roots": []
+      }
     },
     {
       "path": ".github/PULL_REQUEST_TEMPLATE.zh-CN.md",

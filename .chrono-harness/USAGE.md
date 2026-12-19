@@ -22,7 +22,7 @@ Refresh the root guide with `mise run harness-setup`. Set [rules.json](rules.jso
 
 ## Verify the host
 
-In a registered development worktree run `sh .chrono-harness/ci/install.sh` followed by `.chrono-harness/bin/chrono-harness check`. Seven judges select [business checks](../check.py) and [installer tests](ci/check-install-location.py) from the change. The Ubuntu example and harness jobs use the same entry point. The aggregate reads original unit reports.
+In a registered development worktree run `sh .chrono-harness/ci/install.sh`, then `export PATH="$PWD/.chrono-harness/bin:$PATH"` and `.chrono-harness/bin/chrono-harness check`. Seven judges select [business checks](../check.py) and [installer tests](ci/check-install-location.py) from the change. The Ubuntu example and harness jobs use the same entry point. The aggregate reads original unit reports.
 
 Run `bash .chrono-harness/ci/pr-adoption.sh [PIN BINARY]` to verify the installed chrono-pr. Omit both arguments for mise selection or provide the recipe and executable together. The launcher selects and verifies the adjacent Rust program. Sources and platform outputs live in [pr-adoption](ci/pr-adoption/). Use Rust 1.100.1 and its Cargo.lock there with `cargo build --release --locked --bin example-pr-adoption`. Linux x86_64 uses `--target x86_64-unknown-linux-musl` with the `rust-lld` linker.
 

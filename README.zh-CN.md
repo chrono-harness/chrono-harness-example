@@ -35,7 +35,7 @@ GitHub Actions 自动合并依赖 PR 后，工作流从 CodeQL 完成事件取�
 
 在 GitHub Actions 查看 **Example / aggregate**。先看 `detect` 选出的单元，再看相同提交和尝试号下的单元报告与汇总。若单元失败，先读该操作的标准错误和退出码。缺少原件时保留未验证状态。
 
-在开发工作树中运行 `sh .chrono-harness/ci/install.sh` 和 `.chrono-harness/bin/chrono-harness check`。默认分支已登记七项判官，按变更选择业务和安装器的测试。
+在开发工作树中运行 `sh .chrono-harness/ci/install.sh`，再执行 `export PATH="$PWD/.chrono-harness/bin:$PATH"` 和 `.chrono-harness/bin/chrono-harness check`。默认分支已登记七项判官，按变更选择业务和安装器的测试。
 
 历史 `profile/full` 分支记录了同一 Python 业务早期的集成证明。支持 macOS 26 arm64 和 Ubuntu 24.04 x86_64。要查看已验收配置，从本仓检出运行以下命令。
 

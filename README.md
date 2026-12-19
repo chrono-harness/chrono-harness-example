@@ -33,7 +33,7 @@ For dependency PRs merged automatically by Actions, the CodeQL completion event 
 
 ## Verify a change
 
-In a registered development worktree run `sh .chrono-harness/ci/install.sh` followed by `.chrono-harness/bin/chrono-harness check`. Seven judges select business and installer tests by impact. Run `python3 -B check.py` for the program, `.chrono-harness/bin/chrono-ci verify --host-root . --config .chrono-harness/ci/units.json` for CI and workflow agreement, and `python3 -B .chrono-harness/ci/check-install-location.py` for installation paths.
+In a registered development worktree run `sh .chrono-harness/ci/install.sh`, then `export PATH="$PWD/.chrono-harness/bin:$PATH"` and `.chrono-harness/bin/chrono-harness check`. Seven judges select business and installer tests by impact. Run `python3 -B check.py` for the program, `.chrono-harness/bin/chrono-ci verify --host-root . --config .chrono-harness/ci/units.json` for CI and workflow agreement, and `python3 -B .chrono-harness/ci/check-install-location.py` for installation paths.
 
 In **Example / aggregate**, inspect the units chosen by `detect`, then the unit reports and aggregate for that commit and attempt. On failure read the operation’s stderr and exit code first. Missing originals leave the outcome unverified.
 
