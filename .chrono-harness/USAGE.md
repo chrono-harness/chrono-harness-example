@@ -1,29 +1,47 @@
-# chrono-harness/chrono-harness-example 工具入口
+<a id="chrono-harnesschrono-harness-example-工具入口"></a>
 
-组件的用途、开发仓库和示例见 [Chrono Harness 用户与开发者入口](https://github.com/chrono-harness/chrono-harness-main)。
+# Tools for chrono-harness-example
 
-本仓是 Python 业务示例。业务代码和登记检查分别由 example 与 harness 单元验证。
+[简体中文](USAGE.zh-CN.md) · [Example and recovery](../README.md) · [Project index](https://github.com/chrono-harness/chrono-harness-main) · [Attribution](../docs/licenses/methodology-attribution.md)
 
-开发分支为 `dev`，正式分支为 `main`。本仓选装 `cache`、`ci`、`diagnostics`、`distribution`、`harness`、`host-bootstrap`、`host-release`、`inputs`、`instructions`、`judge-ci`、`judge-cost`、`judge-filemap`、`judge-mixed`、`judge-projects`、`registration`、`judge-routes`、`judge-workflow`、`pr`、`test-git`、`worktree`、`verus`。
+This repository is a Python example. The example unit tests the program and the harness unit checks registration. Submit changes to `dev`. Stable releases use `main`.
 
-[组织协作规范](https://github.com/chrono-harness/chrono-harness-instructions/blob/dev/docs/contributing.md)
+Selected components include `cache`, `ci`, `diagnostics`, `distribution`, `harness`, `host-bootstrap`, `host-release`, `inputs`, `instructions`, `judge-ci`, `judge-cost`, `judge-filemap`, `judge-mixed`, `judge-projects`, `registration`, `judge-routes`, `judge-workflow`, `pr`, `test-git`, `worktree` and `verus`.
 
-首次检出运行 `mise trust` 和 `mise run harness-setup`。本仓默认安装策略为 `pinned`。固定配方读取 [.config/mise/conf.d/chrono-harness.toml](../.config/mise/conf.d/chrono-harness.toml)。模板答案 `tool_versions` 可以按工具命令指定精确标签。临时运行 `CHRONO_TOOL_CHANNEL=preview mise run harness-setup` 会为已选组织工具安装各自最新测试版，也可以把 `preview` 换成 `stable` 或精确的 `v` 标签。再次运行普通安装即可恢复本仓选择。本仓 CI 的业务启动器按登记安装检查所需的工具。各分支、标签和 detached HEAD 使用相同规则。
+## Install and select versions
 
-刷新根指南使用 `mise run harness-setup`。`.chrono-harness/rules.json` 可用 `all` 配合 `exclude`，或 `only` 配合 `include` 逐项选择规则 ID，`off` 关闭继承。
+Run `mise trust` then `mise run harness-setup` on first checkout. The default `pinned` channel uses the [fixed recipe](../.config/mise/conf.d/chrono-harness.toml). Set individual release tags with `tool_versions` in the [Copier answers](template-answers.yml). This host resolves chrono-diagnostics from the stable channel on each setup. Other commands use fixed versions.
 
-用 `mise exec -- chrono-pr pr-reminders` 查看本地提醒，再运行 `mise exec -- chrono-pr pr-status --pr NUMBER --head-sha SHA` 查询 GitHub。
+Use `CHRONO_TOOL_CHANNEL=preview mise run harness-setup` for one installation of the latest previews. You can substitute `stable` or an exact `v` tag available for all selected commands. Run ordinary setup again to restore the saved choices. The same policy applies on branches, tags and detached commits. CI uses its registered batch installer for the check tools.
 
-## 本仓验证
+## Rules and contributions
 
-在已登记的开发工作树中运行 `sh .chrono-harness/ci/install.sh` 安装工具，再运行 `.chrono-harness/bin/chrono-harness check`。七项判官按变更选择 [业务检查](../check.py) 和 [安装器测试](ci/check-install-location.py)。CI 在 Ubuntu 的 example 和 harness 两个单元运行同一入口，汇总作业读取两个单元的原始报告。
+Refresh the root guide with `mise run harness-setup`. Set [rules.json](rules.json) to `all` with optional `exclude`, `only` with `include` for individual rule IDs or `off` to disable inheritance. Follow the [contribution guide](https://github.com/chrono-harness/chrono-harness-instructions/blob/dev/docs/contributing.md). Review reminders returned by PR operations. Query GitHub with `mise exec -- chrono-pr pr-status --pr NUMBER --head-sha SHA`.
 
-原 `bash .chrono-harness/ci/pr-adoption.sh [PIN BINARY]` 运行已安装 chrono-pr 的采用检查。零参数时由 mise 选择组件，显式传入时使用指定配方与程序。启动器选择并校验相邻的 Rust 程序。源码和两平台产物位于 `.chrono-harness/ci/pr-adoption/`。用 Rust 1.100.1 及该目录的 Cargo.lock 执行 `cargo build --release --locked --bin example-pr-adoption` 生成本机程序。Linux x86_64 产物使用 `--target x86_64-unknown-linux-musl` 和链接器 `rust-lld`。
+<a id="本仓验证"></a>
 
-本仓的 chrono-diagnostics 跟随最新正式版；其他命令使用本仓固定配方。每次运行 `mise run harness-setup` 都重新解析 diagnostics 的正式通道。
+## Verify the host
 
-要切换项目语言，在干净的工作区运行以下命令选择英文或简体中文。将生成文件和答案一起提交。
+In a registered development worktree run `sh .chrono-harness/ci/install.sh` followed by `.chrono-harness/bin/chrono-harness check`. Seven judges select [business checks](../check.py) and [installer tests](ci/check-install-location.py) from the change. The Ubuntu example and harness jobs use the same entry point. The aggregate reads original unit reports.
+
+Run `bash .chrono-harness/ci/pr-adoption.sh [PIN BINARY]` to verify the installed chrono-pr. Omit both arguments for mise selection or provide the recipe and executable together. The launcher selects and verifies the adjacent Rust program. Sources and platform outputs live in [pr-adoption](ci/pr-adoption/). Use Rust 1.100.1 and its Cargo.lock there with `cargo build --release --locked --bin example-pr-adoption`. Linux x86_64 uses `--target x86_64-unknown-linux-musl` with the `rust-lld` linker.
+
+## Troubleshoot failures
+
+For `Unsupported runner platform`, use Linux x86_64 or macOS arm64. If the installation directory is inside the worktree, point `CHRONO_EXAMPLE_INSTALL_ROOT` outside it. For `Invalid PR adoption executable checksum`, stop using the program and check the launcher and binary from the same commit before retrying. For a template mismatch, compare the reported file with the output of the saved release. If local guidance is missing, verify that both usage guides retain the Python example steps. See [worktree recovery](../README.md#manage-local-worktrees) for maintenance errors.
+
+## Switch languages
+
+This example defaults to English. Choose English or Simplified Chinese in a clean checkout. Run `mise run harness-setup` again and commit the generated files, answers and FILEMAP updates together.
 
 ```sh
 uvx --from copier==9.19.1 copier update --vcs-ref :current: --answers-file .chrono-harness/template-answers.yml --skip-answered --ask language
 ```
+
+## When Verus starts but Z3 does not
+
+The template supports the Z3 solver bundled with the pinned Verus package. `verus --version` can succeed even when the system cannot load Z3. On Linux x86_64, the Z3 shipped with Verus `0.2026.12.06.d8ac11a` needs glibc and libstdc++ providing `GLIBC_2.38` and `GLIBCXX_3.4.32`, respectively. Check the runtime on both your machine and the CI runner.
+
+Read the original `stderr` from your project's failed Verus operation. If the loader reports missing libraries for Z3, use a compatible OS image with those libraries. The template has no custom solver path option. Keep environment isolation and the pinned package intact.
+
+Rerun the same check on the same source and confirm that the proof actually ran, succeeded and verified the expected items. A skipped operation or zero verified items cannot confirm recovery.

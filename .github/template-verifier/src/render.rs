@@ -12,11 +12,17 @@ const FILES: &[&str] = &[
     ".github/workflows/dependabot-auto-merge.yml",
     ".github/roadmap.cjs",
     ".github/PULL_REQUEST_TEMPLATE.md",
+    ".github/PULL_REQUEST_TEMPLATE.zh-CN.md",
     ".github/ISSUE_TEMPLATE/bug.yml",
+    ".github/ISSUE_TEMPLATE/bug.zh-CN.yml",
     ".github/ISSUE_TEMPLATE/documentation.yml",
+    ".github/ISSUE_TEMPLATE/documentation.zh-CN.yml",
     ".github/ISSUE_TEMPLATE/enhancement.yml",
+    ".github/ISSUE_TEMPLATE/enhancement.zh-CN.yml",
     ".github/ISSUE_TEMPLATE/question.yml",
+    ".github/ISSUE_TEMPLATE/question.zh-CN.yml",
     "docs/licenses/methodology-attribution.md",
+    "docs/licenses/methodology-attribution.zh-CN.md",
     "docs/licenses/trureturing-Apache-2.0.txt",
 ];
 const ROADMAP: &str = ".github/workflows/issue-roadmap.yml";
@@ -225,14 +231,20 @@ impl<'py> Host<'py> {
                 Some(&bin(&selected)?),
             )?;
         }
-        let usage = file(host, ".chrono-harness/USAGE.md")?.call_method0("read_text")?;
-        self.require(
-            "usage",
-            &PyBool::new(self.py, usage.contains("本仓是 Python 业务示例")?)
-                .to_owned()
-                .into_any(),
-            "the example has lost its local usage instructions",
-            None,
-        )
+        for (path, message) in [
+            (".chrono-harness/USAGE.md", "This repository is a Python example"),
+            (".chrono-harness/USAGE.zh-CN.md", "本仓是 Python 业务示例"),
+        ] {
+            let usage = file(host, path)?.call_method0("read_text")?;
+            self.require(
+                "usage",
+                &PyBool::new(self.py, usage.contains(message)?)
+                    .to_owned()
+                    .into_any(),
+                &format!("missing local example instructions in {path}"),
+                None,
+            )?;
+        }
+        Ok(())
     }
 }

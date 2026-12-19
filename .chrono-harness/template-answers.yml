@@ -78,8 +78,9 @@ features:
 - worktree
 - verus
 generate_check: false
+worktree_maintenance: false
 github_templates: true
-language: zh-CN
+language: en
 local_check_retention: false
 manage_roadmap: true
 native_check_keep_seconds: 0

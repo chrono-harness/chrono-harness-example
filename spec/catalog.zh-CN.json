@@ -1,0 +1,167 @@
+{
+  "schema": 2,
+  "repository": "chrono-harness/chrono-harness-example",
+  "requirements": [
+    {
+      "id": "example/compare-logical-unit",
+      "title": "按同一逻辑单元比较拆分前后",
+      "behavior": "拆分、合并或重命名对原逻辑范围的影响，须从固定前后提交及明确对应的种子出发比较，并保全实际接口和测试义务。",
+      "acceptance": [
+        "对同一个逻辑单元可沿映射查到两端真实计划与测试，单纯分组变化不会被计为已测收益。"
+      ],
+      "requires": [
+        "example/installed-tool-refactor"
+      ],
+      "evidence": [
+        "https://github.com/chrono-harness/chrono-harness-example/issues/92",
+        "https://github.com/chrono-harness/chrono-harness-example/issues/92#issuecomment-7127021433",
+        "https://github.com/chrono-harness/chrono-harness-example/issues/92#issuecomment-7127161522"
+      ]
+    },
+    {
+      "id": "example/external-mise-directory",
+      "title": "安装前核实工作树外的 mise 目录",
+      "behavior": "示例宿主在安装前解析 mise 实际使用的安装目录，检查它位于当前工作树之外，避免工具安装随检出一起处置。",
+      "acceptance": [
+        "对位于工作树内的目标在写入前失败；使用工作树外的登记目录能完成安装，并核对实际工具位置。"
+      ],
+      "requires": [
+        "judge-workflow/branch-integration-evidence",
+        "runner/artifact-lifetime"
+      ],
+      "evidence": [
+        "https://github.com/chrono-harness/chrono-harness-example/issues/93"
+      ]
+    },
+    {
+      "id": "example/fixed-pr-client-adoption",
+      "title": "按提交验收已安装的 PR 客户端",
+      "behavior": "示例仓在更新 PR 及落地作业中从固定配方安装 chrono-pr。两平台各自核对下载的字节与配方摘要，并使用安装好的客户端读取真实 GitHub Actions 运行。",
+      "acceptance": [
+        "更新 PR 的作业报告精确候选及 PR head。落地作业识别产生 dev 提交的合并 PR，并报告两个平台实际安装的版本与摘要。",
+        "后续发行不影响同一提交的安装。撤销单组件更新后可用前一版的固定配方安装和执行。"
+      ],
+      "requires": [
+        "pr/run-watch"
+      ]
+    },
+    {
+      "id": "example/installed-tool-refactor",
+      "title": "用正式工具核实示例宿主拆分",
+      "behavior": "示例维护者在实际已采用的独立工具下完成一次可观察的依赖拆分，固定消费者、前后测试义务、执行结果和相关成本。",
+      "acceptance": [
+        "从实际宿主入口核对固定前后提交、工具身份、选择的测试和成本读数，能定位迁移后的真实消费者。"
+      ],
+      "requires": [
+        "judge-filemap/impact-result-witnesses",
+        "judge-cost/cost-record-provenance",
+        "judge-projects/test-helper-invocation",
+        "example/refactor-by-consumer",
+        "judge-cost/resource-consumption-evidence"
+      ],
+      "evidence": [
+        "https://github.com/chrono-harness/chrono-harness-example/issues/92"
+      ]
+    },
+    {
+      "id": "example/measure-refactor-cost",
+      "title": "记录可比较的重构成本",
+      "behavior": "示例在相同输入、方法、单位及测量窗口下报告具体改善和退化的维度，对未测成本明确标为 unknown。",
+      "acceptance": [
+        "当一项成本下降而另一项增加时，两项读数分别可见。未测项没有零值、加速或全局最优的断言。"
+      ],
+      "requires": [
+        "example/installed-tool-refactor",
+        "judge-cost/cost-record-provenance"
+      ],
+      "evidence": [
+        "https://github.com/chrono-harness/chrono-harness-example/issues/92",
+        "https://github.com/chrono-harness/chrono-harness-judge-cost/issues/12",
+        "https://github.com/chrono-harness/chrono-harness-example/issues/92#issuecomment-7163554890"
+      ]
+    },
+    {
+      "id": "example/preserve-refactor-obligations",
+      "title": "保护依赖登记与测试义务",
+      "behavior": "重构保持仍有使用方的边、测试及实际替代行为；图指标或空壳工程无法单独证明拆分交付。",
+      "acceptance": [
+        "移除一个仍需的操作或边后，对应判官报告缺口。无法取得替代证据时，状态保留为未验证。"
+      ],
+      "requires": [
+        "example/installed-tool-refactor",
+        "judge-registration/retirement-mapping"
+      ],
+      "evidence": [
+        "https://github.com/chrono-harness/chrono-harness-example/issues/92",
+        "https://github.com/chrono-harness/chrono-harness-judge-registration/issues/46",
+        "https://github.com/chrono-harness/chrono-harness-example/issues/92#issuecomment-7163554890"
+      ]
+    },
+    {
+      "id": "example/refactor-by-consumer",
+      "title": "按实际消费者拆分依赖",
+      "behavior": "示例宿主针对已采用的具体操作记录消费者、耦合问题与影响，在隔离候选中迁移真实代码、登记和测试。同一登记入口验收前后固定提交的 DELTA，再核实落地和清理。",
+      "acceptance": [
+        "按逻辑单元核对前后行为、接口和测试义务；FILEMAP 给出两端有类型边、逐种子闭包及有限路径见证，环和多路径仍能表示。",
+        "实际执行 DAG 的前置、环与资源互斥由已登记的 routes 和 projects 入口核验。只测量与该次重构有关的成本，列出输入、单位和时间窗口。"
+      ],
+      "details": "政策与产品一起变更时记录双方影响、验证成本和实际检查结果。依赖图允许循环，投影和代价读数独立于业务需求与实际交付验收。",
+      "requires": []
+    },
+    {
+      "id": "example/refactor-landing",
+      "title": "确认重构落地并保留未完成工作",
+      "behavior": "对本轮重构核 PR、适用检查和实际落地提交；中断保全候选、原失败和剩余工作，独立旧问题独立跟踪。",
+      "acceptance": [
+        "已合并时能定位落地 SHA 及其检查，中断时能恢复原范围；与本轮 DELTA 无依赖的旧热点不会阻断它。"
+      ],
+      "requires": [
+        "example/installed-tool-refactor"
+      ],
+      "evidence": [
+        "https://github.com/chrono-harness/chrono-harness-example/issues/92",
+        "https://github.com/chrono-harness/chrono-harness-example/issues/92#issuecomment-7163554890"
+      ]
+    },
+    {
+      "id": "example/scheduled-maintenance",
+      "title": "通过宿主调度服务恢复维护责任",
+      "behavior": "示例主检出用固定版本的工作程序每两小时触发维护，保留业务事件入口。受管工作树连续闲置满六小时后，在整机和目标租约下保全并回收。记录完整轮次、停机后的补跑结果及逾期未交接对象的实际状态。",
+      "acceptance": [
+        "读取真实服务触发和维护回执，区分调度送达与完成回收。",
+        "核实工作程序版本、7200 秒调度和 21600 秒闲置策略。隔离目标记录三次定时运行的原始结果。测试缩短的时间单独标注。",
+        "恢复原 HEAD、暂存和工作区的不同内容及未跟踪源码，核对原分支不变。未声明的忽略文件留在原处。",
+        "停机恢复后按登记责任补跑；逾期工作列出保全项、阻碍及下一步，仍活跃的源码和消费者保持受保护。"
+      ],
+      "requires": [
+        "worktree/concurrent-host-acceptance",
+        "runner/custody-integration",
+        "runner/operation-object-state",
+        "judge-workflow/branch-integration-evidence",
+        "runner/artifact-lifetime",
+        "worktree/checkout-reuse",
+        "worktree/maintenance-round"
+      ],
+      "evidence": [
+        "https://github.com/chrono-harness/chrono-harness-example/issues/94"
+      ]
+    },
+    {
+      "id": "example/split-live-unit",
+      "title": "迁移可独立构建的真实单元",
+      "behavior": "可独立验收的拆分必须同时迁移实际业务代码、配对测试、输入、操作及 CI 登记。",
+      "acceptance": [
+        "在拆分后的实际宿主调用相同 check，观察按真实依赖选择正确单元并验收原行为。"
+      ],
+      "requires": [
+        "example/installed-tool-refactor"
+      ],
+      "evidence": [
+        "https://github.com/chrono-harness/chrono-harness-example/issues/92",
+        "https://github.com/chrono-harness/chrono-harness-example/issues/92#issuecomment-7127021433",
+        "https://github.com/chrono-harness/chrono-harness-example/issues/92#issuecomment-7127161522"
+      ]
+    }
+  ],
+  "deliveries": []
+}
