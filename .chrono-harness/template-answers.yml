@@ -1,4 +1,4 @@
-_commit: v0.1.90
+_commit: v0.2.5-alpha.792
 _src_path: gh:chrono-harness/chrono-harness-copier
 check_landed_dependencies: false
 dependabot_auto_merge: true
@@ -78,8 +78,9 @@ features:
 - worktree
 - verus
 generate_check: false
+worktree_maintenance: false
 github_templates: true
-language: zh-CN
+language: en
 local_check_retention: false
 manage_roadmap: true
 native_check_keep_seconds: 0

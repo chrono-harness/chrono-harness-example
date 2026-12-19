@@ -4,10 +4,10 @@
   "requirements": [
     {
       "id": "example/compare-logical-unit",
-      "title": "按同一逻辑单元比较拆分前后",
-      "behavior": "拆分、合并或重命名对原逻辑范围的影响，须从固定前后提交及明确对应的种子出发比较，并保全实际接口和测试义务。",
+      "title": "Compare the same logical unit before and after a split",
+      "behavior": "Compare the effect of a split, merge or rename on the original scope using fixed before and after commits and explicitly matched starting points. Preserve real interfaces and test obligations.",
       "acceptance": [
-        "对同一个逻辑单元可沿映射查到两端真实计划与测试，单纯分组变化不会被计为已测收益。"
+        "For the same logical unit, the mapping leads to the actual plans and tests at both endpoints. A change in grouping alone counts as no measured benefit."
       ],
       "requires": [
         "example/installed-tool-refactor"
@@ -20,10 +20,10 @@
     },
     {
       "id": "example/external-mise-directory",
-      "title": "安装前核实工作树外的 mise 目录",
-      "behavior": "示例宿主在安装前解析 mise 实际使用的安装目录，检查它位于当前工作树之外，避免工具安装随检出一起处置。",
+      "title": "Verify that mise installs outside the worktree",
+      "behavior": "Before installation the example resolves the directory mise will actually use and verifies that it sits outside the current worktree. Disposing of a checkout must leave installed tools intact.",
       "acceptance": [
-        "对位于工作树内的目标在写入前失败；使用工作树外的登记目录能完成安装，并核对实际工具位置。"
+        "An in-tree target fails before any write. The registered external directory permits installation and the host verifies actual tool locations."
       ],
       "requires": [
         "judge-workflow/branch-integration-evidence",
@@ -35,11 +35,11 @@
     },
     {
       "id": "example/fixed-pr-client-adoption",
-      "title": "按提交验收已安装的 PR 客户端",
-      "behavior": "示例仓在更新 PR 及落地作业中从固定配方安装 chrono-pr。两平台各自核对下载的字节与配方摘要，并使用安装好的客户端读取真实 GitHub Actions 运行。",
+      "title": "Verify the installed PR client at each commit",
+      "behavior": "The example installs chrono-pr from a pinned recipe in update PR and landing jobs. Both platforms compare the downloaded bytes to the recipe digest and use the installed client to read real GitHub Actions runs.",
       "acceptance": [
-        "更新 PR 的作业报告精确候选及 PR head。落地作业识别产生 dev 提交的合并 PR，并报告两个平台实际安装的版本与摘要。",
-        "后续发行不影响同一提交的安装。撤销单组件更新后可用前一版的固定配方安装和执行。"
+        "The update job reports the exact candidate and PR head. The landing job identifies the merged PR that produced the dev commit and reports the installed version and digest on both platforms.",
+        "Later releases leave installation at that commit unchanged. Reverting a single component update lets the host install and run the previous pinned version."
       ],
       "requires": [
         "pr/run-watch"
@@ -47,10 +47,10 @@
     },
     {
       "id": "example/installed-tool-refactor",
-      "title": "用正式工具核实示例宿主拆分",
-      "behavior": "示例维护者在实际已采用的独立工具下完成一次可观察的依赖拆分，固定消费者、前后测试义务、执行结果和相关成本。",
+      "title": "Verify a dependency split with released tools",
+      "behavior": "The example maintainer performs an observable dependency split using the standalone tools the host actually adopted. Record the consumers, before and after test obligations, execution results and related costs.",
       "acceptance": [
-        "从实际宿主入口核对固定前后提交、工具身份、选择的测试和成本读数，能定位迁移后的真实消费者。"
+        "From the real host entry point, verify the fixed commits, tool identities, selected tests and measured costs. Identify the actual consumers after migration."
       ],
       "requires": [
         "judge-filemap/impact-result-witnesses",
@@ -65,10 +65,10 @@
     },
     {
       "id": "example/measure-refactor-cost",
-      "title": "记录可比较的重构成本",
-      "behavior": "示例在相同输入、方法、单位及测量窗口下报告具体改善和退化的维度，对未测成本明确标为 unknown。",
+      "title": "Record comparable refactoring costs",
+      "behavior": "Using identical inputs, methods, units and measurement windows, the example reports which dimensions improved or regressed and marks unmeasured costs as unknown.",
       "acceptance": [
-        "当一项成本下降而另一项增加时，两项读数分别可见。未测项没有零值、加速或全局最优的断言。"
+        "If one cost falls and another rises, both readings remain visible. Unmeasured values support no claims of zero cost, acceleration or global optimality."
       ],
       "requires": [
         "example/installed-tool-refactor",
@@ -82,10 +82,10 @@
     },
     {
       "id": "example/preserve-refactor-obligations",
-      "title": "保护依赖登记与测试义务",
-      "behavior": "重构保持仍有使用方的边、测试及实际替代行为；图指标或空壳工程无法单独证明拆分交付。",
+      "title": "Preserve registered dependencies and test obligations",
+      "behavior": "Refactoring preserves edges and tests with active consumers and the actual behavior of replacements. Graph metrics or empty projects alone cannot establish delivery of a split.",
       "acceptance": [
-        "移除一个仍需的操作或边后，对应判官报告缺口。无法取得替代证据时，状态保留为未验证。"
+        "Removing a required operation or edge makes its judge report the gap. If replacement evidence is unavailable, the result remains unverified."
       ],
       "requires": [
         "example/installed-tool-refactor",
@@ -99,21 +99,21 @@
     },
     {
       "id": "example/refactor-by-consumer",
-      "title": "按实际消费者拆分依赖",
-      "behavior": "示例宿主针对已采用的具体操作记录消费者、耦合问题与影响，在隔离候选中迁移真实代码、登记和测试。同一登记入口验收前后固定提交的 DELTA，再核实落地和清理。",
+      "title": "Split dependencies by actual consumer",
+      "behavior": "For an adopted operation, the example records consumers, coupling problems and impact. It migrates real code, registrations and tests in an isolated candidate, checks the difference between fixed commits through the same registered entry point and confirms landing and cleanup.",
       "acceptance": [
-        "按逻辑单元核对前后行为、接口和测试义务；FILEMAP 给出两端有类型边、逐种子闭包及有限路径见证，环和多路径仍能表示。",
-        "实际执行 DAG 的前置、环与资源互斥由已登记的 routes 和 projects 入口核验。只测量与该次重构有关的成本，列出输入、单位和时间窗口。"
+        "Compare behavior, interfaces and test obligations by logical unit. FILEMAP supplies typed edges at both endpoints, reachability from each starting point and finite example paths, including cycles and alternative paths.",
+        "The registered routes and projects commands check prerequisites, cycles and resource exclusion in the execution graph. Measure only costs related to this refactoring and report inputs, units and the time window."
       ],
-      "details": "政策与产品一起变更时记录双方影响、验证成本和实际检查结果。依赖图允许循环，投影和代价读数独立于业务需求与实际交付验收。",
+      "details": "When policy and product change together, record both impacts, verification costs and observed results. Dependency graphs may contain cycles. Projections and cost readings remain separate from business requirements and delivery acceptance.",
       "requires": []
     },
     {
       "id": "example/refactor-landing",
-      "title": "确认重构落地并保留未完成工作",
-      "behavior": "对本轮重构核 PR、适用检查和实际落地提交；中断保全候选、原失败和剩余工作，独立旧问题独立跟踪。",
+      "title": "Verify the refactoring landed and preserve unfinished work",
+      "behavior": "Check the PR, applicable checks and actual landing commit for this change. On interruption, preserve the candidate, original failure and remaining work. Track unrelated existing problems separately.",
       "acceptance": [
-        "已合并时能定位落地 SHA 及其检查，中断时能恢复原范围；与本轮 DELTA 无依赖的旧热点不会阻断它。"
+        "After merge the landing SHA and checks are traceable. After interruption the original scope is recoverable. Pre-existing problems without a dependency on this change do not block it."
       ],
       "requires": [
         "example/installed-tool-refactor"
@@ -125,13 +125,13 @@
     },
     {
       "id": "example/scheduled-maintenance",
-      "title": "通过宿主调度服务恢复维护责任",
-      "behavior": "示例主检出用固定版本的工作程序每两小时触发维护，保留业务事件入口。受管工作树连续闲置满六小时后，在整机和目标租约下保全并回收。记录完整轮次、停机后的补跑结果及逾期未交接对象的实际状态。",
+      "title": "Resume maintenance through the host scheduler",
+      "behavior": "The primary example checkout uses a pinned worker to trigger maintenance every two hours and retains the business event entry point. After six continuous hours of inactivity, preserve and reclaim managed worktrees under machine and target leases. Record complete rounds, catch-up results after downtime and the actual state of overdue objects awaiting handoff.",
       "acceptance": [
-        "读取真实服务触发和维护回执，区分调度送达与完成回收。",
-        "核实工作程序版本、7200 秒调度和 21600 秒闲置策略。隔离目标记录三次定时运行的原始结果。测试缩短的时间单独标注。",
-        "恢复原 HEAD、暂存和工作区的不同内容及未跟踪源码，核对原分支不变。未声明的忽略文件留在原处。",
-        "停机恢复后按登记责任补跑；逾期工作列出保全项、阻碍及下一步，仍活跃的源码和消费者保持受保护。"
+        "Read actual service triggers and maintenance receipts to distinguish delivery from completed cleanup.",
+        "Confirm the worker version, 7200-second schedule and 21600-second idle policy. Record the original results of three scheduled runs on isolated targets. Identify shortened test intervals separately.",
+        "Restore distinct original HEAD, index and working tree contents and untracked source files. Verify that the original branch stayed unchanged. Leave undeclared ignored files in place.",
+        "After downtime, catch up on registered duties. List preserved items, blockers and next steps for overdue work. Keep active sources and consumers protected."
       ],
       "requires": [
         "worktree/concurrent-host-acceptance",
@@ -148,10 +148,10 @@
     },
     {
       "id": "example/split-live-unit",
-      "title": "迁移可独立构建的真实单元",
-      "behavior": "可独立验收的拆分必须同时迁移实际业务代码、配对测试、输入、操作及 CI 登记。",
+      "title": "Migrate a working unit that builds independently",
+      "behavior": "An independently verifiable split must move actual business code, paired tests, inputs, operations and CI registrations together.",
       "acceptance": [
-        "在拆分后的实际宿主调用相同 check，观察按真实依赖选择正确单元并验收原行为。"
+        "Invoke the same check on the migrated host. Verify that real dependencies select the correct unit and that the original behavior still passes."
       ],
       "requires": [
         "example/installed-tool-refactor"

@@ -23,6 +23,7 @@
 {"command": "chrono-worktree", "repository": "chrono-harness/chrono-harness-worktree", "selector": "pinned"}
 ],
   "selection": "receipt",
+  "bind_receipt_inputs": true,
   "command_lines": {
     "channel": 11,
 "checksum": 191,
@@ -50,5 +51,5 @@
   },
   "mise_settings_line": 114,
 "bind_registered": false,
-  "resolver": {"version": "0.1.28", "linux_sha256": "66c70241fd8b1ec92fca782dd54c09743fbb6c7bcae685c08767ba724e15434f", "macos_sha256": "9f083d92d3dbd76056047739951344c196fe2b48b7a66024bdb38f21b52bfabd"}
+  "resolver": {"version": "0.2.1", "linux_sha256": "c5cd482394f77b58522741d8e27dc9bb9cace3e859d3e89289d4aba2e5d7dd6b", "macos_sha256": "7415c5d8c677146da8a7e7774e2422f8c5eacaafd29018fe37a55d60bb2c0a16"}
 }

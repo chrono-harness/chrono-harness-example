@@ -1,59 +1,78 @@
 # chrono-harness-example
 
-## 用 Dependabot 更新 CI 组件
+[简体中文](README.zh-CN.md) · [Tools and checks](.chrono-harness/USAGE.md) · [Product specification](spec/catalog.json)
 
-稳定版验收作业使用 `chrono-harness/chrono-harness-pr@完整提交` 安装组件。该 Action 的提交固定两个平台的下载地址和 SHA-256，实际下载对应平台的命令，校验后运行。Dependabot 使用本仓已启用的 `github-actions` 生态向 `dev` 提交新 SHA。回退该引用即可恢复旧版本；原有发行晋升路径仍单独验证预览。
+## Run the example
 
-聚合 CI 从 `.chrono-harness/ci/fixed-components/action.yml` 的固定 Action 提交安装 `chrono-ci`。安装步骤校验二进制的 SHA-256，启动器使用已校验的路径，工具登记会报告它实际运行的版本。Dependabot 更新这条 Action 引用后，普通 PR 检查就会用候选版本执行检测、验证单元与汇总。本地运行的固定配方见 `.config/mise/conf.d/chrono-harness.toml`。
+Use Python 3 at the repository root on macOS arm64 or Linux x86_64. The program reads [message.txt](message.txt) and trims the registered whitespace characters from both ends. The first command prints `hello`. The second exits silently with status 0 on success. For a mismatch, compare the input, expected value and actual value in the error with [message.py](message.py) and the registered boundary cases.
 
-这是一个独立的 Python 宿主。修改 message.py、check.py 或 message.txt 会触发 example 单元。修改 CI 配置会触发 harness 单元。GitHub Actions 用聚合检查报告结果，单元证据保留 1 天，聚合产物使用仓库的 GitHub Actions 保留期。
+```sh
+python3 -B message.py
+python3 -B check.py
+```
 
-模板默认配置全部项目工具。运行 `mise trust` 和 `mise install` 安装本仓所选工具。示例的登记式检查使用其中八个命令，运行 `sh .chrono-harness/ci/install.sh` 会从相应工具仓的固定发行安装这八项，并在工作树内建立链接。可用 CHRONO_EXAMPLE_INSTALL_ROOT 指定工作树外的安装目录。
+<a id="用-dependabot-更新-ci-组件"></a>
 
-首次离线运行也需要先检查工具存储目录，再报告缺少 mise。检出包含 Linux x86_64 和 macOS arm64 的已发布 Rust 安装器。原入口按平台启动它，固定组件顺序见 [batch-install.json](.chrono-harness/ci/batch-install.json)。两件程序来自同一份[发行及 SHA256SUMS](https://github.com/chrono-harness/chrono-harness-host-bootstrap/releases/tag/v0.1.20-alpha.1)。
+## Update CI components with Dependabot
 
-项目登记标明生产脚本与专属测试的语言。scoped CI 调用本仓安装的 projects 判官核对配对并执行选中的计划。projects 通过已安装的 routes 校验计划和执行回执。
+Changes to `message.py`, `check.py` or `message.txt` select the example unit. CI configuration selects the harness unit. GitHub Actions reports the combined result, keeps unit evidence for one day and applies the repository retention period to aggregate artifacts.
 
-检查 Python 业务逻辑时运行 `python3 -B check.py`。验证 CI 配置和生成的工作流时运行 `.chrono-harness/bin/chrono-ci verify --host-root . --config .chrono-harness/ci/units.json`。安装目录的测试入口是 `python3 -B .chrono-harness/ci/check-install-location.py`。
+The template selects all project tools. Run `mise trust` and `mise run harness-setup` to install this host's selection. For the registered check, `sh .chrono-harness/ci/install.sh` installs the [batch list](.chrono-harness/ci/batch-install.json) from pinned releases and links the programs into the worktree. Set `CHRONO_EXAMPLE_INSTALL_ROOT` to choose an external installation directory.
 
-`Installed PR client` 在修改安装配方的 PR 和 `dev` 落地后核对两平台的 `chrono-pr`。每个作业输出检出提交、实际安装的版本及摘要，并用该客户端读取已完成的 GitHub Actions 运行。重跑同一提交时可比较两次作业输出。回退单组件升级 PR 时，先核对撤销范围只包含该工具的版本、下载地址及摘要，再从回退 PR 的同一作业确认上一版。 [固定配方](.config/mise/conf.d/chrono-harness.toml) · [双平台工作流](.github/workflows/pr-adoption.yml)
+Even on a first offline run, the installer checks storage before reporting missing mise. The launcher selects the shipped Rust installer for Linux x86_64 or macOS arm64 and follows the batch order. Both binaries come from the same [release and SHA256SUMS](https://github.com/chrono-harness/chrono-harness-host-bootstrap/releases/tag/v0.1.20-alpha.1).
 
-GitHub Actions 自动合并依赖 PR 后，工作流从 CodeQL 完成事件取回实际合并 SHA，按该提交的安装 Action 在两平台验收。重跑时在 dev 派发 `pr-adoption.yml`，`codeql_attempt` 填原落地 CodeQL 的运行号和 attempt，例如 `46540974863/1`。
+The [fixed action](.chrono-harness/ci/fixed-components/action.yml) installs `chrono-ci` for aggregate CI. It verifies the binary digest, passes the verified path to the launcher and reports the version run through tool registration. When Dependabot changes that action revision, ordinary PR checks use the candidate for detection, selected units and aggregation. The projects judge checks the registered implementation and test languages and runs the selected plans. It uses the installed routes judge for plans and execution receipts.
 
-## 验证业务变更
+The stable acceptance job uses `chrono-harness/chrono-harness-pr@FULL_COMMIT`. That action pins the URLs and SHA-256 digests for both platforms. It downloads and verifies the platform command before use. The `github-actions` ecosystem proposes new revisions against `dev`. Revert the reference to restore the previous version. Release promotion checks previews separately.
 
-在开发工作树中运行 `sh .chrono-harness/ci/install.sh` 和 `.chrono-harness/bin/chrono-harness check`。默认分支已登记七项判官，按变更选择业务和安装器的测试。
+[Installed PR client](.github/workflows/pr-adoption.yml) checks both platforms on recipe PRs and after landing on `dev`. Compare the checkout commit, actual version and digest across runs. Each job reads a completed Actions run using the installed client. For a single-component rollback, verify only its version, URLs and digests change in the [fixed recipe](.config/mise/conf.d/chrono-harness.toml). Confirm the old version in the same job on the revert PR.
 
-历史 `profile/full` 分支记录了同一 Python 业务早期的集成证明。支持 macOS 26 arm64 和 Ubuntu 24.04 x86_64。要查看已验收配置，从本仓检出运行以下命令。
+For dependency PRs merged automatically by Actions, the CodeQL completion event supplies the actual merge SHA. Both platforms use the install action pinned at that commit. For a replay, dispatch `pr-adoption.yml` on dev with the original CodeQL run and attempt in `codeql_attempt`, for example `46540974863/1`.
+
+<a id="验证业务变更"></a>
+
+## Verify a change
+
+In a registered development worktree run `sh .chrono-harness/ci/install.sh`, then `export PATH="$PWD/.chrono-harness/bin:$PATH"` and `.chrono-harness/bin/chrono-harness check`. Seven judges select business and installer tests by impact. Run `python3 -B check.py` for the program, `.chrono-harness/bin/chrono-ci verify --host-root . --config .chrono-harness/ci/units.json` for CI and workflow agreement, and `python3 -B .chrono-harness/ci/check-install-location.py` for installation paths.
+
+In **Example / aggregate**, inspect the units chosen by `detect`, then the unit reports and aggregate for that commit and attempt. On failure read the operation’s stderr and exit code first. Missing originals leave the outcome unverified.
+
+The historical `profile/full` branch records an earlier integration proof for the same Python program on macOS 26 arm64 and Ubuntu 24.04 x86_64. Inspect it from this checkout.
 
 ```sh
 git fetch origin profile/full
 git show a2ef667c0424b61321b2b724ea3c2916b2155fca:.chrono-harness/config.json
 ```
 
-在选用该配置的开发工作树中，使用 mise 和 `sh .chrono-harness/ci/install.sh` 将发行程序安装到工作树外。验收配方从已登记的基线和候选采集输入，在工作树中运行 `.chrono-harness/bin/chrono-harness check` 签发集成证明，并再次运行同一入口验证交付。每个平台的检查结果、证书摘要和实际执行程序数可查原始作业日志。[固定配置](https://github.com/chrono-harness/chrono-harness-example/tree/a2ef667c0424b61321b2b724ea3c2916b2155fca) · [可复现的完整命令](https://github.com/chrono-harness/chrono-harness-example/blob/3ee748be9379692b4ebbc6a40b4a9ff5ce2e387c/.github/full-native.py) · [双平台落地检查](https://github.com/chrono-harness/chrono-harness-example/actions/runs/45385225764)
+With that profile, mise and the installer placed releases outside the worktree. The recipe collected inputs from registered commits and ran the same check twice to issue an integration certificate and verify delivery. The logs record results, certificate digests and the number of programs actually executed per platform. [Fixed configuration](https://github.com/chrono-harness/chrono-harness-example/tree/a2ef667c0424b61321b2b724ea3c2916b2155fca) · [Original commands](https://github.com/chrono-harness/chrono-harness-example/blob/3ee748be9379692b4ebbc6a40b4a9ff5ce2e387c/.github/full-native.py) · [Landing checks](https://github.com/chrono-harness/chrono-harness-example/actions/runs/45385225764)
 
-## 本地任务工作树
+<a id="本地任务工作树"></a>
 
-工作树的 [闲置窗口](.chrono-harness/cleanup.json) 是 21600 秒。首次可靠观察、受管使用和最后写入都满六小时后才允许回收。使用方应通过工作树租约访问检出，未登记的外部读者无法由写入时间识别。任务中的 Python 缓存、工具链接和中间状态属于任务工作树，已安装的二进制位于共享安装目录。[检查原件](.chrono-harness/retention.json) 的诊断窗口仍为 24 小时。活跃、未交接或无法确认归属的原件继续受保护。
+## Manage local worktrees
 
-### 安装或刷新两小时定时维护
+The [idle window](.chrono-harness/cleanup.json) is 21600 seconds. Six hours must have passed since the first reliable observation, managed use and last write. Use a worktree lease for access. Write timestamps cannot identify unregistered readers. Python caches, tool links and intermediate state belong to the task worktree. Installed binaries stay in shared storage. [Original reports](.chrono-harness/retention.json) have a 24-hour diagnostic window. Active reports, pending handoffs and unknown ownership remain protected.
 
-在主检出运行 `mise run harness-setup`，默认使用 `org.chrono-harness.example-timer` 安装或更新本克隆的定时服务。macOS 使用 launchd，Linux 使用 systemd 用户会话。CI、关联检出及设置 `CHRONO_WORKTREE_TIMER=off` 时跳过本次安装。已安装的服务继续运行。旧的 socket 服务仍可接收业务事件，原先另装的小时定时器应按下文逐实例停用。现有工作树有旧政策时先核实保管记录，按 `migrate --path` 迁移后再参与维护。
+<a id="安装或刷新两小时定时维护"></a>
 
-核对安装回执中 `operation` 为 `maintain`，`interval_seconds` 为 7200。实际处置查维护原件。需要恢复时按 `source_preservation` 的 `original_ref`、`index_ref` 和 `retained_ref` 分别读回原 HEAD、暂存区和工作区。先在新目录检出原 HEAD，依次用 `git read-tree --reset -u "$retained_ref"` 和 `git read-tree "$index_ref"`，再用 `git status` 核对暂存与未跟踪文件。恢复分支留在本地。未声明的忽略文件会阻止原树移除。
+### Install or refresh the two-hour timer
 
-移动主检出前或停用定时时运行 `chrono-worktree host-maintenance-uninstall --host-root . --label-prefix org.chrono-harness.example-timer`，等待当前轮次完成。另行安装的事件入口按下文独立停用。
+Run `mise run harness-setup` in the primary checkout. It installs or updates the timer with the prefix `org.chrono-harness.example-timer` using launchd on macOS or a systemd user session on Linux. CI, linked worktrees and `CHRONO_WORKTREE_TIMER=off` skip installation. Existing timers keep running. The old socket can still receive business events. Disable separately installed hourly timers per instance as shown below. For old worktree policies, check custody records and use `migrate --path` before maintenance.
 
-### 为主检出启用事件触发的维护
+Check the installation receipt for `operation` equal to `maintain` and `interval_seconds` equal to 7200. Use the maintenance report to see what actually happened. To recover, take `original_ref`, `index_ref` and `retained_ref` from `source_preservation`. They identify the original HEAD, index and working tree. Check out the original HEAD in a fresh directory. Set the shell variables from the receipt. Run `git read-tree --reset -u "$retained_ref"`, then `git read-tree "$index_ref"` and inspect staged and untracked files with `git status`. Recovery branches stay local. Undeclared ignored files prevent removal of the old tree.
 
-在主检出运行 `sh .chrono-harness/ci/install.sh`，在交互 shell 执行 `export PATH="$PWD/.chrono-harness/bin:$PATH"`，并创建用户私有的 `.chrono-harness/state/`。工作树和 runner 在业务完成后向同一 Unix 数据报套接字发送事件。系统激活一个持有协调者排他租约的维护者，按登记的窗口处置工作树、原件和已启用的日志。宿主还登记了两个独立消费者，`chrono-pr pr-reminders` 清理已满 30 天的本地提醒，`chrono-distribution maintain` 回收已满 24 小时且读者已释放的安装下载。某项失败后，其余操作继续，维护报告保存各项真实结果。
+Before moving the primary checkout or stopping the timer, run `mise exec -- chrono-worktree host-maintenance-uninstall --host-root . --label-prefix org.chrono-harness.example-timer` and wait for the current round. Disable any separate event service independently.
 
-到期只改变清理资格。定时唤醒、业务事件或显式运行 `.chrono-harness/bin/chrono-worktree maintain` 后会再次检查。各入口共用整机独占锁。事件服务未安装时业务 stderr 会报告 `wake-failed`，`requested` 表示数据报已发出，原始维护报告记录实际处置。
+<a id="为主检出启用事件触发的维护"></a>
 
-定时服务直接调用 `maintain`。事件通知和维护执行者忙时的请求转发需要 socket。若看到 `path must be shorter than SUN_LEN`，请在路径较短的主检出配置事件服务。两平台的[隔离验收](https://github.com/chrono-harness/chrono-harness-example/actions/runs/49828018054)核对了默认配置，实际执行使用短周期。
+### Enable event-driven maintenance
 
-在 macOS 的用户会话中，从主检出运行以下命令。替换已安装的旧 job 时，先卸载同一检出的旧版本。安装路径需满足 Unix 套接字长度限制。
+In the primary checkout run `sh .chrono-harness/ci/install.sh`, export `PATH="$PWD/.chrono-harness/bin:$PATH"` in your shell and create a private `.chrono-harness/state/` directory. Worktree and runner send completion events to a Unix datagram socket. The system activates a maintainer with an exclusive coordinator lease. It handles worktrees, reports and enabled logs within registered windows. Independent consumers run `chrono-pr pr-reminders` for 30-day-old reminders and `chrono-distribution maintain` for downloads older than 24 hours with no active readers. Each operation reports its own outcome. A failure allows the others to continue.
+
+Expiry makes an object eligible for another check during a scheduled wake, business event or explicit `.chrono-harness/bin/chrono-worktree maintain`. All entries share the machine lock. A missing service produces `wake-failed` on stderr. A `requested` result means the datagram was sent. Read the maintenance report for actual disposal.
+
+The timer calls `maintain` directly. Notifications and forwarding while the maintainer is busy need the socket. For `path must be shorter than SUN_LEN`, use a primary checkout with a shorter path. [Isolated checks on both platforms](https://github.com/chrono-harness/chrono-harness-example/actions/runs/49828018054) verified the defaults and used shorter test intervals.
+
+On macOS run the following in your user session. Unload any previous job for this checkout before replacing it. Check the socket path length.
 
 ```sh
 root=$(pwd -P)
@@ -73,9 +92,9 @@ plutil -replace Sockets.Maintenance.SockPathName -string "$root/.chrono-harness/
 launchctl bootstrap "gui/$(id -u)" "$job"
 ```
 
-移动或删除主检出前，执行 `launchctl bootout "gui/$(id -u)/$label"` 并移除该 job 文件。
+Before moving or deleting this checkout, run `launchctl bootout "gui/$(id -u)/$label"` and remove its job file.
 
-Linux 使用 systemd 用户 socket。以下命令从主检出运行，先停用该检出已安装的小时定时器，再安装 socket 和 service。
+On Linux disable the older hourly timer for this instance, then install the systemd user socket and service.
 
 ```sh
 root=$(pwd -P)
@@ -92,8 +111,12 @@ systemctl --user daemon-reload
 systemctl --user enable --now "$prefix@$instance.socket"
 ```
 
-移动或删除主检出前，执行 `systemctl --user disable --now "$prefix@$instance.socket"`，等待该实例正在执行的维护结束。其他检出的实例继续独立运行。
+Before moving or deleting the primary checkout, run `systemctl --user disable --now "$prefix@$instance.socket"` and wait for active maintenance to finish. Other checkout instances run independently.
 
-在已登记的任务工作树中，开发者可运行 `chrono-worktree use --operation example.program` 或 `chrono-worktree use --operation example.check`。这两项 Python 操作均以 `-B` 运行并只读，在同一检出可以并行。宿主在 [.chrono-harness/cleanup.json](.chrono-harness/cleanup.json) 登记实际读取的源码与 message.txt。
+In a registered task worktree use `chrono-worktree use --operation example.program` or `chrono-worktree use --operation example.check`. Both read-only Python operations use `-B` and can run concurrently in one checkout. [cleanup.json](.chrono-harness/cleanup.json) registers their sources and `message.txt`.
 
-在实现 PR 中更新本产品能力的行为、验收条件和前置依赖。可在组织入口运行 `mise exec -- chrono-spec list example` 浏览本仓条款。[本产品规范](spec/catalog.json) · [SPEC 协议](https://github.com/chrono-harness/chrono-harness-main/blob/dev/spec/graph.md)
+## Maintain the specification
+
+Update behavior, acceptance criteria and prerequisites in implementation PRs. At the project entry point use `mise exec -- chrono-spec list example`. [Catalog](spec/catalog.json) · [SPEC protocol](https://github.com/chrono-harness/chrono-harness-main/blob/dev/spec/graph.md)
+
+Use the [PR template](.github/PULL_REQUEST_TEMPLATE.md) to describe impact and checks. Bind criteria and rule digests to the English catalog and selected English rules. Keep the Chinese translation in sync.
