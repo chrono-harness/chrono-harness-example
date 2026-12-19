@@ -2,7 +2,7 @@
 
 # Python example guide
 
-[简体中文](.chrono-harness/USAGE.zh-CN.md) · [中文规则原文](https://github.com/chrono-harness/chrono-harness-instructions/blob/8ca5c8c09a47aeececce1a963678d4263520e0eb/rules.json)
+[简体中文](AGENTS.zh-CN.md) · [中文规则原文](https://github.com/chrono-harness/chrono-harness-instructions/blob/8ca5c8c09a47aeececce1a963678d4263520e0eb/rules.json)
 
 See the [project index](https://github.com/chrono-harness/chrono-harness-main) for components, repositories and examples. The [tool guide](.chrono-harness/USAGE.md) covers branches and installation. The example unit checks the Python program. The harness unit checks its registration.
 
