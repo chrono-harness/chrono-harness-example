@@ -14,6 +14,8 @@ Run `mise trust` then `mise run harness-setup` on first checkout. The default `p
 
 Use `CHRONO_TOOL_CHANNEL=preview mise run harness-setup` for one installation of the latest previews. You can substitute `stable` or an exact `v` tag available for all selected commands. Run ordinary setup again to restore the saved choices. The same policy applies on branches, tags and detached commits. CI uses its registered batch installer for the check tools.
 
+The installer writes versions, platform digests and two input digests to `.chrono-harness/state/tool-selection/versions.toml`. The keys `_chrono_pins_sha256` and `_chrono_request_sha256` identify the fixed recipe and installer request. After a checkout change, mise ignores a selection whose inputs no longer match. Rerun setup and inspect `mise current`. A failed digest check preserves the last successful receipt.
+
 ## Rules and contributions
 
 Refresh the root guide with `mise run harness-setup`. Set [rules.json](rules.json) to `all` with optional `exclude`, `only` with `include` for individual rule IDs or `off` to disable inheritance. Follow the [contribution guide](https://github.com/chrono-harness/chrono-harness-instructions/blob/dev/docs/contributing.md). Review reminders returned by PR operations. Query GitHub with `mise exec -- chrono-pr pr-status --pr NUMBER --head-sha SHA`.

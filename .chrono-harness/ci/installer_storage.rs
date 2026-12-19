@@ -49,17 +49,17 @@ auto-install literal-false
 tools equal
 executable equal
 usage true
-exact-names ["chrono-diagnostics"]
+exact-names ["_chrono_pins_sha256","_chrono_request_sha256","chrono-diagnostics"]
 exact-version equal
 trace ["\"ready\"","\"flush\"","{\"finished\":[]}"]
-stable-names ["chrono-diagnostics"]
+stable-names ["_chrono_pins_sha256","_chrono_request_sha256","chrono-diagnostics"]
 stable-version pattern [0-9]+[.][0-9]+[.][0-9]+
 checked-version equal
 "# };
 }
 
 macro_rules! adoption_examples {
-    () => { r#"[["source","elsewhere",false],["tag","v1.2.3",true],["tag","v1.2.3-alpha.4",true],["tag","main",false],["commit","AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",false],["local-retention",0,false],["local-retention",false,true],["stable-version","1.2.3-alpha.4",false],["stable-version","1.2.3",true],["trace",["\"ready\"","\"flush\""],false],["trace",["\"ready\"","\"flush\"","{\"finished\":[]}"],true]]"# };
+    () => { r#"[["source","elsewhere",false],["tag","v1.2.3",true],["tag","v1.2.3-alpha.4",true],["tag","main",false],["commit","AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",false],["local-retention",0,false],["local-retention",false,true],["stable-version","1.2.3-alpha.4",false],["stable-version","1.2.3",true],["exact-names",["_chrono_pins_sha256","_chrono_request_sha256","chrono-diagnostics"],true],["exact-names",["chrono-diagnostics"],false],["stable-names",["_chrono_pins_sha256","_chrono_request_sha256","chrono-diagnostics","chrono-pr"],false],["trace",["\"ready\"","\"flush\""],false],["trace",["\"ready\"","\"flush\"","{\"finished\":[]}"],true]]"# };
 }
 
 verus! {
