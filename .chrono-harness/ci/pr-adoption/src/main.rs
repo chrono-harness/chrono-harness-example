@@ -5,13 +5,13 @@ mod policy;
 mod process;
 
 use driver::Stage as Check;
-use policy::{Platform, check, document, pipe_status, substitution};
+use policy::{Platform, check, document, substitution};
 use process::{Reply, Result, location, observe, required, run};
 use std::{
     env,
     ffi::{OsStr, OsString},
     io::{self, Write},
-    os::unix::ffi::OsStringExt,
+    os::unix::{ffi::OsStringExt, fs::MetadataExt},
     path::PathBuf,
     process::{Command, ExitCode, Stdio},
 };
@@ -83,44 +83,38 @@ fn pipe(
         .stdout(Stdio::piped())
         .stderr(Stdio::inherit())
         .spawn()
+        .map(|mut child| {
+            let pipe = child.stdout.take().expect("piped producer stdout");
+            (child, Stdio::from(pipe))
+        })
         .map_err(|error| process::launch_error(entry, producer, line, error));
-    let mut first = match first {
-        Ok(child) => child,
-        Err(status) => {
-            let mut second = observe(entry, line2, jq.stdin(Stdio::null()), None)?;
-            second.status = pipe_status(status, second.status);
-            return Ok(second);
-        }
-    };
-    let pipe = first.stdout.take().expect("piped producer stdout");
-    let mut next = Command::new(jq.get_program());
-    next.args(jq.get_args())
-        .stdin(pipe)
-        .stdout(Stdio::piped())
-        .stderr(Stdio::inherit());
-    let second = next
-        .spawn()
-        .map_err(|error| process::launch_error(entry, &next, line2, error));
-    // Release the parent's copy of the pipe before joining either side.
-    drop(next);
-    let second = second.and_then(|child| {
-        child
-            .wait_with_output()
-            .map_err(|error| process::launch_error(entry, jq, line2, error))
-    });
-    let first = first
-        .wait()
-        .map_err(|error| process::launch_error(entry, producer, line, error))?;
-    Ok(match second {
-        Ok(output) => Reply {
-            status: pipe_status(process::code(first), process::code(output.status)),
-            stdout: output.stdout,
+    process::connect(
+        first,
+        Stdio::null(),
+        |input| {
+            let mut next = Command::new(jq.get_program());
+            next.args(jq.get_args())
+                .stdin(input)
+                .stdout(Stdio::piped())
+                .stderr(Stdio::inherit());
+            let second = next.spawn();
+            // Close the parent's copy of the pipe before joining either side.
+            drop(next);
+            let output = second
+                .and_then(|child| child.wait_with_output())
+                .map_err(|error| process::launch_error(entry, jq, line2, error))?;
+            Ok(Reply {
+                status: process::code(output.status),
+                stdout: output.stdout,
+            })
         },
-        Err(status) => Reply {
-            status,
-            stdout: Vec::new(),
+        |mut child| {
+            child
+                .wait()
+                .map(process::code)
+                .map_err(|error| process::launch_error(entry, producer, line, error))
         },
-    })
+    )
 }
 
 fn show_pipe(
@@ -446,11 +440,30 @@ impl Adoption {
     fn database(&mut self) -> Result<()> {
         let fixture = PathBuf::from(captured(&self.entry, 88, Command::new("mktemp").arg("-d"))?);
         let harness = fixture.join(".chrono-harness");
-        run(
+        // Keep the mktemp directory open across mkdir to prevent inode reuse.
+        let root = std::fs::File::open(&fixture).ok();
+        let identity = |m: std::fs::Metadata| (m.dev(), m.ino());
+        let created = root.as_ref().and_then(|f| f.metadata().ok()).map(identity);
+        let mkdir = run(
             &self.entry,
             93,
             Command::new("mkdir").arg("-p").arg(&harness),
+        );
+        process::finish_setup(
+            mkdir,
+            created,
+            || {
+                std::fs::symlink_metadata(&fixture)
+                    .ok()
+                    .filter(|m| m.is_dir())
+                    .map(identity)
+            },
+            |_| {
+                // A nonempty directory must survive, even if a file just arrived.
+                let _ = std::fs::remove_dir(&fixture);
+            },
         )?;
+        drop(root);
         let database = harness.join("pr-reminders.sqlite3");
         self.fixture = Some(fixture.clone());
         let reply = observe(
@@ -589,5 +602,5 @@ fn main() -> ExitCode {
     };
     let result = driver::run_checks(&mut adoption);
     let cleanup = adoption.cleanup();
-    cleanup.and(result).err().unwrap_or(0).into()
+    process::final_status(result, cleanup).into()
 }
