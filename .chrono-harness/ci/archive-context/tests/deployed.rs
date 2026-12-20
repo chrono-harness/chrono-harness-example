@@ -81,7 +81,7 @@ fn actual_archive_entry_closes_once_and_reports_the_original_error() {
             .parent()
             .unwrap()
             .join("state/native")
-            .join(platform)
+            .join(&platform)
             .join("archive/archive_context_host.abi3.so");
         let run = py.import("runpy")?.getattr("run_path")?;
         let io = py.import("io")?.getattr("StringIO")?;
@@ -93,6 +93,22 @@ fn actual_archive_entry_closes_once_and_reports_the_original_error() {
         env.set_item("FULL_CONTEXT", &context)?;
         env.set_item("GITHUB_OUTPUT", "output")?;
         py.import("os")?.setattr("environ", env)?;
+        let uninstalled = tmp.path().join("ci/archive-context.py");
+        std::fs::create_dir("ci")?;
+        std::fs::copy(&entry, &uninstalled)?;
+        for empty_group in [false, true] {
+            if empty_group {
+                std::fs::create_dir_all(Path::new("state/native").join(&platform).join("archive"))?;
+            }
+            let error = run.call1((uninstalled.to_str().unwrap(),)).unwrap_err();
+            assert!(error.is_instance_of::<PySystemExit>(py), "{error}");
+            assert_eq!(
+                error.value(py).getattr("code")?.extract::<String>()?,
+                "Missing archive extension. Run sh .chrono-harness/ci/native.sh archive"
+            );
+            assert!(!Path::new("context.json").exists());
+            assert!(!Path::new("output").exists());
+        }
         py.import("traceback")?;
         for mode in ["success", "prepare", "write", "close", "both"] {
             let sink = Bound::new(

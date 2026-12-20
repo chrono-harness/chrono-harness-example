@@ -54,9 +54,19 @@ for scenario in missing-mkdir nonempty-root replaced-root normal; do
     if grep -E '^(sqlite3|rmdir) ' "$root/calls"; then exit 1; fi
 done
 
-# Preserve the installed file. Give an isolated copy of the launcher incorrect bytes.
-mkdir -p "$work/ci" "$work/state/native/$platform/pr"
+# Isolate missing and invalid installations from the verified program.
+mkdir -p "$work/ci"
 cp "$launcher" "$work/ci/pr-adoption.sh"
+for group in absent empty; do
+    if [ "$group" = empty ]; then mkdir -p "$work/state/native/$platform/pr"; fi
+    rc=0
+    env -i PATH="$bin" ADOPTION_CASE="$work" SCENARIO=normal \
+        /bin/bash "$work/ci/pr-adoption.sh" 2> "$work/rejection" || rc=$?
+    test "$rc" = 1
+    grep -Fx 'Missing PR adoption program. Run sh .chrono-harness/ci/native.sh pr' "$work/rejection"
+    test ! -e "$work/calls"
+    test ! -e "$work/temp"
+done
 printf 'wrong bytes\n' > "$work/state/native/$platform/pr/example-pr-adoption"
 rc=0
 /bin/bash "$work/ci/pr-adoption.sh" 2> "$work/rejection" || rc=$?
