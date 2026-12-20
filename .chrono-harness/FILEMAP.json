@@ -377,7 +377,7 @@
     },
     {
       "path": ".chrono-harness/ci/install-check/src/lib.rs",
-      "owner": "harness",
+      "owner": "installer",
       "surface": "product",
       "cost": "unmeasured",
       "edges": [
@@ -398,7 +398,7 @@
     },
     {
       "path": ".chrono-harness/ci/install-check/src/scope.rs",
-      "owner": "harness",
+      "owner": "installer",
       "surface": "product",
       "cost": "unmeasured",
       "edges": [
@@ -440,6 +440,27 @@
     },
     {
       "path": ".chrono-harness/ci/install-check/tests/command.rs",
+      "owner": "harness",
+      "surface": "test",
+      "cost": "unmeasured",
+      "edges": [
+        {
+          "kind": "test-execution",
+          "to": "test:harness"
+        }
+      ],
+      "verification": {
+        "role": "program",
+        "roots": [
+          {
+            "path": ".chrono-harness/ci/installer_storage.rs",
+            "operation": "verify.installer-storage"
+          }
+        ]
+      }
+    },
+    {
+      "path": ".chrono-harness/ci/install-check/tests/python.rs",
       "owner": "harness",
       "surface": "test",
       "cost": "unmeasured",
@@ -2137,6 +2158,7 @@
         "archive.check-python",
         "adoption.check-installed-client",
         "installer.check-command",
+        "installer.check-python",
         "policy.check-host",
         "installer.check-location",
         "ci.verify"
