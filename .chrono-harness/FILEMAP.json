@@ -1427,7 +1427,7 @@
     },
     {
       "path": ".chrono-harness/ci/host-policy/build.rs",
-      "owner": "host",
+      "owner": "installer",
       "surface": "product",
       "cost": "unmeasured",
       "edges": [
@@ -1452,7 +1452,7 @@
     },
     {
       "path": ".chrono-harness/ci/host-policy/src/lib.rs",
-      "owner": "host",
+      "owner": "installer",
       "surface": "product",
       "cost": "unmeasured",
       "edges": [
@@ -1485,6 +1485,27 @@
           "kind": "test-execution",
           "to": "test:example"
         },
+        {
+          "kind": "test-execution",
+          "to": "test:harness"
+        }
+      ],
+      "verification": {
+        "role": "program",
+        "roots": [
+          {
+            "path": ".chrono-harness/ci/installer_storage.rs",
+            "operation": "verify.installer-storage"
+          }
+        ]
+      }
+    },
+    {
+      "path": ".chrono-harness/ci/host-policy/tests/contract.rs",
+      "owner": "harness",
+      "surface": "test",
+      "cost": "unmeasured",
+      "edges": [
         {
           "kind": "test-execution",
           "to": "test:harness"
@@ -2094,6 +2115,7 @@
         "archive.check-context",
         "adoption.check-installed-client",
         "installer.check-command",
+        "policy.check-host",
         "installer.check-location",
         "ci.verify"
       ],
