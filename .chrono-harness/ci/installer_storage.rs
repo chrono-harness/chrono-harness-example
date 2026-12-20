@@ -24,6 +24,8 @@ mod pr_adoption_driver;
 mod archive_policy;
 #[path = "archive-context/src/driver.rs"]
 mod archive_driver;
+#[path = "archive-context/src/python_trace.rs"]
+mod archive_trace;
 
 // The Python example reads its whitespace and example inputs from these rows.
 macro_rules! host_projection {
@@ -90,7 +92,7 @@ pub fn policy_inputs() -> (inputs: [&'static str; 41])
         include_str!("archive-context.py"),
         include_str!("archive-context/build.rs"),
         include_str!("archive-context/src/lib.rs"),
-        include_str!("archive-context/src/python_trace.rs"),
+        include_str!("archive-context/tests/trace.rs"),
         include_str!("archive-context/tests/contract.rs"),
         include_str!("../../.github/workflows/full-round.yml"),
         include_str!("../../message.py"),
