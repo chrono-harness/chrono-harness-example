@@ -26,7 +26,11 @@
 
 在已登记的开发工作树中运行 `sh .chrono-harness/ci/install.sh` 安装工具，再运行 `export PATH="$PWD/.chrono-harness/bin:$PATH"` 和 `.chrono-harness/bin/chrono-harness check`。七项判官按变更选择 [业务检查](../check.py) 和 [安装器测试](ci/check-install-location.py)。CI 在 Ubuntu 的 example 和 harness 两个单元运行同一入口，汇总作业读取两个单元的原始报告。
 
-`bash .chrono-harness/ci/pr-adoption.sh [PIN BINARY]` 运行已安装 chrono-pr 的采用检查。零参数时由 mise 选择组件，显式传入时使用指定配方与程序。启动器选择并校验相邻的 Rust 程序。源码和两平台产物位于 `.chrono-harness/ci/pr-adoption/`。用 Rust 1.100.1 及该目录的 Cargo.lock 执行 `cargo build --release --locked --bin example-pr-adoption` 生成本机程序。Linux x86_64 产物使用 `--target x86_64-unknown-linux-musl` 和链接器 `rust-lld`。
+在仓库根目录运行 `sh .chrono-harness/ci/native.sh all`，安装当前平台的五个原生文件。准备 rustup、Rust 1.100.1 和 Python 3.9 或更高版本。Linux x86_64 需要安装 `x86_64-unknown-linux-musl` 目标，PR 程序使用 `rust-lld` 链接。macOS 使用 arm64。构建会核对[源码摘要](ci/native-inputs.sha256)，按锁文件编译并输出各产物的 SHA-256。产物留在 Git 忽略的 `.chrono-harness/state/native/` 目录。
+
+宿主检查先构建策略、安装检查和归档扩展，再运行相应验收。工作流可单独选择 `policy`、`archive` 或 `pr`。干净检出在各组安装前使用随仓文件离线启动。已安装的组缺少文件时应重新构建。源码变更后更新相应的输入摘要，先在两平台验证新产物，再更新启动器的固定摘要。
+
+用 `bash .chrono-harness/ci/pr-adoption.sh [PIN BINARY]` 验证已安装的 chrono-pr。零参数时由 mise 选择组件，显式传入时使用指定配方与程序。启动器在运行前核对平台对应的 PR 程序摘要。未知构建会被拒绝，不回退到随仓文件。
 
 本仓的 chrono-diagnostics 跟随最新正式版；其他命令使用本仓固定配方。每次运行 `mise run harness-setup` 都重新解析 diagnostics 的正式通道。
 

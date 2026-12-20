@@ -17,6 +17,8 @@ on:
       - .config/mise/conf.d/chrono-harness.toml
       - .config/mise/conf.d/selected-chrono-harness.toml
       - .github/workflows/pr-adoption.yml
+      - .chrono-harness/ci/native.sh
+      - .chrono-harness/ci/native-inputs.sha256
       - .chrono-harness/ci/pr-adoption.sh
       - .chrono-harness/ci/pr-adoption/**
 permissions:
@@ -47,6 +49,14 @@ jobs:
           version: 2026.11.12
           cache: false
           install_args: http:chrono-pr
+      - &build_client
+        name: Build the pinned PR adoption program
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal --no-self-update
+          if [ "$RUNNER_OS" = Linux ]; then
+            rustup target add --toolchain 1.100.1 x86_64-unknown-linux-musl
+          fi
+          sh .chrono-harness/ci/native.sh pr
       - name: Read the landed pull request with the installed release
         shell: bash
         env:
@@ -75,6 +85,7 @@ jobs:
       - name: Install the fixed stable component
         id: component
         uses: chrono-harness/chrono-harness-pr@0ea7a8b87b19e1e20c2571120cd36a61c0b64c61
+      - *build_client
       - name: Read actual runs with the installed stable component
         env:
           GH_TOKEN: ${{ github.token }}
@@ -153,6 +164,7 @@ jobs:
       - name: Install the verified landing checkout
         id: checkout-tool
         uses: chrono-harness/chrono-harness-host-release@ba88102ccb654047c538a4514643e162ef95bcb1
+      - *build_client
       - name: Read actual runs from the landed component commit
         env:
           GH_TOKEN: ${{ github.token }}
