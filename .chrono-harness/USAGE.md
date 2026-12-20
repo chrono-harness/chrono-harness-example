@@ -28,9 +28,9 @@ In a registered development worktree run `sh .chrono-harness/ci/install.sh`, the
 
 Run `sh .chrono-harness/ci/native.sh all` from the repository root to install all five native files for this platform. Use rustup with Rust 1.100.1 and Python 3.9 or newer. Linux x86_64 requires the `x86_64-unknown-linux-musl` target and uses `rust-lld` for the PR program. macOS requires arm64. The build checks the [source hashes](ci/native-inputs.sha256), uses the locked dependencies and prints each installed SHA-256. Keep the output in the ignored `.chrono-harness/state/native/` directory.
 
-The harness builds the policy, installer checks and archive extension before testing them. Workflows can select `policy`, `archive` or `pr` individually. A fresh checkout uses the bundled files for offline startup until that group is installed. An incomplete installed group must be rebuilt. After a source change, update the affected source hashes and verify fresh builds on both platforms before updating any launcher pins.
+The harness builds the policy, installer checks and archive extension before testing them. Workflows can select `policy`, `archive` or `pr` individually. A fresh checkout can still run the offline installer, example and installer checks with the bundled files. Before using the archive or PR entry directly, run `sh .chrono-harness/ci/native.sh archive` or `sh .chrono-harness/ci/native.sh pr`. These entries stop before writing anything if their program is missing. After a source change, update the affected source hashes and verify fresh builds on both platforms before updating any launcher pins.
 
-Run `bash .chrono-harness/ci/pr-adoption.sh [PIN BINARY]` to verify the installed chrono-pr. Omit both arguments for mise selection or provide the recipe and executable together. The launcher checks the PR program against the platform hashes before execution. An unrecognized build fails without falling back to the bundled program.
+Run `bash .chrono-harness/ci/pr-adoption.sh [PIN BINARY]` to verify the installed chrono-pr. Omit both arguments for mise selection or provide the recipe and executable together. The launcher checks the PR program against the platform hashes before execution. The launcher rejects an unrecognized build.
 
 ## Troubleshoot failures
 
