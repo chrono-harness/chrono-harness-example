@@ -91,7 +91,7 @@ release_plan: {}
 repository: chrono-harness/chrono-harness-example
 required_check: Example / aggregate / pull_request
 roadmap_actions_lock: false
-rust_contracts: false
+rust_contracts: true
 strict_host_adapters: {}
 tool_install_channels: pinned
 tool_versions:
@@ -101,6 +101,6 @@ tool_versions:
     chrono-instructions: v0.1.21
     chrono-judge-cost: v0.1.11
     chrono-judge-filemap: v0.1.21
-    chrono-judge-registration: v0.1.51
+    chrono-judge-registration: v0.1.63
     chrono-judge-routes: v0.1.21
 

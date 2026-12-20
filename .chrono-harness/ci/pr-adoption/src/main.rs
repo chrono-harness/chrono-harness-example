@@ -5,8 +5,8 @@ mod policy;
 mod process;
 
 use driver::Stage as Check;
-use policy::{Platform, pipe_status};
-use process::{Reply, Result, check, location, observe, required, run, substitution};
+use policy::{Platform, check, document, pipe_status, substitution};
+use process::{Reply, Result, location, observe, required, run};
 use std::{
     env,
     ffi::{OsStr, OsString},
@@ -64,12 +64,6 @@ fn write_output(bytes: &[u8], stderr: bool) -> Result<()> {
         io::stdout().write_all(bytes)
     }
     .map_err(|_| 1)
-}
-
-fn document(mut data: Vec<u8>) -> Vec<u8> {
-    data = substitution(data);
-    data.push(b'\n');
-    data
 }
 
 fn filter(entry: &OsStr, line: u32, args: &[&str], data: &[u8], stderr: bool) -> Result<()> {

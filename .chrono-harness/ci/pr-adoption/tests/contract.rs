@@ -1,5 +1,29 @@
 use std::{fs, os::unix::fs::symlink, path::PathBuf, process::Command};
 
+#[allow(dead_code, unexpected_cfgs)]
+#[path = "../src/policy.rs"]
+mod policy;
+
+#[test]
+fn command_output_preserves_non_lf_bytes_and_exact_failure_codes() {
+    for status in 0..=u8::MAX {
+        let expected = if status == 0 { Ok(()) } else { Err(status) };
+        assert_eq!(policy::check(status), expected);
+    }
+    for (input, expected) in [
+        (b"".as_slice(), b"".as_slice()),
+        (b"\n\n", b""),
+        (b"line\r\n", b"line\r"),
+        (b"first\nlast\n\n", b"first\nlast"),
+        (b"\xff\0", b"\xff\0"),
+    ] {
+        assert_eq!(policy::substitution(input.to_vec()), expected);
+        let mut document = expected.to_vec();
+        document.push(b'\n');
+        assert_eq!(policy::document(input.to_vec()), document);
+    }
+}
+
 #[test]
 fn original_paths_and_failing_operations() {
     let cases = [
