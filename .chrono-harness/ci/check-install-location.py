@@ -7,13 +7,13 @@ from host_decisions import NATIVE, projection, require
 
 DIRECTORY = Path(__file__).resolve().parent
 INSTALLER = DIRECTORY / "install.sh"
-LIBRARY = NATIVE if NATIVE.is_dir() else DIRECTORY / "install-check" / sys.platform
+LIBRARY = NATIVE / "checks" if (NATIVE / "checks").is_dir() else DIRECTORY / "install-check" / sys.platform
 sys.path.insert(0, str(LIBRARY))
 try:
     import install_check
     if Path(install_check.__file__).resolve().parent != LIBRARY.resolve():
         raise ImportError("unexpected install check location")
-    ENTRY = install_check.__file__ if LIBRARY == NATIVE else __file__
+    ENTRY = install_check.__file__ if LIBRARY == NATIVE / "checks" else __file__
 finally:
     sys.path.pop(0)
 

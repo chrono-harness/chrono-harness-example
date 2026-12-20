@@ -856,6 +856,27 @@
       }
     },
     {
+      "path": ".chrono-harness/ci/check-native-pr.sh",
+      "owner": "harness",
+      "surface": "test",
+      "cost": "unmeasured",
+      "edges": [
+        {
+          "kind": "test-execution",
+          "to": "test:harness"
+        }
+      ],
+      "verification": {
+        "role": "program",
+        "roots": [
+          {
+            "path": ".chrono-harness/ci/installer_storage.rs",
+            "operation": "verify.installer-storage"
+          }
+        ]
+      }
+    },
+    {
       "path": ".chrono-harness/ci/native.sh",
       "owner": "host",
       "surface": "product",
@@ -2282,6 +2303,8 @@
         "installer.check-python",
         "template.check-python",
         "policy.check-host",
+        "native.build-checks",
+        "archive.check-deployed",
         "installer.check-location",
         "ci.verify"
       ],

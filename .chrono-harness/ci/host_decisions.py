@@ -7,8 +7,8 @@ from pathlib import Path
 
 
 SOURCE = Path(__file__).with_name("installer_storage.rs")
-NATIVE = SOURCE.parents[1] / "state/native" / sys.platform / "checks"
-POLICY = NATIVE if NATIVE.is_dir() else SOURCE.parent / "host-policy" / sys.platform
+NATIVE = SOURCE.parents[1] / "state/native" / sys.platform
+POLICY = NATIVE / "policy" if (NATIVE / "policy").is_dir() else SOURCE.parent / "host-policy" / sys.platform
 sys.path.insert(0, str(POLICY))
 try:
     import host_policy as _native

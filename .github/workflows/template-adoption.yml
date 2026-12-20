@@ -6,6 +6,8 @@ on:
       - .github/requirements.txt
       - .github/verify-template.py
       - .github/template-verifier/**
+      - .chrono-harness/ci/native.sh
+      - .chrono-harness/ci/native-inputs.sha256
       - .chrono-harness/ci/host_decisions.py
       - .chrono-harness/ci/host-policy/**
       - .chrono-harness/ci/installer_storage.rs
@@ -47,6 +49,10 @@ jobs:
         run: |
           python3 -m venv "$RUNNER_TEMP/copier"
           "$RUNNER_TEMP/copier/bin/pip" install --requirement .github/requirements.txt
+      - name: Build the pinned host policy
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal --no-self-update
+          sh .chrono-harness/ci/native.sh policy
       - name: Render the installed template and verify the selected host files
         env:
           GITHUB_TOKEN: ${{ github.token }}

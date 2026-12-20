@@ -7,35 +7,49 @@ case "$(/usr/bin/uname -sm)" in
     *) echo 'Unsupported native host platform' >&2; exit 1 ;;
 esac
 case ${1-} in
-    all|checks|archive|pr) group=$1 ;;
-    *) echo 'Usage: native.sh all|checks|archive|pr' >&2; exit 2 ;;
+    all|checks|policy|archive|pr) group=$1 ;;
+    *) echo 'Usage: native.sh all|checks|policy|archive|pr' >&2; exit 2 ;;
 esac
 ci=.chrono-harness/ci
 state=$PWD/.chrono-harness/state/native
 platform_root=$state/$platform
 export CARGO_TARGET_DIR=$state/target
-export RUSTFLAGS="--remap-path-prefix=$HOME/.cargo=/cargo --remap-path-prefix=$PWD=/example"
+export CARGO_ENCODED_RUSTFLAGS="--remap-path-prefix=$HOME/.cargo=/cargo$(printf '\037')--remap-path-prefix=$PWD=/example"
 shasum -a 256 -c "$ci/native-inputs.sha256"
 mkdir -p "$platform_root"
 
 build_native() {
     package=$1
     shift
-    rustup run 1.100.1 cargo build --locked --release --manifest-path "$ci/$package/Cargo.toml" "$@"
+    set -- build --locked --release --manifest-path "$ci/$package/Cargo.toml" "$@"
+    if [ "$group" = checks ]; then
+        .chrono-harness/bin/cargo --config 'build.rustc=".chrono-harness/bin/rustc"' "$@"
+    else
+        rustup run 1.100.1 cargo "$@"
+    fi
 }
 
 publish_native() {
-    install -m 755 "$1" "$out/$2.new"
-    mv "$out/$2.new" "$out/$2"
+    staged=$(mktemp "$out/$2.XXXXXXXX")
+    trap 'rm -f "$staged"' EXIT
+    install -m 755 "$1" "$staged"
+    mv "$staged" "$out/$2"
+    trap - EXIT
     (cd "$out" && shasum -a 256 "$2")
 }
 
 case $group in
-    all|checks)
-        out=$platform_root/checks
+    all|checks|policy)
+        out=$platform_root/policy
         mkdir -p "$out"
         build_native host-policy --lib
         publish_native "$CARGO_TARGET_DIR/release/libhost_policy.$library" host_policy.abi3.so
+        ;;
+esac
+case $group in
+    all|checks)
+        out=$platform_root/checks
+        mkdir -p "$out"
         build_native install-check --lib --bin installer-test-command
         publish_native "$CARGO_TARGET_DIR/release/libinstall_check.$library" install_check.abi3.so
         mkdir -p "$out/install-check/$platform"
@@ -43,7 +57,7 @@ case $group in
         ;;
 esac
 case $group in
-    all|archive)
+    all|checks|archive)
         out=$platform_root/archive
         mkdir -p "$out"
         build_native archive-context --lib --features python

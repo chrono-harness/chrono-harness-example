@@ -223,6 +223,32 @@
             ".chrono-harness/state/template-verifier-target",
             "--lib"
           ]
+        },
+        "build-native-checks": {
+          "operation": "native.build-checks",
+          "tool": "bash",
+          "argv": [
+            ".chrono-harness/ci/native.sh",
+            "checks"
+          ]
+        },
+        "check-deployed-archive": {
+          "operation": "archive.check-deployed",
+          "tool": "cargo",
+          "argv": [
+            "--config",
+            "build.rustc=\".chrono-harness/bin/rustc\"",
+            "test",
+            "--locked",
+            "--manifest-path",
+            ".chrono-harness/ci/archive-context/Cargo.toml",
+            "--target-dir",
+            ".chrono-harness/state/archive-target",
+            "--features",
+            "embedded",
+            "--test",
+            "deployed"
+          ]
         }
       },
       "language": "python"

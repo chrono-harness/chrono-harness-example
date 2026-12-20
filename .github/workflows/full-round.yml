@@ -18,6 +18,10 @@ jobs:
         with:
           ref: ${{ github.workflow_sha }}
           persist-credentials: false
+      - name: Build the pinned archive extension
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal --no-self-update
+          sh .chrono-harness/ci/native.sh archive
       - name: Preserve the submitted original
         id: original
         env:

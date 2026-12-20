@@ -71,7 +71,7 @@ macro_rules! adoption_examples {
 
 verus! {
 
-pub fn policy_inputs() -> (inputs: [&'static str; 45])
+pub fn policy_inputs() -> (inputs: [&'static str; 46])
     ensures
         inputs[0]@ == host_projection!()@,
         inputs[18]@ == admission_projection!()@,
@@ -120,6 +120,7 @@ pub fn policy_inputs() -> (inputs: [&'static str; 45])
         include_str!("install-check/tests/python.rs"),
         include_str!("host-policy/tests/contract.rs"),
         include_str!("archive-context/tests/python.rs"),
+        include_str!("check-native-pr.sh"),
         include_str!("archive-context/tests/deployed.rs"),
         include_str!("../../.github/workflows/native-adoption.yml"),
         include_str!("native.sh"),
