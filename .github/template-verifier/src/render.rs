@@ -1,4 +1,4 @@
-use super::{Host, MANIFEST, file};
+use super::{Host, MANIFEST, file, policy};
 use pyo3::prelude::*;
 use pyo3::types::{PyBool, PyDict, PyList, PySet};
 
@@ -28,6 +28,7 @@ const FILES: &[&str] = &[
 const ROADMAP: &str = ".github/workflows/issue-roadmap.yml";
 
 impl<'py> Host<'py> {
+    // verus-boundary 3c3ab5846d5872f8629bbe2bce389f8597c96322ab729f93390d7091880fd068 Bind YAML, subprocess output and Copier data to tag_pair, include, each and verify_render.
     pub(super) fn verify(&self) -> PyResult<()> {
         let host = self.get("Path")?.call_method0("cwd")?;
         let answers = self.get("yaml")?.call_method1(
@@ -61,17 +62,15 @@ impl<'py> Host<'py> {
             .call_method("check_output", (git,), Some(&kwargs))?
             .call_method0("split")?;
         let tokens = output.cast::<PyList>()?;
-        if tokens.len() != 2 {
-            let message = if tokens.len() < 2 {
-                format!(
-                    "not enough values to unpack (expected 2, got {})",
-                    tokens.len()
-                )
-            } else {
-                "too many values to unpack (expected 2)".to_owned()
-            };
-            return Err(pyo3::exceptions::PyValueError::new_err(message));
-        }
+        policy::tag_pair(
+            tokens.len(),
+            |n| {
+                pyo3::exceptions::PyValueError::new_err(format!(
+                    "not enough values to unpack (expected 2, got {n})"
+                ))
+            },
+            || pyo3::exceptions::PyValueError::new_err("too many values to unpack (expected 2)"),
+        )?;
         let commit = tokens.get_item(0)?;
         let error = "cannot resolve the selected template tag";
         self.require(
@@ -82,32 +81,39 @@ impl<'py> Host<'py> {
         )?;
         self.require("commit", &commit, error, None)?;
         let data = PyDict::new(self.py);
-        for row in answers.call_method0("items")?.try_iter()? {
-            let row = row?;
-            let key = row.get_item(0)?;
-            if !key.call_method1("startswith", ("_",))?.is_truthy()? {
-                data.set_item(&key, row.get_item(1)?)?;
-            }
-        }
+        answers
+            .call_method0("items")?
+            .try_iter()?
+            .try_for_each(|row| {
+                let row = row?;
+                let key = row.get_item(0)?;
+                policy::include(
+                    !key.call_method1("startswith", ("_",))?.is_truthy()?,
+                    || data.set_item(&key, row.get_item(1)?),
+                )
+            })?;
         let config = self.toml(&file(&host, MANIFEST)?)?;
         let release = config
             .get_item("tools")?
             .get_item("http:chrono-host-release")?;
         let artifact = PyDict::new(self.py);
         artifact.set_item("version", release.get_item("version")?)?;
-        for (key, platform) in [
-            ("linux_sha256", "linux-x64"),
-            ("macos_sha256", "macos-arm64"),
-        ] {
-            artifact.set_item(
-                key,
-                release
-                    .get_item("platforms")?
-                    .get_item(platform)?
-                    .get_item("checksum")?
-                    .call_method1("removeprefix", ("sha256:",))?,
-            )?;
-        }
+        policy::each(
+            &[
+                ("linux_sha256", "linux-x64"),
+                ("macos_sha256", "macos-arm64"),
+            ],
+            |(key, platform)| {
+                artifact.set_item(
+                    key,
+                    release
+                        .get_item("platforms")?
+                        .get_item(platform)?
+                        .get_item("checksum")?
+                        .call_method1("removeprefix", ("sha256:",))?,
+                )
+            },
+        )?;
         data.set_item("host_release_artifact", artifact)?;
         let args = PyDict::new(self.py);
         args.set_item("vcs_ref", &commit)?;
@@ -120,10 +126,13 @@ impl<'py> Host<'py> {
             "Rendered {source}@{tag} from {commit} for {}",
             answers.get_item("repository")?
         ))?;
-        self.check_files(&host)?;
-        self.check_configuration(&host, &config, &answers)
+        policy::verify_render(
+            || self.check_files(&host),
+            || self.check_configuration(&host, &config, &answers),
+        )
     }
 
+    // verus-boundary cc58fa76b9124d21e90857335cbd23210229e0c3d2a79c034b22aaa32a9c75ab Supply each with file bytes, guide symlink observations and the normalized workflow.
     fn check_files(&self, host: &Bound<'py, PyAny>) -> PyResult<()> {
         let os = self.get("os")?;
         let rendered = os.call_method1("readlink", (file(&self.rendered, "AGENTS.md")?,))?;
@@ -131,7 +140,7 @@ impl<'py> Host<'py> {
         let error = "the example has lost its adopted agent guide";
         self.require("guide-pair", &rendered, error, Some(&guide))?;
         self.require("guide", &guide, error, None)?;
-        for path in FILES {
+        policy::each(FILES, |path| {
             let expected = file(&self.rendered, path)?.call_method0("read_bytes")?;
             let observed = file(host, path)?.call_method0("read_bytes")?;
             self.require(
@@ -139,8 +148,8 @@ impl<'py> Host<'py> {
                 &expected,
                 &format!("installed template file differs: {path}"),
                 Some(&observed),
-            )?;
-        }
+            )
+        })?;
         let normalized = self.get("normalize_release_verifier")?;
         let expected =
             normalized.call1((file(&self.rendered, ROADMAP)?.call_method0("read_bytes")?,))?;
@@ -153,6 +162,7 @@ impl<'py> Host<'py> {
         )
     }
 
+    // verus-boundary 3e4a818daa27b400190fe67a003120efd139a5fc6210ee0288c8ace1a6b22592 Pass Python TOML, task, tool and usage observations to each and require.
     fn check_configuration(
         &self,
         host: &Bound<'py, PyAny>,
@@ -172,7 +182,7 @@ impl<'py> Host<'py> {
             "the Python example does not produce native compilation directories",
             None,
         )?;
-        for root in [host, &self.rendered] {
+        policy::each(&[host, &self.rendered], |root| {
             let exists =
                 file(root, ".chrono-harness/maintain-checks.json")?.call_method0("exists")?;
             self.require(
@@ -189,8 +199,8 @@ impl<'py> Host<'py> {
                     .into_any(),
                 "unexpected second maintenance task in the example",
                 None,
-            )?;
-        }
+            )
+        })?;
         let setup = |v: &Bound<'py, PyAny>| {
             v.get_item("tasks")?
                 .get_item("harness-setup")?
@@ -223,7 +233,7 @@ impl<'py> Host<'py> {
             "installed tools differ from the host's Copier selection",
             Some(&set.call1((&selected,))?),
         )?;
-        for name in selected.try_iter()? {
+        selected.try_iter()?.try_for_each(|name| {
             let name = name?;
             let bin =
                 |v: &Bound<'py, PyAny>| v.get_item(&name)?.call_method1("get", ("bin", &name));
@@ -232,22 +242,28 @@ impl<'py> Host<'py> {
                 &bin(&installed)?,
                 &format!("different installed executable for {name}"),
                 Some(&bin(&selected)?),
-            )?;
-        }
-        for (path, message) in [
-            (".chrono-harness/USAGE.md", "This repository is a Python example"),
-            (".chrono-harness/USAGE.zh-CN.md", "本仓是 Python 业务示例"),
-        ] {
-            let usage = file(host, path)?.call_method0("read_text")?;
-            self.require(
-                "usage",
-                &PyBool::new(self.py, usage.contains(message)?)
-                    .to_owned()
-                    .into_any(),
-                &format!("missing local example instructions in {path}"),
-                None,
-            )?;
-        }
+            )
+        })?;
+        policy::each(
+            &[
+                (
+                    ".chrono-harness/USAGE.md",
+                    "This repository is a Python example",
+                ),
+                (".chrono-harness/USAGE.zh-CN.md", "本仓是 Python 业务示例"),
+            ],
+            |(path, message)| {
+                let usage = file(host, path)?.call_method0("read_text")?;
+                self.require(
+                    "usage",
+                    &PyBool::new(self.py, usage.contains(message)?)
+                        .to_owned()
+                        .into_any(),
+                    &format!("missing local example instructions in {path}"),
+                    None,
+                )
+            },
+        )?;
         Ok(())
     }
 }

@@ -208,6 +208,22 @@
             ".chrono-harness/state/install-check-target",
             "--lib"
           ]
+        },
+        "check-template-python": {
+          "operation": "template.check-python",
+          "tool": "cargo",
+          "argv": [
+            "--config",
+            "build.rustc=\".chrono-harness/bin/rustc\"",
+            "test",
+            "--locked",
+            "--no-default-features",
+            "--manifest-path",
+            ".github/template-verifier/Cargo.toml",
+            "--target-dir",
+            ".chrono-harness/state/template-verifier-target",
+            "--lib"
+          ]
         }
       },
       "language": "python"

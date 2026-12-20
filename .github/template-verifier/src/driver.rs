@@ -16,9 +16,43 @@ pub trait Installation {
     type Error;
     spec fn observations(&self) -> Seq<(Stage, bool)>;
 
-    fn attempt(&mut self, stage: Stage) -> (outcome: Result<(), Self::Error>)
+    fn fixed(&mut self) -> (outcome: Result<(), Self::Error>)
         ensures final(self).observations()
-            == old(self).observations().push((stage, outcome.is_ok()));
+            == old(self).observations().push((Stage::Fixed, outcome.is_ok()));
+
+    fn rejected(&mut self) -> (outcome: Result<(), Self::Error>)
+        ensures final(self).observations()
+            == old(self).observations().push((Stage::Rejected, outcome.is_ok()));
+
+    fn exact(&mut self) -> (outcome: Result<(), Self::Error>)
+        ensures final(self).observations()
+            == old(self).observations().push((Stage::Exact, outcome.is_ok()));
+
+    fn trace(&mut self) -> (outcome: Result<(), Self::Error>)
+        ensures final(self).observations()
+            == old(self).observations().push((Stage::Trace, outcome.is_ok()));
+
+    fn stable(&mut self) -> (outcome: Result<(), Self::Error>)
+        ensures final(self).observations()
+            == old(self).observations().push((Stage::Stable, outcome.is_ok()));
+
+    fn version(&mut self) -> (outcome: Result<(), Self::Error>)
+        ensures final(self).observations()
+            == old(self).observations().push((Stage::Version, outcome.is_ok()));
+}
+
+fn attempt<A: Installation>(host: &mut A, stage: Stage) -> (outcome: Result<(), A::Error>)
+    ensures final(host).observations()
+        == old(host).observations().push((stage, outcome.is_ok())),
+{
+    match stage {
+        Stage::Fixed => host.fixed(),
+        Stage::Rejected => host.rejected(),
+        Stage::Exact => host.exact(),
+        Stage::Trace => host.trace(),
+        Stage::Stable => host.stable(),
+        Stage::Version => host.version(),
+    }
 }
 
 pub fn verify_installation<A: Installation>(host: &mut A) -> (outcome: Result<(), A::Error>)
@@ -45,7 +79,7 @@ pub fn verify_installation<A: Installation>(host: &mut A) -> (outcome: Result<()
         decreases 6 - i,
     {
         let ghost before = host.observations();
-        if let Err(error) = host.attempt(stages[i]) {
+        if let Err(error) = attempt(host, stages[i]) {
             assert(host.observations() == before.push((order()[i as int], false)));
             assert forall|j: int| 0 <= j <= i implies
                 (#[trigger] host.observations()[initial.len() + j]).0 == order()[j] by {

@@ -931,7 +931,7 @@
     },
     {
       "path": ".github/template-verifier/build.rs",
-      "owner": "host",
+      "owner": "installer",
       "surface": "product",
       "cost": "unmeasured",
       "edges": [
@@ -952,7 +952,7 @@
     },
     {
       "path": ".github/template-verifier/src/lib.rs",
-      "owner": "host",
+      "owner": "installer",
       "surface": "product",
       "cost": "unmeasured",
       "edges": [
@@ -973,7 +973,7 @@
     },
     {
       "path": ".github/template-verifier/src/render.rs",
-      "owner": "host",
+      "owner": "installer",
       "surface": "product",
       "cost": "unmeasured",
       "edges": [
@@ -994,7 +994,7 @@
     },
     {
       "path": ".github/template-verifier/src/diagnostics.rs",
-      "owner": "host",
+      "owner": "installer",
       "surface": "product",
       "cost": "unmeasured",
       "edges": [
@@ -1038,6 +1038,27 @@
       "path": ".github/template-verifier/src/driver.rs",
       "owner": "installer",
       "surface": "product",
+      "cost": "unmeasured",
+      "edges": [
+        {
+          "kind": "test-execution",
+          "to": "test:harness"
+        }
+      ],
+      "verification": {
+        "role": "program",
+        "roots": [
+          {
+            "path": ".chrono-harness/ci/installer_storage.rs",
+            "operation": "verify.installer-storage"
+          }
+        ]
+      }
+    },
+    {
+      "path": ".github/template-verifier/tests/python.rs",
+      "owner": "harness",
+      "surface": "test",
       "cost": "unmeasured",
       "edges": [
         {
@@ -2180,6 +2201,7 @@
         "adoption.check-installed-client",
         "installer.check-command",
         "installer.check-python",
+        "template.check-python",
         "policy.check-host",
         "installer.check-location",
         "ci.verify"
