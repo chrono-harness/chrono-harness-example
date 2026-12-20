@@ -1,5 +1,48 @@
 use super::*;
 
+#[test]
+fn archive_returns_the_first_stage_error_without_advancing() {
+    struct Steps {
+        stop: usize,
+        calls: Vec<Stage>,
+    }
+    impl Archive for Steps {
+        type Error = String;
+
+        fn attempt(&mut self, stage: Stage) -> Result<(), String> {
+            self.calls.push(stage);
+            if self.calls.len() == self.stop {
+                Err(format!("failure {}", self.stop))
+            } else {
+                Ok(())
+            }
+        }
+    }
+    use Stage::*;
+    let expected = [
+        Schema,
+        Operation,
+        Base,
+        Candidate,
+        Tip,
+        WriteContext,
+        PublishName,
+        PrintDigest,
+    ];
+    for stop in 1..=expected.len() + 1 {
+        let mut host = Steps {
+            stop,
+            calls: vec![],
+        };
+        let result = driver::run_archive(&mut host);
+        assert_eq!(
+            result.err(),
+            (stop <= expected.len()).then(|| format!("failure {stop}"))
+        );
+        assert!(host.calls == expected[..stop.min(expected.len())]);
+    }
+}
+
 fn host<'py>(py: Python<'py>) -> PyResult<PythonArchive<'py>> {
     let context = PyDict::new(py);
     context.set_item("schema_version", 2)?;

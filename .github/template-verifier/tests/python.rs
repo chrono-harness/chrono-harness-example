@@ -1,6 +1,55 @@
 use super::*;
 
 #[test]
+fn installation_returns_the_first_stage_error_without_advancing() {
+    struct Steps {
+        stop: usize,
+        calls: Vec<&'static str>,
+    }
+    impl Steps {
+        fn record(&mut self, name: &'static str) -> Result<(), String> {
+            self.calls.push(name);
+            if self.calls.len() == self.stop {
+                Err(name.to_owned())
+            } else {
+                Ok(())
+            }
+        }
+    }
+    impl driver::Installation for Steps {
+        type Error = String;
+        fn fixed(&mut self) -> Result<(), String> {
+            self.record("fixed")
+        }
+        fn rejected(&mut self) -> Result<(), String> {
+            self.record("rejected")
+        }
+        fn exact(&mut self) -> Result<(), String> {
+            self.record("exact")
+        }
+        fn trace(&mut self) -> Result<(), String> {
+            self.record("trace")
+        }
+        fn stable(&mut self) -> Result<(), String> {
+            self.record("stable")
+        }
+        fn version(&mut self) -> Result<(), String> {
+            self.record("version")
+        }
+    }
+    let expected = ["fixed", "rejected", "exact", "trace", "stable", "version"];
+    for stop in 1..=expected.len() + 1 {
+        let mut host = Steps {
+            stop,
+            calls: vec![],
+        };
+        let result = driver::verify_installation(&mut host);
+        assert_eq!(result.err().as_deref(), expected.get(stop - 1).copied());
+        assert_eq!(host.calls, expected[..stop.min(expected.len())]);
+    }
+}
+
+#[test]
 fn tag_cardinality_and_diagnostic_rejection() {
     for n in 0..=3 {
         assert_eq!(
