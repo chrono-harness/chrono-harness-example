@@ -1,4 +1,5 @@
 //! External command observations for the Bash entry point.
+use crate::policy::check;
 use std::{
     ffi::{OsStr, OsString},
     fs::File,
@@ -14,10 +15,6 @@ pub fn code(status: ExitStatus) -> u8 {
     status
         .code()
         .unwrap_or_else(|| 128 + status.signal().unwrap_or(1)) as u8
-}
-
-pub fn check(status: u8) -> Result<()> {
-    if status == 0 { Ok(()) } else { Err(status) }
 }
 
 pub fn location(entry: &OsStr, line: u32, reason: impl std::fmt::Display) {
@@ -92,13 +89,6 @@ pub fn observe(
         status: code(output.status),
         stdout: output.stdout,
     })
-}
-
-pub fn substitution(mut data: Vec<u8>) -> Vec<u8> {
-    while data.last() == Some(&b'\n') {
-        data.pop();
-    }
-    data
 }
 
 pub fn run(entry: &OsStr, line: u32, command: &mut Command) -> Result<()> {
