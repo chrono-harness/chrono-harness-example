@@ -175,6 +175,23 @@
             ".chrono-harness/state/host-policy-target",
             "--lib"
           ]
+        },
+        "check-archive-python": {
+          "operation": "archive.check-python",
+          "tool": "cargo",
+          "argv": [
+            "--config",
+            "build.rustc=\".chrono-harness/bin/rustc\"",
+            "test",
+            "--locked",
+            "--manifest-path",
+            ".chrono-harness/ci/archive-context/Cargo.toml",
+            "--target-dir",
+            ".chrono-harness/state/archive-target",
+            "--features",
+            "embedded",
+            "--lib"
+          ]
         }
       },
       "language": "python"
