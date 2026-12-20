@@ -1,5 +1,5 @@
 //! External command observations for the Bash entry point.
-use crate::policy::check;
+use crate::policy::{check, joined_output, shell_exit, start_failure};
 use std::{
     ffi::{OsStr, OsString},
     fs::File,
@@ -12,9 +12,7 @@ use std::{
 pub type Result<T> = std::result::Result<T, u8>;
 
 pub fn code(status: ExitStatus) -> u8 {
-    status
-        .code()
-        .unwrap_or_else(|| 128 + status.signal().unwrap_or(1)) as u8
+    shell_exit(status.code(), status.signal())
 }
 
 pub fn location(entry: &OsStr, line: u32, reason: impl std::fmt::Display) {
@@ -30,14 +28,11 @@ pub fn required(entry: &OsStr, name: &str, line: u32) -> Result<OsString> {
 
 pub fn launch_error(entry: &OsStr, command: &Command, line: u32, error: std::io::Error) -> u8 {
     let program = Path::new(command.get_program());
-    let (status, reason) = match error.kind() {
-        std::io::ErrorKind::NotFound if program.components().count() == 1 => {
-            (127, "command not found")
-        }
-        std::io::ErrorKind::NotFound => (127, "No such file or directory"),
-        std::io::ErrorKind::PermissionDenied => (126, "Permission denied"),
-        _ => (1, "could not start command"),
-    };
+    let (status, reason) = start_failure(
+        error.kind() == std::io::ErrorKind::NotFound,
+        error.kind() == std::io::ErrorKind::PermissionDenied,
+        program.components().count() == 1,
+    );
     location(entry, line, format_args!("{}: {reason}", program.display()));
     status
 }
@@ -79,12 +74,12 @@ pub fn observe(
         let out = child.wait_with_output();
         (writer.map(|w| w.join().expect("stdin writer")), out)
     });
-    let output = output.map_err(|e| launch_error(entry, command, line, e))?;
-    if let Some(Err(error)) = sent {
-        if error.kind() != std::io::ErrorKind::BrokenPipe {
-            return Err(launch_error(entry, command, line, error));
-        }
-    }
+    let write_error = sent.and_then(std::io::Result::err).map(|error| {
+        let broken_pipe = error.kind() == std::io::ErrorKind::BrokenPipe;
+        (error, broken_pipe)
+    });
+    let output = joined_output(output, write_error)
+        .map_err(|error| launch_error(entry, command, line, error))?;
     Ok(Reply {
         status: code(output.status),
         stdout: output.stdout,

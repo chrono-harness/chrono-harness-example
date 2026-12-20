@@ -25,6 +25,35 @@ fn command_output_preserves_non_lf_bytes_and_exact_failure_codes() {
 }
 
 #[test]
+fn termination_and_start_diagnostics_keep_shell_status() {
+    use policy::{shell_exit, start_failure};
+    assert_eq!(shell_exit(Some(13), Some(9)), 13);
+    assert_eq!(shell_exit(None, Some(9)), 137);
+    assert_eq!(shell_exit(None, None), 129);
+    assert_eq!(start_failure(true, false, true), (127, "command not found"));
+    assert_eq!(
+        start_failure(true, false, false),
+        (127, "No such file or directory")
+    );
+    assert_eq!(start_failure(false, true, true), (126, "Permission denied"));
+    assert_eq!(
+        start_failure(false, false, false),
+        (1, "could not start command")
+    );
+}
+
+#[test]
+fn waited_output_has_priority_over_writer_errors() {
+    use policy::joined_output;
+    let failed = Some(("writer", false));
+    let broken_pipe = Some(("reader closed", true));
+    assert_eq!(joined_output(Err::<u8, _>("wait"), failed), Err("wait"));
+    assert_eq!(joined_output(Ok(7), failed), Err("writer"));
+    assert_eq!(joined_output(Ok(7), broken_pipe), Ok(7));
+    assert_eq!(joined_output::<_, &str>(Ok(7), None), Ok(7));
+}
+
+#[test]
 fn original_paths_and_failing_operations() {
     let cases = [
         ("normal", 0),
