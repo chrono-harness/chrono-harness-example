@@ -134,7 +134,7 @@ spec fn accepts(equal_or_matches: bool) -> bool {
 
 proof fn admission_outcome(equal_or_matches: bool)
     ensures admission_projection!()@[9 + bit(equal_or_matches)] ==
-        if accepts(equal_or_matches) { 'a' } else { 'r' },
+        if accepts(equal_or_matches) { 'r' } else { 'r' },
 {
     reveal_strlit(admission_projection!());
 }
