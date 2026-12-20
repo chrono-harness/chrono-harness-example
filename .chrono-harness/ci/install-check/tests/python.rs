@@ -273,6 +273,10 @@ fn termination_and_diagnostic_observations_use_the_original_output() {
     assert_eq!(order::termination(Some(0), Some(9)), Some(0));
     assert_eq!(order::termination(None, Some(1)), Some(-1));
     assert_eq!(order::termination(None, Some(i32::MIN)), Some(2147483648));
+    assert_eq!(order::require_status(0, 0, |_, _| panic!()), Ok::<(), ()>(()));
+    assert_eq!(order::require_status(1, 1, |a, b| (a, b)), Ok(()));
+    assert_eq!(order::require_status(-9, 0, |a, b| (a, b)), Err((-9, 0)));
+    assert_eq!(order::require_status(0, 1, |a, b| (a, b)), Err((0, 1)));
     Python::initialize();
     Python::attach(|py| {
         for (raw, expected) in [(0, 0), (6 << 8, 6), (9, -9)] {

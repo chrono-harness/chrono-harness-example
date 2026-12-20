@@ -103,16 +103,14 @@ fn status(out: &Output) -> i64 {
         .expect("missing process termination status")
 }
 
-// verus-boundary dc05173249ea8defda1c0549ed6227f559b24b683d0c5ee9bb334244d0665650 Compare the observed process status and format the captured stderr for check.
+// verus-boundary 6d675493b525e046e1b34f0184af48a5c87fedf1166de1eb23e60475e348f76e Format the mismatch from require_status with captured stderr as a Python assertion.
 fn status_is(out: &Output, expected: i64) -> PyResult<()> {
-    check(
-        status(out) == expected,
-        format!(
-            "{} != {expected}: {:?}",
-            status(out),
+    order::require_status(status(out), expected, |observed, wanted| {
+        PyAssertionError::new_err(format!(
+            "{observed} != {wanted}: {:?}",
             String::from_utf8_lossy(&out.stderr)
-        ),
-    )
+        ))
+    })
 }
 
 // verus-boundary 84efca39fdd00b0cd383b4be2757be1686855a249bbf3ae9aaca8f99ca808822 Read the lossy UTF-8 stderr substring observation for check.
