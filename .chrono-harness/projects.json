@@ -159,6 +159,22 @@
             "--test",
             "command"
           ]
+        },
+        "check-host-policy": {
+          "operation": "policy.check-host",
+          "tool": "cargo",
+          "argv": [
+            "--config",
+            "build.rustc=\".chrono-harness/bin/rustc\"",
+            "test",
+            "--locked",
+            "--no-default-features",
+            "--manifest-path",
+            ".chrono-harness/ci/host-policy/Cargo.toml",
+            "--target-dir",
+            ".chrono-harness/state/host-policy-target",
+            "--lib"
+          ]
         }
       },
       "language": "python"
