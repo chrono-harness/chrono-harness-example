@@ -64,7 +64,13 @@ macro_rules! adoption_examples {
 
 verus! {
 
-pub fn policy_inputs() -> [&'static str; 39] {
+pub fn policy_inputs() -> (inputs: [&'static str; 39])
+    ensures
+        inputs[0]@ == host_projection!()@,
+        inputs[19]@ == admission_projection!()@,
+        inputs[20]@ == adoption_projection!()@,
+        inputs[21]@ == adoption_examples!()@,
+{
     [
         host_projection!(),
         include_str!("install.sh"),

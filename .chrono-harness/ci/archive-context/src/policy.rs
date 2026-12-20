@@ -1,15 +1,10 @@
 use vstd::prelude::*;
 
 #[cfg(not(verus_keep_ghost))]
+// verus-boundary 385ab7f805109104dd0ccc1cda4d7f7eecb21ca628ed3d9fd4d0e0396f06a743 SHA-256 and lowercase hexadecimal encoding use the digest library.
 pub(crate) fn context_sha256(raw: &[u8]) -> String {
     use sha2::{Digest, Sha256};
-    use std::fmt::Write;
-
-    let mut hex = String::with_capacity(64);
-    for byte in Sha256::digest(raw) {
-        write!(hex, "{byte:02x}").expect("writing to a String succeeds");
-    }
-    hex
+    format!("{:x}", Sha256::digest(raw))
 }
 
 verus! {

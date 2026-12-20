@@ -440,7 +440,7 @@
     },
     {
       "path": ".chrono-harness/ci/install-check/src/order.rs",
-      "owner": "harness",
+      "owner": "installer",
       "surface": "product",
       "cost": "unmeasured",
       "edges": [
@@ -973,7 +973,7 @@
     },
     {
       "path": ".github/template-verifier/src/policy.rs",
-      "owner": "host",
+      "owner": "installer",
       "surface": "product",
       "cost": "unmeasured",
       "edges": [
@@ -994,7 +994,7 @@
     },
     {
       "path": ".github/template-verifier/src/driver.rs",
-      "owner": "host",
+      "owner": "installer",
       "surface": "product",
       "cost": "unmeasured",
       "edges": [
@@ -1300,7 +1300,7 @@
     },
     {
       "path": ".chrono-harness/ci/installer_storage.rs",
-      "owner": "host",
+      "owner": "installer",
       "surface": "product",
       "cost": "unmeasured",
       "edges": [
@@ -1314,7 +1314,7 @@
         }
       ],
       "verification": {
-        "role": "specification",
+        "role": "program",
         "roots": [
           {
             "path": ".chrono-harness/ci/installer_storage.rs",
@@ -1456,7 +1456,7 @@
     },
     {
       "path": ".chrono-harness/ci/host-policy/src/decision.rs",
-      "owner": "host",
+      "owner": "installer",
       "surface": "product",
       "cost": "unmeasured",
       "edges": [
@@ -1595,7 +1595,7 @@
     },
     {
       "path": ".chrono-harness/ci/archive-context/src/driver.rs",
-      "owner": "host",
+      "owner": "installer",
       "surface": "product",
       "cost": "unmeasured",
       "edges": [
@@ -1711,7 +1711,7 @@
     },
     {
       "path": ".chrono-harness/ci/archive-context/src/policy.rs",
-      "owner": "host",
+      "owner": "installer",
       "surface": "product",
       "cost": "unmeasured",
       "edges": [
@@ -1849,7 +1849,7 @@
     },
     {
       "path": ".chrono-harness/ci/pr-adoption/src/driver.rs",
-      "owner": "host",
+      "owner": "installer",
       "surface": "product",
       "cost": "unmeasured",
       "edges": [
@@ -1870,7 +1870,7 @@
     },
     {
       "path": ".chrono-harness/ci/pr-adoption/src/policy.rs",
-      "owner": "host",
+      "owner": "installer",
       "surface": "product",
       "cost": "unmeasured",
       "edges": [
@@ -2027,6 +2027,16 @@
       "kind": "test-execution",
       "from": "script:harness",
       "to": "test:harness"
+    },
+    {
+      "kind": "runtime-input",
+      "from": "tool:chrono-judge-registration",
+      "to": "script:installer"
+    },
+    {
+      "kind": "runtime-input",
+      "from": "input:chrono-judge-registration",
+      "to": "script:installer"
     }
   ],
   "cost_models": {
@@ -2058,6 +2068,7 @@
     },
     "test:harness": {
       "operations": [
+        "validate.installer-contracts",
         "verify.installer-storage",
         "archive.check-context",
         "adoption.check-installed-client",
