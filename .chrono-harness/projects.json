@@ -143,6 +143,22 @@
             "--test",
             "contract"
           ]
+        },
+        "check-installer-command": {
+          "operation": "installer.check-command",
+          "tool": "cargo",
+          "argv": [
+            "--config",
+            "build.rustc=\".chrono-harness/bin/rustc\"",
+            "test",
+            "--locked",
+            "--manifest-path",
+            ".chrono-harness/ci/install-check/Cargo.toml",
+            "--target-dir",
+            ".chrono-harness/state/install-check-target",
+            "--test",
+            "command"
+          ]
         }
       },
       "language": "python"

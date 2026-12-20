@@ -9,6 +9,8 @@ mod template_verifier_driver;
 mod host_predicate;
 #[path = "install-check/src/order.rs"]
 mod install_check_order;
+#[path = "install-check/src/command.rs"]
+mod installer_command;
 
 #[path = "pr-adoption/src/policy.rs"]
 mod pr_adoption_policy;
@@ -67,9 +69,9 @@ verus! {
 pub fn policy_inputs() -> (inputs: [&'static str; 39])
     ensures
         inputs[0]@ == host_projection!()@,
-        inputs[19]@ == admission_projection!()@,
-        inputs[20]@ == adoption_projection!()@,
-        inputs[21]@ == adoption_examples!()@,
+        inputs[18]@ == admission_projection!()@,
+        inputs[19]@ == adoption_projection!()@,
+        inputs[20]@ == adoption_examples!()@,
 {
     [
         host_projection!(),
@@ -80,7 +82,6 @@ pub fn policy_inputs() -> (inputs: [&'static str; 39])
         include_str!("check-install-location.py"),
         include_str!("install-check/src/lib.rs"),
         include_str!("install-check/src/scope.rs"),
-        include_str!("install-check/src/command.rs"),
         include_str!("install-check/build.rs"),
         include_str!("archive-context/src/main.rs"),
         include_str!("archive-context.py"),
@@ -111,6 +112,7 @@ pub fn policy_inputs() -> (inputs: [&'static str; 39])
         include_str!("pr-adoption/src/process.rs"),
         include_str!("pr-adoption/src/bin/adoption-test-command.rs"),
         include_str!("pr-adoption/tests/contract.rs"),
+        include_str!("install-check/tests/command.rs"),
     ]
 }
 
