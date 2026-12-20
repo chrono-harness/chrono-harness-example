@@ -40,6 +40,25 @@ pub fn check<E, F: FnOnce() -> E>(accepted: bool, error: F) -> Result<(), E> {
     if accepted { Ok(()) } else { Err(error()) }
 }
 
+#[cfg_attr(verus_keep_ghost, verus_spec(out =>
+    requires mismatch.requires((observed, expected)),
+    ensures match out {
+        Ok(()) => observed == expected,
+        Err(e) => observed != expected && mismatch.ensures((observed, expected), e),
+    },
+))]
+pub fn require_status<E>(
+    observed: i64,
+    expected: i64,
+    mismatch: impl FnOnce(i64, i64) -> E,
+) -> Result<(), E> {
+    if observed == expected {
+        Ok(())
+    } else {
+        Err(mismatch(observed, expected))
+    }
+}
+
 // Negative signal numbers follow Python subprocess.returncode.
 #[cfg_attr(verus_keep_ghost, verus_spec(out =>
     ensures match code {
