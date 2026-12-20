@@ -1700,7 +1700,7 @@
     },
     {
       "path": ".chrono-harness/ci/archive-context/src/python_trace.rs",
-      "owner": "host",
+      "owner": "installer",
       "surface": "product",
       "cost": "unmeasured",
       "edges": [
@@ -1816,6 +1816,27 @@
     },
     {
       "path": ".chrono-harness/ci/archive-context/tests/python.rs",
+      "owner": "harness",
+      "surface": "test",
+      "cost": "unmeasured",
+      "edges": [
+        {
+          "kind": "test-execution",
+          "to": "test:harness"
+        }
+      ],
+      "verification": {
+        "role": "program",
+        "roots": [
+          {
+            "path": ".chrono-harness/ci/installer_storage.rs",
+            "operation": "verify.installer-storage"
+          }
+        ]
+      }
+    },
+    {
+      "path": ".chrono-harness/ci/archive-context/tests/trace.rs",
       "owner": "harness",
       "surface": "test",
       "cost": "unmeasured",
