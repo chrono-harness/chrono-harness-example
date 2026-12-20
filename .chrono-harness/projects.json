@@ -192,6 +192,22 @@
             "embedded",
             "--lib"
           ]
+        },
+        "check-installer-python": {
+          "operation": "installer.check-python",
+          "tool": "cargo",
+          "argv": [
+            "--config",
+            "build.rustc=\".chrono-harness/bin/rustc\"",
+            "test",
+            "--locked",
+            "--no-default-features",
+            "--manifest-path",
+            ".chrono-harness/ci/install-check/Cargo.toml",
+            "--target-dir",
+            ".chrono-harness/state/install-check-target",
+            "--lib"
+          ]
         }
       },
       "language": "python"

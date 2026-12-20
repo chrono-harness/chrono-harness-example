@@ -1,3 +1,4 @@
+#![cfg_attr(verus_keep_ghost, feature(proc_macro_hygiene))]
 //! Host policies for the standalone example, template adoption and archive context.
 use vstd::prelude::*;
 
@@ -68,7 +69,7 @@ macro_rules! adoption_examples {
 
 verus! {
 
-pub fn policy_inputs() -> (inputs: [&'static str; 40])
+pub fn policy_inputs() -> (inputs: [&'static str; 41])
     ensures
         inputs[0]@ == host_projection!()@,
         inputs[18]@ == admission_projection!()@,
@@ -114,6 +115,7 @@ pub fn policy_inputs() -> (inputs: [&'static str; 40])
         include_str!("pr-adoption/src/bin/adoption-test-command.rs"),
         include_str!("pr-adoption/tests/contract.rs"),
         include_str!("install-check/tests/command.rs"),
+        include_str!("install-check/tests/python.rs"),
         include_str!("host-policy/tests/contract.rs"),
         include_str!("archive-context/tests/python.rs"),
     ]
