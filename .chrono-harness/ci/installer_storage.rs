@@ -68,7 +68,7 @@ macro_rules! adoption_examples {
 
 verus! {
 
-pub fn policy_inputs() -> (inputs: [&'static str; 39])
+pub fn policy_inputs() -> (inputs: [&'static str; 40])
     ensures
         inputs[0]@ == host_projection!()@,
         inputs[18]@ == admission_projection!()@,
@@ -115,6 +115,7 @@ pub fn policy_inputs() -> (inputs: [&'static str; 39])
         include_str!("pr-adoption/tests/contract.rs"),
         include_str!("install-check/tests/command.rs"),
         include_str!("host-policy/tests/contract.rs"),
+        include_str!("archive-context/tests/python.rs"),
     ]
 }
 
