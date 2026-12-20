@@ -14,6 +14,8 @@ mod installer_command;
 
 #[path = "pr-adoption/src/policy.rs"]
 mod pr_adoption_policy;
+#[path = "pr-adoption/src/process.rs"]
+mod pr_adoption_process;
 #[path = "pr-adoption/src/driver.rs"]
 mod pr_adoption_driver;
 
@@ -66,7 +68,7 @@ macro_rules! adoption_examples {
 
 verus! {
 
-pub fn policy_inputs() -> (inputs: [&'static str; 39])
+pub fn policy_inputs() -> (inputs: [&'static str; 38])
     ensures
         inputs[0]@ == host_projection!()@,
         inputs[18]@ == admission_projection!()@,
@@ -109,7 +111,6 @@ pub fn policy_inputs() -> (inputs: [&'static str; 39])
         include_str!("../../.github/workflows/pr-adoption.yml"),
         include_str!("pr-adoption.sh"),
         include_str!("pr-adoption/src/main.rs"),
-        include_str!("pr-adoption/src/process.rs"),
         include_str!("pr-adoption/src/bin/adoption-test-command.rs"),
         include_str!("pr-adoption/tests/contract.rs"),
         include_str!("install-check/tests/command.rs"),

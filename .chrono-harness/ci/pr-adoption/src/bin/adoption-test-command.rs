@@ -123,6 +123,15 @@ fn main() -> ExitCode {
             fs::create_dir(&tmp).unwrap();
             println!("{}", tmp.display());
         }
+        "mkdir" if scenario == "replaced-root" => {
+            fs::rename(root.join("temp"), root.join("original")).unwrap();
+            fs::create_dir(root.join("temp")).unwrap();
+            return 21.into();
+        }
+        "mkdir" if scenario == "nonempty-root" => {
+            fs::write(root.join("temp/keep"), b"untouched").unwrap();
+            return 22.into();
+        }
         "mkdir" => fs::create_dir_all(args.last().unwrap()).unwrap(),
         "sqlite3" if args.len() == 1 => {
             std::io::stdin().read_to_string(&mut stdin).unwrap();

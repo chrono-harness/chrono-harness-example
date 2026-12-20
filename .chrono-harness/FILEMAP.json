@@ -1933,7 +1933,7 @@
     },
     {
       "path": ".chrono-harness/ci/pr-adoption/src/process.rs",
-      "owner": "host",
+      "owner": "installer",
       "surface": "product",
       "cost": "unmeasured",
       "edges": [

@@ -4,6 +4,155 @@ use std::{fs, os::unix::fs::symlink, path::PathBuf, process::Command};
 #[path = "../src/policy.rs"]
 mod policy;
 
+#[allow(dead_code, unexpected_cfgs, unused_imports)]
+#[path = "../src/process.rs"]
+mod process;
+
+#[test]
+fn capture_distinguishes_inherited_empty_and_binary_input() {
+    let no_input = process::capture(3, None, |arg| arg, |_, _| panic!("unexpected pipe"));
+    assert_eq!(no_input, 3);
+    for input in [b"".as_slice(), b"\0\xff\n"] {
+        let actual = process::capture(
+            "child",
+            Some(input),
+            |_| panic!("unexpected inherited input"),
+            |arg, bytes| (arg, bytes),
+        );
+        assert_eq!(actual, ("child", input));
+    }
+}
+
+#[test]
+fn a_failed_wait_still_joins_the_input_writer() {
+    use std::cell::Cell;
+    for (wait, write, expected) in [
+        (Err("wait"), Err("write"), Err("wait")),
+        (Err("wait"), Ok(()), Err("wait")),
+        (Ok(7), Err("write"), Err("write")),
+        (Ok(7), Err("pipe"), Ok(7)),
+        (Ok(9), Ok(()), Ok(9)),
+    ] {
+        let stage = Cell::new(0);
+        let actual = process::wait_and_join(
+            || {
+                assert_eq!(stage.replace(1), 0);
+                wait
+            },
+            || {
+                assert_eq!(stage.replace(2), 1);
+                write
+            },
+            |error| {
+                assert_eq!(stage.get(), 2);
+                *error == "pipe"
+            },
+        );
+        assert_eq!(stage.get(), 2);
+        assert_eq!(actual, expected);
+    }
+}
+
+#[test]
+fn pipeline_preserves_the_consumer_bytes_and_the_correct_failure() {
+    let second = |status| process::Reply {
+        status,
+        stdout: b"\xff\n".to_vec(),
+    };
+    for (first, last, status) in [(0, 0, 0), (9, 0, 9), (0, 14, 14), (9, 14, 14)] {
+        let reply = process::pipeline(Ok(first), Ok(second(last))).unwrap();
+        assert_eq!(reply.status, status);
+        assert_eq!(reply.stdout, b"\xff\n");
+    }
+    let missing = process::pipeline(Ok(5), Err(127)).unwrap();
+    assert_eq!(missing.status, 127);
+    assert!(missing.stdout.is_empty());
+    assert_eq!(process::pipeline(Err(8), Err(127)).err(), Some(8));
+    assert_eq!(process::pipeline(Err(8), Ok(second(0))).err(), Some(8));
+}
+
+#[test]
+fn pipeline_reaps_only_started_processes_even_on_consumer_failure() {
+    use std::cell::Cell;
+    let consumed = Cell::new(false);
+    let result = process::connect(
+        Ok(("child", "pipe")),
+        "eof",
+        |source| {
+            assert_eq!(source, "pipe");
+            consumed.set(true);
+            Err(126)
+        },
+        |child| {
+            assert!(consumed.get());
+            assert_eq!(child, "child");
+            Err(8)
+        },
+    );
+    assert_eq!(result.err(), Some(8));
+    for status in [0, 14] {
+        let reply = process::connect(
+            Err(127),
+            "eof",
+            |source| {
+                assert_eq!(source, "eof");
+                Ok(process::Reply {
+                    status,
+                    stdout: vec![9],
+                })
+            },
+            |_: ()| panic!("no producer to wait for"),
+        )
+        .unwrap();
+        assert_eq!(reply.status, if status == 0 { 127 } else { 14 });
+        assert_eq!(reply.stdout, [9]);
+    }
+    let both = process::connect(Err(127), (), |_| Err(126), |_: ()| panic!());
+    assert_eq!(both.err(), Some(126));
+}
+
+#[test]
+fn setup_preserves_unknown_or_unrelated_directories() {
+    let id = Some((7, 123));
+    for (mkdir, created, current, expected) in [
+        (Ok(()), id, id, false),
+        (Err(127), None, None, false),
+        (Err(127), None, id, false),
+        (Err(127), id, None, false),
+        (Err(127), id, Some((8, 123)), false),
+        (Err(127), id, Some((7, 124)), false),
+        (Err(127), id, id, true),
+    ] {
+        let mut removed = false;
+        let status = process::finish_setup(
+            mkdir,
+            created,
+            || current,
+            |observed| {
+                assert_eq!(observed, id);
+                removed = true;
+            },
+        );
+        assert_eq!(status, mkdir);
+        assert_eq!(removed, expected);
+    }
+}
+
+#[test]
+fn cleanup_and_missing_environment_keep_original_diagnostics() {
+    assert_eq!(process::final_status(Err(23), Err(6)), 6);
+    assert_eq!(process::final_status(Err(23), Ok(())), 23);
+    assert_eq!(process::final_status(Ok(()), Err(6)), 6);
+    assert_eq!(process::final_status(Ok(()), Ok(())), 0);
+    assert_eq!(process::required_value(Some(""), || panic!()), Ok(""));
+    let mut reported = false;
+    assert_eq!(
+        process::required_value::<u8, _>(None, || reported = true),
+        Err(1)
+    );
+    assert!(reported);
+}
+
 #[test]
 fn command_output_preserves_non_lf_bytes_and_exact_failure_codes() {
     for status in 0..=u8::MAX {
@@ -64,6 +213,13 @@ fn original_paths_and_failing_operations() {
         ("pipe-fail", 14),
         ("db-fail", 1),
         ("run-fail", 6),
+        ("missing-env", 1),
+        ("missing-file", 1),
+        ("missing-producer", 127),
+        ("missing-consumer", 127),
+        ("missing-mkdir", 127),
+        ("replaced-root", 21),
+        ("nonempty-root", 22),
     ];
     for (case, expected) in cases {
         let root = std::env::temp_dir()
@@ -77,6 +233,15 @@ fn original_paths_and_failing_operations() {
             "mise", "shasum", "git", "gh", "jq", "release", "sqlite3", "mktemp", "mkdir", "unlink",
             "rmdir",
         ] {
+            if matches!(
+                (case, name),
+                ("missing-file", "release")
+                    | ("missing-producer", "gh")
+                    | ("missing-consumer", "jq")
+                    | ("missing-mkdir", "mkdir")
+            ) {
+                continue;
+            }
             symlink(env!("CARGO_BIN_EXE_adoption-test-command"), bin.join(name)).unwrap();
         }
         for explicit in [false, true] {
@@ -93,6 +258,12 @@ fn original_paths_and_failing_operations() {
                 .env("GITHUB_EVENT_PATH", "event.json")
                 .env("GITHUB_REPOSITORY", "example/host")
                 .current_dir(&root);
+            if case == "missing-env" {
+                run.env_remove("GITHUB_EVENT_PATH");
+            }
+            if case == "missing-consumer" {
+                run.env("GITHUB_EVENT_NAME", "push");
+            }
             if explicit {
                 run.arg(PathBuf::from("pin with spaces"))
                     .arg(bin.join("release"));
@@ -108,9 +279,19 @@ fn original_paths_and_failing_operations() {
             let stdout = String::from_utf8(out.stdout).unwrap();
             let stderr = String::from_utf8(out.stderr).unwrap();
             assert_eq!(calls.starts_with("mise which "), !explicit);
+            if case == "replaced-root" {
+                fs::remove_dir(root.join("original")).unwrap();
+                fs::remove_dir(root.join("temp")).unwrap();
+            }
+            if case == "nonempty-root" {
+                assert_eq!(fs::read(root.join("temp/keep")).unwrap(), b"untouched");
+                fs::remove_file(root.join("temp/keep")).unwrap();
+                fs::remove_dir(root.join("temp")).unwrap();
+            }
             assert!(
                 !root.join("temp").exists(),
-                "{case} left the database fixture"
+                "{case} left the database fixture, status {:?}, stderr {stderr}",
+                out.status.code()
             );
             match case {
                 "normal" | "fallback" => {
@@ -130,6 +311,31 @@ fn original_paths_and_failing_operations() {
                 "mismatch" => {
                     assert!(!calls.contains("git "));
                     assert!(stderr.contains("has sha256:matched, expected sha256:wrong"));
+                }
+                "missing-env" => {
+                    assert!(stderr.contains("line 25: GITHUB_EVENT_PATH: unbound variable"));
+                    assert!(!calls.contains("jq "));
+                }
+                "missing-file" => {
+                    assert!(stderr.contains("line 17: "));
+                    assert!(stderr.contains("/bin/release: No such file or directory"));
+                    assert!(!calls.contains("shasum "));
+                }
+                "missing-producer" => {
+                    assert!(stderr.contains("line 35: gh: command not found"));
+                    assert!(calls.contains("jq -r --arg commit base"));
+                    assert!(!calls.contains("release pr-status"));
+                }
+                "missing-consumer" => {
+                    assert!(stderr.contains("line 32: jq: command not found"));
+                    assert!(!calls.contains("gh api"));
+                }
+                "replaced-root" | "nonempty-root" => {
+                    assert!(!calls.contains("rmdir ") && !calls.contains("sqlite3 "));
+                }
+                "missing-mkdir" => {
+                    assert!(stderr.contains("line 93: mkdir: command not found"));
+                    assert!(!calls.contains("sqlite3 "));
                 }
                 "wrong-parent" => assert!(!calls.contains("release pr-reminders")),
                 "pr-fail" => {
