@@ -33,6 +33,59 @@ pub fn stale_prefix(first_is_zero: bool) -> u8 {
 }
 
 verus! {
+/// Preserve a regular exit. Encode termination by a signal using the shell convention.
+pub fn shell_exit(exit: Option<i32>, signal: Option<i32>) -> (status: u8)
+    ensures status == match exit {
+        Some(code) => code as u8,
+        None => match signal {
+            Some(sig) => (128 + sig as int) as u8,
+            None => 129u8,
+        },
+    },
+{
+    match exit {
+        Some(code) => code as u8,
+        None => match signal {
+            Some(sig) => (128i64 + sig as i64) as u8,
+            None => 129,
+        },
+    }
+}
+
+pub fn start_failure(missing: bool, denied: bool, bare: bool) -> (reason: (u8, &'static str))
+    ensures reason == if missing {
+        (127u8, if bare { "command not found" } else { "No such file or directory" })
+    } else if denied {
+        (126u8, "Permission denied")
+    } else {
+        (1u8, "could not start command")
+    },
+{
+    if missing {
+        if bare { (127, "command not found") } else { (127, "No such file or directory") }
+    } else if denied {
+        (126, "Permission denied")
+    } else {
+        (1, "could not start command")
+    }
+}
+
+/// The writer has joined. A broken pipe is normal when the reader exits early.
+pub fn joined_output<T, E>(wait: Result<T, E>, write_error: Option<(E, bool)>)
+    -> (out: Result<T, E>)
+    ensures out == match (wait, write_error) {
+        (Err(error), _) => Err(error),
+        (Ok(_), Some((error, false))) => Err(error),
+        (Ok(value), _) => Ok(value),
+    },
+{
+    let value = wait?;
+    match write_error {
+        Some((error, false)) => Err(error),
+        _ => Ok(value),
+    }
+}
+
 pub fn check(status: u8) -> (result: Result<(), u8>)
     ensures result == if status == 0 { Ok(()) } else { Err(status) },
 {
