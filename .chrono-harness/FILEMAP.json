@@ -856,6 +856,27 @@
       }
     },
     {
+      "path": ".chrono-harness/ci/native.sh",
+      "owner": "host",
+      "surface": "product",
+      "cost": "unmeasured",
+      "edges": [
+        {
+          "kind": "test-execution",
+          "to": "test:harness"
+        }
+      ],
+      "verification": {
+        "role": "program",
+        "roots": [
+          {
+            "path": ".chrono-harness/ci/installer_storage.rs",
+            "operation": "verify.installer-storage"
+          }
+        ]
+      }
+    },
+    {
       "path": ".github/workflows/pr-adoption.yml",
       "owner": "host",
       "surface": "product",
@@ -1141,6 +1162,27 @@
     },
     {
       "path": ".github/workflows/full-round.yml",
+      "owner": "host",
+      "surface": "product",
+      "cost": "unmeasured",
+      "edges": [
+        {
+          "kind": "test-execution",
+          "to": "test:harness"
+        }
+      ],
+      "verification": {
+        "role": "program",
+        "roots": [
+          {
+            "path": ".chrono-harness/ci/installer_storage.rs",
+            "operation": "verify.installer-storage"
+          }
+        ]
+      }
+    },
+    {
+      "path": ".github/workflows/native-adoption.yml",
       "owner": "host",
       "surface": "product",
       "cost": "unmeasured",
@@ -1857,6 +1899,27 @@
       }
     },
     {
+      "path": ".chrono-harness/ci/archive-context/tests/deployed.rs",
+      "owner": "harness",
+      "surface": "test",
+      "cost": "unmeasured",
+      "edges": [
+        {
+          "kind": "test-execution",
+          "to": "test:harness"
+        }
+      ],
+      "verification": {
+        "role": "program",
+        "roots": [
+          {
+            "path": ".chrono-harness/ci/installer_storage.rs",
+            "operation": "verify.installer-storage"
+          }
+        ]
+      }
+    },
+    {
       "path": ".chrono-harness/ci/archive-context/tests/trace.rs",
       "owner": "harness",
       "surface": "test",
@@ -1959,6 +2022,22 @@
     },
     {
       "path": ".chrono-harness/ci/pr-adoption/Cargo.lock",
+      "owner": "host",
+      "surface": "product",
+      "cost": "unmeasured",
+      "edges": [
+        {
+          "kind": "test-execution",
+          "to": "test:harness"
+        }
+      ],
+      "verification": {
+        "role": "data",
+        "roots": []
+      }
+    },
+    {
+      "path": ".chrono-harness/ci/native-inputs.sha256",
       "owner": "host",
       "surface": "product",
       "cost": "unmeasured",
