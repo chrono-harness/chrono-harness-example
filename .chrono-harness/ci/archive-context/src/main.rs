@@ -10,41 +10,17 @@ use std::path::{Path, PathBuf};
 
 // Python's JSON decoder accepts these three numeric literals. They never
 // equal a required field, but may occur anywhere in an unrelated value.
+// verus-boundary 421209c164cb2fc11d6b5a344f0636e0dfb2a80918257a6d996e5f25f50af8b2 Strip the UTF-8 BOM and convert the verified scanner bytes back to text.
 fn json_input(raw: &str) -> Cow<'_, str> {
     let raw = raw.strip_prefix('\u{feff}').unwrap_or(raw);
-    let bytes = raw.as_bytes();
-    let mut out = String::new();
-    let mut last = 0;
-    let mut quoted = false;
-    let mut i = 0;
-    while i < bytes.len() {
-        match bytes[i] {
-            b'\\' if quoted => i += 1,
-            b'"' => quoted = !quoted,
-            b'N' | b'I' | b'-' if !quoted => {
-                if let Some(token) = ["NaN", "Infinity", "-Infinity"]
-                    .iter()
-                    .find(|s| bytes[i..].starts_with(s.as_bytes()))
-                {
-                    out.push_str(&raw[last..i]);
-                    out.push_str("null");
-                    i += token.len();
-                    last = i;
-                    continue;
-                }
-            }
-            _ => {}
-        }
-        i += 1;
-    }
-    if last == 0 {
-        Cow::Borrowed(raw)
-    } else {
-        out.push_str(&raw[last..]);
-        Cow::Owned(out)
-    }
+    policy::normalize(raw.as_bytes())
+        .map(|bytes| {
+            Cow::Owned(String::from_utf8(bytes).expect("ASCII replacement preserves UTF-8"))
+        })
+        .unwrap_or(Cow::Borrowed(raw))
 }
 
+// verus-boundary 08f3511a916daa5f34983c41c5540c75ea5a50db5c3c976cc96ec1ad5f71cd00 Supply raw serde_json field values and decoding errors to the verified field predicates and endpoints.
 fn endpoints(raw: &str) -> Result<(String, String), String> {
     let input = json_input(raw);
     let fields: BTreeMap<String, &RawValue> =
@@ -57,75 +33,85 @@ fn endpoints(raw: &str) -> Result<(String, String), String> {
     };
     let string = |name| -> Result<String, String> {
         let value = field(name)?;
-        if !value.starts_with('"') {
-            return Err("TypeError: expected string or bytes-like object".into());
-        }
+        policy::require(policy::string_field(value.as_bytes()), (), || {
+            String::from("TypeError: expected string or bytes-like object")
+        })?;
         // The decoder may reject an isolated surrogate. Such a string cannot
         // equal an ASCII operation or a lowercase hexadecimal object ID.
         Ok(serde_json::from_str(value).unwrap_or_default())
     };
     let schema_error = "ValueError: expected full check context schema 2";
     let schema = field("schema_version").and_then(|v| {
-        if v.parse::<f64>() == Ok(2.0) {
-            Ok(())
-        } else {
-            Err(schema_error.into())
-        }
+        policy::require(
+            policy::schema_two(v.parse::<f64>().ok().map(f64::to_bits)),
+            (),
+            || schema_error.to_string(),
+        )
     });
     let operation = field("operation").and_then(|v| {
-        if serde_json::from_str::<String>(v).ok().as_deref() == Some("validate.delta") {
-            Ok(())
-        } else {
-            Err(schema_error.into())
-        }
+        policy::require(
+            policy::delta(
+                serde_json::from_str::<String>(v)
+                    .unwrap_or_default()
+                    .as_bytes(),
+            ),
+            (),
+            || schema_error.to_string(),
+        )
     });
     let oid = |name| -> Result<String, String> {
         let value = string(name)?;
-        if policy::valid_oid(value.as_bytes()) {
-            Ok(value)
-        } else {
-            Err(format!("ValueError: invalid fixed {name}"))
-        }
+        policy::require(policy::valid_oid(value.as_bytes()), value, || {
+            format!("ValueError: invalid fixed {name}")
+        })
     };
     let base = oid("base");
     let candidate = oid("candidate");
     let tip = field("dev_tip").and_then(|v| {
-        if serde_json::from_str::<String>(v).ok().as_ref() == base.as_ref().ok() {
-            Ok(())
-        } else {
-            Err("ValueError: the development tip differs from the base".into())
-        }
+        policy::require(
+            policy::equal_bytes(
+                serde_json::from_str::<String>(v)
+                    .unwrap_or_default()
+                    .as_bytes(),
+                base.as_deref().unwrap_or_default().as_bytes(),
+            ),
+            (),
+            || "ValueError: the development tip differs from the base".to_string(),
+        )
     });
-    let outcomes = [
-        schema.as_ref(),
-        operation.as_ref(),
-        base.as_ref().map(|_| &()),
-        candidate.as_ref().map(|_| &()),
-        tip.as_ref(),
-    ];
-    if let Some(i) = policy::first_invalid(&outcomes.map(|r| r.is_ok())) {
-        return Err(outcomes[i].unwrap_err().clone());
-    }
-    Ok((base?, candidate?))
+    policy::endpoints(schema, operation, base, candidate, tip)
 }
 
+// verus-boundary 818db4f8fc2a47671671e05a33fc150fe2102fe8f721680c9e2770f4cb88a053 Bind publish to context file writes, GitHub output append and digest logging.
 fn archive(
     raw: &str,
     destination: &Path,
     output: impl FnOnce() -> Result<PathBuf, String>,
     log: &mut impl Write,
 ) -> Result<(), String> {
-    let (base, candidate) = endpoints(raw)?;
-    fs::write(destination, raw.as_bytes()).map_err(|e| e.to_string())?;
-    let mut file = OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(output()?)
-        .map_err(|e| e.to_string())?;
-    writeln!(file, "name=full-round-{candidate}-{base}").map_err(|e| e.to_string())?;
-    writeln!(log, "Context SHA-256 {}", policy::context_sha256(raw.as_bytes())).map_err(|e| e.to_string())
+    policy::publish(
+        endpoints(raw),
+        || fs::write(destination, raw.as_bytes()).map_err(|e| e.to_string()),
+        |candidate, base| {
+            let mut file = OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open(output()?)
+                .map_err(|e| e.to_string())?;
+            writeln!(file, "name=full-round-{candidate}-{base}").map_err(|e| e.to_string())
+        },
+        || {
+            writeln!(
+                log,
+                "Context SHA-256 {}",
+                policy::context_sha256(raw.as_bytes())
+            )
+            .map_err(|e| e.to_string())
+        },
+    )
 }
 
+// verus-boundary 1c918947b646737f6910b33a754b057698d56e99fc15e69301a5f27588be46f9 Bind the process environment, stderr and exit status to archive and exit_code.
 fn main() -> std::process::ExitCode {
     let result = env::var("FULL_CONTEXT")
         .map_err(|e| e.to_string())
@@ -141,11 +127,5 @@ fn main() -> std::process::ExitCode {
                 &mut io::stdout().lock(),
             )
         });
-    match result {
-        Ok(()) => std::process::ExitCode::SUCCESS,
-        Err(e) => {
-            eprintln!("{e}");
-            std::process::ExitCode::FAILURE
-        }
-    }
+    policy::exit_code(result, |e| eprintln!("{e}")).into()
 }

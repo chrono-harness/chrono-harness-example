@@ -58,6 +58,38 @@ fn all_validation_outcomes_keep_the_first_error_and_prior_files() {
 }
 
 #[test]
+fn quoted_tokens_and_invalid_trailing_escapes_do_not_mask_failures() {
+    let dir = tempfile::tempdir().unwrap();
+    let output = dir.path().join("output");
+    let raw = r#"{"schema_version":2,"operation":"validate.delta","base":"NaN","note":"\" Infinity \\","extra":-Infinity}"#;
+    let rejected = invoke(dir.path(), raw, Some(&output));
+    assert_eq!(rejected.status.code(), Some(1));
+    assert_eq!(rejected.stderr, b"ValueError: invalid fixed base\n");
+    let bad = invoke(dir.path(), "{\"text\":\"NaN\\", Some(&output));
+    assert_eq!(bad.status.code(), Some(1));
+    assert!(bad.stdout.is_empty());
+    assert!(!output.exists());
+    assert!(!dir.path().join("context.json").exists());
+}
+
+#[test]
+fn output_open_failure_preserves_the_original_without_printing_success() {
+    let dir = tempfile::tempdir().unwrap();
+    let oid = "c".repeat(40);
+    let raw = format!(
+        r#"{{"schema_version":2,"operation":"validate.delta","base":"{oid}","candidate":"{oid}","dev_tip":"{oid}","extra":[NaN,Infinity,-Infinity,"\" NaN"]}}"#
+    );
+    let result = invoke(dir.path(), &raw, Some(dir.path()));
+    assert_eq!(result.status.code(), Some(1));
+    assert!(result.stdout.is_empty());
+    assert!(!result.stderr.is_empty());
+    assert_eq!(
+        fs::read(dir.path().join("context.json")).unwrap(),
+        raw.as_bytes()
+    );
+}
+
+#[test]
 fn preserves_unicode_bom_whitespace_and_original_digest() {
     let dir = tempfile::tempdir().unwrap();
     let base = "1".repeat(64);

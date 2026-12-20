@@ -1584,7 +1584,7 @@
     },
     {
       "path": ".chrono-harness/ci/archive-context/build.rs",
-      "owner": "host",
+      "owner": "installer",
       "surface": "product",
       "cost": "unmeasured",
       "edges": [
@@ -1732,7 +1732,7 @@
     },
     {
       "path": ".chrono-harness/ci/archive-context/src/main.rs",
-      "owner": "host",
+      "owner": "installer",
       "surface": "product",
       "cost": "unmeasured",
       "edges": [
