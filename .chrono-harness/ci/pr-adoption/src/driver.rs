@@ -20,9 +20,53 @@ pub open spec fn observed_code(outcome: Result<(),u8>) -> int {
 pub trait Adoption {
     spec fn observations(&self) -> Seq<(Stage, int)>;
 
-    fn attempt(&mut self, stage: Stage) -> (outcome: Result<(), u8>)
+    fn release(&mut self) -> (outcome: Result<(), u8>)
         ensures final(self).observations()
-            == old(self).observations().push((stage, observed_code(outcome)));
+            == old(self).observations().push((Stage::Release, observed_code(outcome)));
+
+    fn candidate(&mut self) -> (outcome: Result<(), u8>)
+        ensures final(self).observations()
+            == old(self).observations().push((Stage::Candidate, observed_code(outcome)));
+
+    fn reminders(&mut self) -> (outcome: Result<(), u8>)
+        ensures final(self).observations()
+            == old(self).observations().push((Stage::Reminders, observed_code(outcome)));
+
+    fn pull(&mut self) -> (outcome: Result<(), u8>)
+        ensures final(self).observations()
+            == old(self).observations().push((Stage::Pull, observed_code(outcome)));
+
+    fn stale(&mut self) -> (outcome: Result<(), u8>)
+        ensures final(self).observations()
+            == old(self).observations().push((Stage::Stale, observed_code(outcome)));
+
+    fn database(&mut self) -> (outcome: Result<(), u8>)
+        ensures final(self).observations()
+            == old(self).observations().push((Stage::Database, observed_code(outcome)));
+
+    fn push_run(&mut self) -> (outcome: Result<(), u8>)
+        ensures final(self).observations()
+            == old(self).observations().push((Stage::PushRun, observed_code(outcome)));
+
+    fn pull_run(&mut self) -> (outcome: Result<(), u8>)
+        ensures final(self).observations()
+            == old(self).observations().push((Stage::PullRun, observed_code(outcome)));
+}
+
+fn attempt<A: Adoption>(host: &mut A, step: Stage) -> (outcome: Result<(), u8>)
+    ensures final(host).observations()
+        == old(host).observations().push((step, observed_code(outcome))),
+{
+    match step {
+        Stage::Release => host.release(),
+        Stage::Candidate => host.candidate(),
+        Stage::Reminders => host.reminders(),
+        Stage::Pull => host.pull(),
+        Stage::Stale => host.stale(),
+        Stage::Database => host.database(),
+        Stage::PushRun => host.push_run(),
+        Stage::PullRun => host.pull_run(),
+    }
 }
 
 pub fn run_checks<A: Adoption>(host: &mut A) -> (outcome: Result<(), u8>)
@@ -50,7 +94,7 @@ pub fn run_checks<A: Adoption>(host: &mut A) -> (outcome: Result<(), u8>)
         decreases 8 - i,
     {
         let ghost before = host.observations();
-        let outcome = host.attempt(stages[i]);
+        let outcome = attempt(host, stages[i]);
         if let Err(error) = outcome {
             assert(host.observations() == before.push((order()[i as int], error as int)));
             assert forall|j: int| 0 <= j <= i implies

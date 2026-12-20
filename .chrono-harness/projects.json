@@ -59,8 +59,7 @@
           "tool": "chrono-judge-registration",
           "argv": [
             "rust-contracts",
-            ".chrono-harness/config.json",
-            "installer"
+            ".chrono-harness/config.json"
           ]
         },
         "verify-storage": {

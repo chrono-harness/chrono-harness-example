@@ -1,8 +1,8 @@
 //! External command observations for the Bash entry point.
 #[cfg(verus_keep_ghost)]
-use super::pr_adoption_policy::{check, joined_output, pipe_status};
+use super::pr_adoption_policy::{Platform, check, joined_output, pipe_status};
 #[cfg(not(verus_keep_ghost))]
-use crate::policy::{check, joined_output, pipe_status};
+use crate::policy::{Platform, check, joined_output, pipe_status};
 use vstd::prelude::*;
 
 pub type Result<T> = std::result::Result<T, u8>;
@@ -11,6 +11,141 @@ verus! {
 pub struct Reply {
     pub status: u8,
     pub stdout: Vec<u8>,
+}
+
+pub fn admission(accepted: bool) -> (out: Result<()>)
+    ensures out == if accepted { Ok(()) } else { Err(1u8) },
+{
+    if accepted { Ok(()) } else { Err(1) }
+}
+
+pub fn platform_name(platform: Platform) -> (out: Result<&'static str>)
+    ensures match platform {
+        Platform::Linux => out == Ok("linux-x64"),
+        Platform::Mac => out == Ok("macos-arm64"),
+        Platform::Unsupported => out == Err(1u8),
+    },
+{
+    match platform {
+        Platform::Linux => Ok("linux-x64"),
+        Platform::Mac => Ok("macos-arm64"),
+        Platform::Unsupported => Err(1),
+    }
+}
+
+pub fn entry<T, F: FnOnce(T) -> u8>(arg: Option<T>, run: F) -> (status: u8)
+    requires forall|v: T| run.requires((v,)),
+    ensures match arg { None => status == 2u8, Some(v) => run.ensures((v,), status) },
+{
+    match arg { None => 2, Some(v) => run(v) }
+}
+
+pub fn select<T, F: FnOnce() -> T, G: FnOnce() -> T>(
+    condition: bool, yes: F, no: G,
+) -> (out: T)
+    requires yes.requires(()), no.requires(()),
+    ensures if condition { yes.ensures((), out) } else { no.ensures((), out) },
+{
+    if condition { yes() } else { no() }
+}
+
+pub fn release<T, F: FnOnce() -> Result<T>, G: FnOnce()>(
+    no_args: bool, explicit: Option<T>, locate: F, missing: G,
+) -> (out: Result<T>)
+    requires locate.requires(()), missing.requires(()),
+    ensures if no_args { locate.ensures((), out) } else {
+        match explicit { Some(value) => out == Ok(value), None => out == Err(1u8) }
+    },
+{
+    if no_args { locate() } else { required_value(explicit, missing) }
+}
+
+pub fn candidate<F: FnOnce() -> Result<bool>, P: FnOnce() -> Result<()>>(
+    same_head: bool, pull_event: F, verify_parents: P,
+) -> (out: Result<()>)
+    requires pull_event.requires(()), verify_parents.requires(()),
+    ensures if !same_head { out == Err(1u8) } else {
+        (out.is_err() && exists|code: u8| out == Err(code) && pull_event.ensures((), Err(code))) ||
+        (pull_event.ensures((), Ok(false)) && out == Ok(())) ||
+        (pull_event.ensures((), Ok(true)) && verify_parents.ensures((), out))
+    },
+{
+    admission(same_head)?;
+    if pull_event()? { verify_parents() } else { Ok(()) }
+}
+
+pub fn landed(number: bool, head: bool, merge: bool) -> (out: Result<()>)
+    ensures out == if number && head && !merge { Err(1u8) } else { Ok(()) },
+{
+    admission(!number || !head || merge)
+}
+
+pub fn run_row(number: bool, head: bool) -> (out: Result<()>)
+    ensures out == if number && !head { Err(1u8) } else { Ok(()) },
+{
+    admission(!number || head)
+}
+
+pub fn reply(result: Result<Reply>) -> (out: Reply)
+    ensures match result {
+        Ok(r) => out == r,
+        Err(status) => out.status == status && out.stdout@.len() == 0,
+    },
+{
+    match result {
+        Ok(r) => r,
+        Err(status) => Reply { status, stdout: Vec::new() },
+    }
+}
+
+pub fn pull_status<D: FnOnce() -> Result<()>, V: FnOnce() -> Result<()>>(
+    status: u8, diagnostics: D, verify: V,
+) -> (out: Result<()>)
+    requires diagnostics.requires(()), verify.requires(()),
+    ensures if status == 0 { verify.ensures((), out) } else {
+        (out.is_err() && diagnostics.ensures((), out)) ||
+        (diagnostics.ensures((), Ok(())) && out == Err(status))
+    },
+{
+    if status != 0 {
+        diagnostics()?;
+        Err(status)
+    } else { verify() }
+}
+
+pub fn cleanup<T, C: FnOnce(T) -> Result<()>>(fixture: Option<T>, clean: C) -> (out: Result<()>)
+    requires forall|root: T| clean.requires((root,)),
+    ensures match fixture { None => out == Ok(()), Some(root) => clean.ensures((root,), out) },
+{
+    match fixture { None => Ok(()), Some(root) => clean(root) }
+}
+
+pub fn remove_fixture<U: FnOnce() -> Result<()>, R: FnOnce() -> Result<()>>(
+    database: bool, unlink: U, rmdir: R,
+) -> (out: Result<()>)
+    requires unlink.requires(()), rmdir.requires(()),
+    ensures (database && out.is_err() && unlink.ensures((), out)) ||
+        ((!database || unlink.ensures((), Ok(()))) && rmdir.ensures((), out)),
+{
+    if database { unlink()?; }
+    rmdir()
+}
+
+pub fn receipts<T, H: FnOnce(T) -> Vec<u8>, M: FnOnce()>(
+    decoded: Option<Option<T>>, handle: H, missing: M,
+) -> (out: Vec<u8>)
+    requires forall|rows: T| handle.requires((rows,)), missing.requires(()),
+    ensures match decoded {
+        None => out@.len() == 0,
+        Some(None) => out@.len() == 0 && missing.ensures((), ()),
+        Some(Some(rows)) => handle.ensures((rows,), out),
+    },
+{
+    match decoded {
+        None => Vec::new(),
+        Some(None) => { missing(); Vec::new() },
+        Some(Some(rows)) => handle(rows),
+    }
 }
 
 /// No input must preserve any pipe already connected by the caller.
