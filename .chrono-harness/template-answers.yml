@@ -95,12 +95,12 @@ rust_contracts: true
 strict_host_adapters: {}
 tool_install_channels: pinned
 tool_versions:
-    chrono-ci: v0.1.40
+    chrono-ci: v0.2.2
     chrono-diagnostics: stable
-    chrono-harness: v0.1.50
+    chrono-harness: v0.2.0
     chrono-instructions: v0.1.21
     chrono-judge-cost: v0.1.11
     chrono-judge-filemap: v0.1.21
-    chrono-judge-registration: v0.1.63
-    chrono-judge-routes: v0.1.21
+    chrono-judge-registration: v0.2.2
+    chrono-judge-routes: v0.2.0
 
