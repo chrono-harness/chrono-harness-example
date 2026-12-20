@@ -9,6 +9,66 @@ mod policy;
 mod process;
 
 #[test]
+fn candidate_and_launch_failures_do_not_run_later_steps() {
+    assert_eq!(process::entry::<u8, _>(None, |_| panic!()), 2);
+    assert_eq!(process::entry(Some(19), |value| value), 19);
+    assert_eq!(
+        process::release(true, Some("other"), || Ok("mise"), || panic!()),
+        Ok("mise")
+    );
+    assert_eq!(
+        process::release(false, None::<u8>, || panic!(), || ()),
+        Err(1)
+    );
+    assert_eq!(
+        process::release(false, Some(17), || panic!(), || panic!()),
+        Ok(17)
+    );
+    assert_eq!(process::candidate(false, || panic!(), || panic!()), Err(1));
+    assert_eq!(process::candidate(true, || Err(7), || panic!()), Err(7));
+    assert_eq!(process::candidate(true, || Ok(false), || panic!()), Ok(()));
+    assert_eq!(process::candidate(true, || Ok(true), || Err(9)), Err(9));
+    assert_eq!(process::run_row(true, false), Err(1));
+    assert_eq!(process::landed(true, true, false), Err(1));
+    assert_eq!(process::landed(true, true, true), Ok(()));
+}
+
+#[test]
+fn failed_pull_reports_diagnostics_and_retains_the_exit_code() {
+    let failed = process::reply(Err(23));
+    assert!(failed.stdout.is_empty());
+    assert_eq!(
+        process::pull_status(failed.status, || Ok(()), || panic!()),
+        Err(23)
+    );
+    assert_eq!(process::pull_status(23, || Err(4), || panic!()), Err(4));
+    assert_eq!(process::pull_status(0, || panic!(), || Err(5)), Err(5));
+    let mut missing = false;
+    assert!(process::receipts::<u8, _, _>(None, |_| panic!(), || panic!()).is_empty());
+    assert!(process::receipts::<u8, _, _>(Some(None), |_| panic!(), || missing = true).is_empty());
+    assert!(missing);
+    assert_eq!(
+        process::receipts(Some(Some(13)), |row| vec![row], || panic!()),
+        vec![13]
+    );
+}
+
+#[test]
+fn only_unlinked_or_absent_databases_allow_directory_removal() {
+    assert_eq!(process::cleanup(None::<u8>, |_| panic!()), Ok(()));
+    assert_eq!(process::cleanup(Some(15), |code| Err(code)), Err(15));
+    assert_eq!(
+        process::remove_fixture(true, || Err(12), || panic!()),
+        Err(12)
+    );
+    assert_eq!(
+        process::remove_fixture(false, || panic!(), || Err(3)),
+        Err(3)
+    );
+    assert_eq!(process::remove_fixture(true, || Ok(()), || Err(6)), Err(6));
+}
+
+#[test]
 fn capture_distinguishes_inherited_empty_and_binary_input() {
     let no_input = process::capture(3, None, |arg| arg, |_, _| panic!("unexpected pipe"));
     assert_eq!(no_input, 3);

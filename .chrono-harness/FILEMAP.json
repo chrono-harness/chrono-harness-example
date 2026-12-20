@@ -2017,7 +2017,7 @@
     },
     {
       "path": ".chrono-harness/ci/pr-adoption/src/main.rs",
-      "owner": "host",
+      "owner": "installer",
       "surface": "product",
       "cost": "unmeasured",
       "edges": [
