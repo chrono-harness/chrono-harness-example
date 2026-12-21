@@ -9,13 +9,14 @@ pub enum Platform {
 }
 
 #[cfg_attr(verus_keep_ghost, verus_spec(result => ensures
-    (result is Linux) == (linux && x64),
-    (result is Mac) == (!(linux && x64) && mac && arm64),
-    (result is Unsupported) == (!(linux && x64) && !(mac && arm64))))]
-pub fn platform(linux: bool, mac: bool, x64: bool, arm64: bool) -> Platform {
-    if linux && x64 {
+    (result is Linux) == (os@ == "Linux"@ && arch@ == "X64"@),
+    (result is Mac) == (os@ == "macOS"@ && arch@ == "ARM64"@),
+    (result is Unsupported) == (!(os@ == "Linux"@ && arch@ == "X64"@)
+        && !(os@ == "macOS"@ && arch@ == "ARM64"@))))]
+pub fn platform(os: &str, arch: &str) -> Platform {
+    if os == "Linux" && arch == "X64" {
         Platform::Linux
-    } else if mac && arm64 {
+    } else if os == "macOS" && arch == "ARM64" {
         Platform::Mac
     } else {
         Platform::Unsupported
@@ -27,9 +28,9 @@ pub fn pipe_status(producer: u8, consumer: u8) -> u8 {
     if consumer != 0 { consumer } else { producer }
 }
 
-#[cfg_attr(verus_keep_ghost, verus_spec(result => ensures result == if first_is_zero { 49u8 } else { 48u8 }))]
-pub fn stale_prefix(first_is_zero: bool) -> u8 {
-    if first_is_zero { 49 } else { 48 }
+#[cfg_attr(verus_keep_ghost, verus_spec(result => ensures result == if first == Some('0') { 49u8 } else { 48u8 }))]
+pub fn stale_prefix(first: Option<char>) -> u8 {
+    if first == Some('0') { 49 } else { 48 }
 }
 
 verus! {

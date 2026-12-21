@@ -9,7 +9,7 @@ case "$(/usr/bin/uname -sm)" in
     native=darwin
     # macOS 15 runner and macOS 27 developer build from the same locked inputs.
     allowed=(e7a4339ae9f54980a5504b8c34e61cd21b777de81742338b72440d4f986f5bad
-             25747516a0eeb4e3862659570784880d783dcd37634a27748699b79080cdb1c1)
+             440566b61eba6cdfb8c3fdcd2794576a971357b257ab77a8e3f0831de490e236)
     ;;
   *) echo 'Unsupported runner platform' >&2; exit 1 ;;
 esac

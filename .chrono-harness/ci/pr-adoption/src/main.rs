@@ -210,7 +210,7 @@ impl Adoption {
         Ok(())
     }
 
-    // verus-boundary d32cca0a4e54a4ecd1ea905eb7482752d8380b0b66020522711c84ee867ed460 Supply gh fields to run_row and bind run-watch output to jq validation.
+    // verus-boundary 967cbbdd9041c2d5011798e10449a9d9d993dfb9c48c2a2c4c5f3eb78f7c8126 Pass the workflow number and head text to run_row and relay run-watch output to jq.
     fn verify_run(&self, event: &str, filter: &str) -> Result<()> {
         let route = format!(
             "repos/{}/actions/workflows/chrono-ci.yml/runs",
@@ -242,7 +242,7 @@ impl Adoption {
             .split_ascii_whitespace();
         let number = fields.next().unwrap_or("");
         let head = fields.collect::<Vec<_>>().join(" ");
-        process::run_row(!number.is_empty(), !head.is_empty())?;
+        process::run_row(number, &head)?;
         println!("Reading {event} run {number} at {head}");
         show_pipe(
             &self.entry,
@@ -288,7 +288,7 @@ impl Adoption {
 }
 
 impl driver::Adoption for Adoption {
-    // verus-boundary 01b12519f53ed829241961b610f6c8f2e24a342c9289ba83850a54ff033ded31 Bind mise resolution, platform and checksum observations to release, platform_name and admission.
+    // verus-boundary 0561cee038eb05f3c7a61551af0389c3685172322b03a919715684462ed75189 Bind mise output, raw runner names and checksums to release, platform and digest_matches.
     fn release(&mut self) -> Result<()> {
         let default = OsStr::new(".config/mise/conf.d/chrono-harness.toml");
         let pin = self
@@ -317,13 +317,8 @@ impl driver::Adoption for Adoption {
         )?;
         let os = self.variable("RUNNER_OS", 9)?;
         let arch = self.variable("RUNNER_ARCH", 9)?;
-        self.platform = process::platform_name(policy::platform(
-            os == "Linux",
-            os == "macOS",
-            arch == "X64",
-            arch == "ARM64",
-        ))
-        .inspect_err(|_| eprintln!("Unsupported chrono-pr platform {os}/{arch}"))?;
+        self.platform = process::platform_name(policy::platform(&os, &arch))
+            .inspect_err(|_| eprintln!("Unsupported chrono-pr platform {os}/{arch}"))?;
         let config = |line, key: &str| {
             self.capture(
                 line,
@@ -350,17 +345,15 @@ impl driver::Adoption for Adoption {
             );
         })
     }
-    // verus-boundary bf790c4f268e96c2b8120ab7cf0c2e15eebad35cce29efb06a67a27e412ce38e Bind Git revisions and the event file to candidate and second-parent admission.
+    // verus-boundary 419257666530afbdf22e34ede09bb47b56580a91832303919b9c66e86ed6dbb9 Pass both Git revisions and the event to candidate and compare the second parent via revision.
     fn candidate(&mut self) -> Result<()> {
         let head = self.comparison_output(22, Command::new("git").args(["rev-parse", "HEAD"]));
         self.sha = self.variable("GITHUB_SHA", 22)?;
         let mut commit = self.sha.clone();
         process::candidate(
-            head == self.sha,
-            || {
-                self.variable("GITHUB_EVENT_NAME", 24)
-                    .map(|event| event == "pull_request")
-            },
+            &head,
+            &self.sha,
+            || self.variable("GITHUB_EVENT_NAME", 24),
             || {
                 let file = required(&self.entry, "GITHUB_EVENT_PATH", 25)?;
                 let row = self.capture(
@@ -379,7 +372,7 @@ impl driver::Adoption for Adoption {
                 commit = self.capture(27, Command::new("git").args(["rev-parse", "HEAD^1"]))?;
                 let next =
                     self.comparison_output(28, Command::new("git").args(["rev-parse", "HEAD^2"]));
-                process::admission(next == head)?;
+                process::revision(&next, &head)?;
                 println!(
                     "Verified candidate {} for PR #{number} at head {head}",
                     self.sha
@@ -404,7 +397,7 @@ impl driver::Adoption for Adoption {
             &["-e", REMINDERS],
         )
     }
-    // verus-boundary f6c036130d0e75433d5cfd0faa4be0d3e8763b5f0e9cabfa52760e320ad28943 Bind gh output and pr-status data to select, landed, reply and pull_status.
+    // verus-boundary 17fada024ed467a6ce6444cdabbb734e312b0180f3b06288eca569b785deae00 Supply gh fields and client results to landed, reply and pull_status.
     fn pull(&mut self) -> Result<()> {
         self.repository = self.variable("GITHUB_REPOSITORY", 35)?;
         let route = format!("repos/{}/commits/{}/pulls", self.repository, self.commit);
@@ -453,11 +446,7 @@ impl driver::Adoption for Adoption {
         self.number = parts.next().unwrap_or("").to_owned();
         self.expected = parts.next().unwrap_or("").to_owned();
         let landed = parts.collect::<Vec<_>>().join(" ");
-        process::landed(
-            !self.number.is_empty(),
-            !self.expected.is_empty(),
-            !landed.is_empty(),
-        )?;
+        process::landed(&self.number, &self.expected, &landed)?;
         println!(
             "Reading PR #{} at {} (merge {landed})",
             self.number, self.expected
@@ -501,13 +490,13 @@ impl driver::Adoption for Adoption {
             },
         )
     }
-    // verus-boundary a29a71bf66e0fd3d2ba6469b0c271052a164cb708550b0bcca5ef0193876ce95 Use stale_prefix for the altered head and validate the observed client status via admission.
+    // verus-boundary 13a1da4f437434412a74b372fc863c747a75c1d023eea40b1699d0327d0f6277 Pass the first head character and watch exit status to stale_prefix and stale_status.
     fn stale(&mut self) -> Result<()> {
         let mut chars = self.expected.chars();
         let first = chars.next();
         let other = format!(
             "{}{}",
-            char::from(policy::stale_prefix(first == Some('0'))),
+            char::from(policy::stale_prefix(first)),
             chars.as_str()
         );
         let watch = observe(
@@ -518,7 +507,7 @@ impl driver::Adoption for Adoption {
                 .stdin(Stdio::null()),
             None,
         )?;
-        process::admission(watch.status == 4)?;
+        process::stale_status(watch.status)?;
         filter(
             &self.entry,
             83,
@@ -539,7 +528,7 @@ impl driver::Adoption for Adoption {
             false,
         )
     }
-    // verus-boundary 2539a97ef89ab7b94198c164add27cd023d7e74c5a03bd982224605986980f82 Bind temporary filesystem identity, SQLite and reminder checks to finish_setup and admission.
+    // verus-boundary 5331bd12134ec94689aa2c44fe56177ab11853e5b1b8191fbf8bf26a041273e3 Supply filesystem identities and SQLite output to finish_setup and remaining_reminders.
     fn database(&mut self) -> Result<()> {
         let fixture = PathBuf::from(captured(&self.entry, 88, Command::new("mktemp").arg("-d"))?);
         let harness = fixture.join(".chrono-harness");
@@ -592,7 +581,7 @@ impl driver::Adoption for Adoption {
                 .arg(&database)
                 .arg("SELECT group_concat(number) FROM reminder"),
         );
-        process::admission(remaining == "3")
+        process::remaining_reminders(&remaining)
     }
     // verus-boundary 450cd4547dfed3553f60f3005be8d21c7610c7793b5911ad1e4db0f327620576 Supply the push event and dev filter to the GitHub run adapter.
     fn push_run(&mut self) -> Result<()> {
