@@ -3,7 +3,7 @@ description: Provide verified executables to the registered CI bootstrap.
 runs:
   using: composite
   steps:
-    - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd
+    - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
       with:
         version: 2026.11.12
         install: false
