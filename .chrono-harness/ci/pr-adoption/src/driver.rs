@@ -71,6 +71,7 @@ fn attempt<A: Adoption>(host: &mut A, step: Stage) -> (outcome: Result<(), u8>)
 
 pub fn run_checks<A: Adoption>(host: &mut A) -> (outcome: Result<(), u8>)
     ensures
+        final(host).observations().take(old(host).observations().len() as int) == old(host).observations(),
         1 <= final(host).observations().len() - old(host).observations().len() <= 8,
         forall|i: int| 0 <= i < final(host).observations().len() - old(host).observations().len()
             ==> (#[trigger] final(host).observations()[old(host).observations().len() + i]).0 == order()[i],
@@ -87,6 +88,7 @@ pub fn run_checks<A: Adoption>(host: &mut A) -> (outcome: Result<(), u8>)
     while i < stages.len()
         invariant
             initial == old(host).observations(),
+            host.observations().take(initial.len() as int) == initial,
             stages@ == order(), stages.len() == 8, i <= 8,
             host.observations().len() == initial.len() + i,
             forall|j: int| 0 <= j < i ==>
@@ -101,6 +103,7 @@ pub fn run_checks<A: Adoption>(host: &mut A) -> (outcome: Result<(), u8>)
                 (#[trigger] host.observations()[initial.len() + j]).0 == order()[j] by {
                 if j < i { assert(before[initial.len() + j] == (order()[j], -1int)); }
             }
+            assert(host.observations().take(initial.len() as int) =~= initial);
             return Err(error);
         }
         assert(observed_code(outcome) == -1int);
@@ -109,6 +112,7 @@ pub fn run_checks<A: Adoption>(host: &mut A) -> (outcome: Result<(), u8>)
             (#[trigger] host.observations()[initial.len() + j]) == (order()[j], -1int) by {
             if j < i { assert(before[initial.len() + j] == (order()[j], -1int)); }
         }
+        assert(host.observations().take(initial.len() as int) =~= initial);
         i += 1;
     }
     assert(host.observations()[initial.len() as int + 7] == (order()[7], -1int));

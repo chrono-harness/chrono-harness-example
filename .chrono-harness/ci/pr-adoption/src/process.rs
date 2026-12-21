@@ -60,30 +60,50 @@ pub fn release<T, F: FnOnce() -> Result<T>, G: FnOnce()>(
     if no_args { locate() } else { required_value(explicit, missing) }
 }
 
-pub fn candidate<F: FnOnce() -> Result<bool>, P: FnOnce() -> Result<()>>(
-    same_head: bool, pull_event: F, verify_parents: P,
+pub fn revision(actual: &str, expected: &str) -> (out: Result<()>)
+    ensures out == if actual@ == expected@ { Ok(()) } else { Err(1u8) },
+{
+    admission(actual == expected)
+}
+
+pub fn candidate<F: FnOnce() -> Result<String>, P: FnOnce() -> Result<()>>(
+    actual: &str, expected: &str, pull_event: F, verify_parents: P,
 ) -> (out: Result<()>)
     requires pull_event.requires(()), verify_parents.requires(()),
-    ensures if !same_head { out == Err(1u8) } else {
+    ensures if actual@ != expected@ { out == Err(1u8) } else {
         (out.is_err() && exists|code: u8| out == Err(code) && pull_event.ensures((), Err(code))) ||
-        (pull_event.ensures((), Ok(false)) && out == Ok(())) ||
-        (pull_event.ensures((), Ok(true)) && verify_parents.ensures((), out))
+        (exists|event: String| #[trigger] pull_event.ensures((), Ok(event)) &&
+            if event@ == "pull_request"@ { verify_parents.ensures((), out) } else { out == Ok(()) })
     },
 {
-    admission(same_head)?;
-    if pull_event()? { verify_parents() } else { Ok(()) }
+    revision(actual, expected)?;
+    let event = pull_event()?;
+    assert(pull_event.ensures((), Ok(event)));
+    if event.as_str() == "pull_request" { verify_parents() } else { Ok(()) }
 }
 
-pub fn landed(number: bool, head: bool, merge: bool) -> (out: Result<()>)
-    ensures out == if number && head && !merge { Err(1u8) } else { Ok(()) },
+pub fn landed(number: &str, head: &str, merge: &str) -> (out: Result<()>)
+    ensures out == if number@ != ""@ && head@ != ""@ && merge@ == ""@ { Err(1u8) } else { Ok(()) },
 {
-    admission(!number || !head || merge)
+    admission(number == "" || head == "" || merge != "")
 }
 
-pub fn run_row(number: bool, head: bool) -> (out: Result<()>)
-    ensures out == if number && !head { Err(1u8) } else { Ok(()) },
+pub fn run_row(number: &str, head: &str) -> (out: Result<()>)
+    ensures out == if number@ != ""@ && head@ == ""@ { Err(1u8) } else { Ok(()) },
 {
-    admission(!number || head)
+    admission(number == "" || head != "")
+}
+
+pub fn stale_status(code: u8) -> (out: Result<()>)
+    ensures out.is_ok() == (code == 4), out.is_err() ==> out == Err(1u8),
+{
+    admission(code == 4)
+}
+
+pub fn remaining_reminders(numbers: &str) -> (out: Result<()>)
+    ensures out.is_ok() == (numbers@ == "3"@), out.is_err() ==> out == Err(1u8),
+{
+    admission(numbers == "3")
 }
 
 pub fn reply(result: Result<Reply>) -> (out: Reply)

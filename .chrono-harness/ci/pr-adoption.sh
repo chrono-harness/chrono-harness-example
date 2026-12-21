@@ -3,13 +3,13 @@ set -euo pipefail
 case "$(/usr/bin/uname -sm)" in
   'Linux x86_64')
     native=linux
-    allowed=(d447cbe54252254244c330364d8cd00795d8f7aa25641280463d11c92495e54e)
+    allowed=(90f53f71f92b6354527ebc3c49273fe53f65f1dfa6134288a886cfe147357bfa)
     ;;
   'Darwin arm64')
     native=darwin
     # macOS 15 runner and macOS 27 developer build from the same locked inputs.
-    allowed=(e7a4339ae9f54980a5504b8c34e61cd21b777de81742338b72440d4f986f5bad
-             25747516a0eeb4e3862659570784880d783dcd37634a27748699b79080cdb1c1)
+    allowed=(437c58c8aec34f2b9446fd16ae375bc781289bac3cfb5abb338493b73f10e7b5
+             440566b61eba6cdfb8c3fdcd2794576a971357b257ab77a8e3f0831de490e236)
     ;;
   *) echo 'Unsupported runner platform' >&2; exit 1 ;;
 esac

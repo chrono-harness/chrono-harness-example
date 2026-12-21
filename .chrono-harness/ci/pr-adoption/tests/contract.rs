@@ -24,13 +24,43 @@ fn candidate_and_launch_failures_do_not_run_later_steps() {
         process::release(false, Some(17), || panic!(), || panic!()),
         Ok(17)
     );
-    assert_eq!(process::candidate(false, || panic!(), || panic!()), Err(1));
-    assert_eq!(process::candidate(true, || Err(7), || panic!()), Err(7));
-    assert_eq!(process::candidate(true, || Ok(false), || panic!()), Ok(()));
-    assert_eq!(process::candidate(true, || Ok(true), || Err(9)), Err(9));
-    assert_eq!(process::run_row(true, false), Err(1));
-    assert_eq!(process::landed(true, true, false), Err(1));
-    assert_eq!(process::landed(true, true, true), Ok(()));
+    assert_eq!(
+        process::candidate("abcd", "abc", || panic!(), || panic!()),
+        Err(1)
+    );
+    assert_eq!(
+        process::candidate("abc", "abc", || Err(7), || panic!()),
+        Err(7)
+    );
+    assert_eq!(
+        process::candidate("abc", "abc", || Ok("push".into()), || panic!()),
+        Ok(())
+    );
+    assert_eq!(
+        process::candidate("abc", "abc", || Ok("pull_request".into()), || Err(9)),
+        Err(9)
+    );
+    assert_eq!(process::revision("head", "head"), Ok(()));
+    assert_eq!(process::revision("Head", "head"), Err(1));
+    assert_eq!(process::run_row("42", ""), Err(1));
+    assert_eq!(process::run_row("42", "head"), Ok(()));
+    assert_eq!(process::landed("9", "head", ""), Err(1));
+    assert_eq!(process::landed("9", "head", "merge"), Ok(()));
+}
+
+#[test]
+fn installed_client_observations_are_exact() {
+    let selected = |os, arch| process::platform_name(policy::platform(os, arch));
+    assert_eq!(selected("Linux", "X64"), Ok("linux-x64"));
+    assert_eq!(selected("macOS", "ARM64"), Ok("macos-arm64"));
+    assert_eq!(selected("Linux", "ARM64"), Err(1));
+    assert_eq!(selected("macOS", "X64"), Err(1));
+    assert_eq!(policy::stale_prefix(Some('0')), b'1');
+    assert_eq!(policy::stale_prefix(Some('f')), b'0');
+    assert_eq!(process::stale_status(4), Ok(()));
+    assert_eq!(process::stale_status(0), Err(1));
+    assert_eq!(process::remaining_reminders("3"), Ok(()));
+    assert_eq!(process::remaining_reminders("3,4"), Err(1));
 }
 
 #[test]
