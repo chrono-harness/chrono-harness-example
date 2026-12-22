@@ -93,14 +93,6 @@ required_check: Example / aggregate / pull_request
 roadmap_actions_lock: false
 rust_contracts: true
 strict_host_adapters: {}
-tool_install_channels: pinned
-tool_versions:
-    chrono-ci: v0.2.2
-    chrono-diagnostics: stable
-    chrono-harness: v0.2.0
-    chrono-instructions: v0.1.21
-    chrono-judge-cost: v0.1.11
-    chrono-judge-filemap: v0.1.21
-    chrono-judge-registration: v0.2.2
-    chrono-judge-routes: v0.2.0
+tool_install_channels: stable
+tool_versions: {}
 

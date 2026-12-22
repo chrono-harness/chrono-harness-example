@@ -15,11 +15,11 @@ python3 -B check.py
 
 稳定版验收作业使用 `chrono-harness/chrono-harness-pr@完整提交` 安装组件。该 Action 的提交固定两个平台的下载地址和 SHA-256，实际下载对应平台的命令，校验后运行。Dependabot 使用本仓已启用的 `github-actions` 生态向 `dev` 提交新 SHA。回退该引用即可恢复旧版本；原有发行晋升路径仍单独验证预览。
 
-聚合 CI 从 `.chrono-harness/ci/fixed-components/action.yml` 的固定 Action 提交安装 `chrono-ci`。安装步骤校验二进制的 SHA-256，启动器使用已校验的路径，工具登记会报告它实际运行的版本。Dependabot 更新这条 Action 引用后，普通 PR 检查就会用候选版本执行检测、验证单元与汇总。本地运行的固定配方见 `.config/mise/conf.d/chrono-harness.toml`。
+检测、所选单元和汇总作业都通过[组合 Action](.chrono-harness/ci/fixed-components/action.yml) 从[固定配方](.config/mise/conf.d/chrono-harness.toml)安装 `chrono-ci`，并将已校验的路径交给启动器。Dependabot 为按提交固定的组件 Action 提交更新 PR。
 
 这是一个独立的 Python 宿主。修改 message.py、check.py 或 message.txt 会触发 example 单元。修改 CI 配置会触发 harness 单元。GitHub Actions 用聚合检查报告结果，单元证据保留 1 天，聚合产物使用仓库的 GitHub Actions 保留期。
 
-模板默认配置全部项目工具。运行 `mise trust` 和 `mise run harness-setup` 安装本仓所选工具。运行 `sh .chrono-harness/ci/install.sh` 会按[批量安装清单](.chrono-harness/ci/batch-install.json)安装登记的检查工具，并在工作树内建立链接。可用 CHRONO_EXAMPLE_INSTALL_ROOT 指定工作树外的安装目录。
+首次检出先运行 `mise trust`。每次运行 `mise run harness-setup` 都会为本机 mise 选择[各项 Chrono 命令](.chrono-harness/installer/request.json)的最新公开正式版。运行 `sh .chrono-harness/ci/install.sh` 会按[批量安装清单](.chrono-harness/ci/batch-install.json)安装固定版本的检查工具，并在工作树内建立链接。可用 CHRONO_EXAMPLE_INSTALL_ROOT 指定工作树外的安装目录。
 
 首次离线运行也需要先检查工具存储目录，再报告缺少 mise。检出包含 Linux x86_64 和 macOS arm64 的已发布 Rust 安装器。原入口按平台启动它，固定组件顺序见 [batch-install.json](.chrono-harness/ci/batch-install.json)。两件程序来自同一份[发行及 SHA256SUMS](https://github.com/chrono-harness/chrono-harness-host-bootstrap/releases/tag/v0.1.20-alpha.1)。
 
