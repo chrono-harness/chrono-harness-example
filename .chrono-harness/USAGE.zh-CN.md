@@ -12,7 +12,9 @@
 
 ## 安装与选版
 
-首次检出运行 `mise trust` 和 `mise run harness-setup`。本仓默认安装策略为 `pinned`。固定配方读取 [.config/mise/conf.d/chrono-harness.toml](../.config/mise/conf.d/chrono-harness.toml)。模板答案 `tool_versions` 可以按工具命令指定精确标签。临时运行 `CHRONO_TOOL_CHANNEL=preview mise run harness-setup` 会为已选组织工具安装各自最新测试版，也可以把 `preview` 换成 `stable` 或精确的 `v` 标签。再次运行普通安装即可恢复本仓选择。本仓 CI 的业务启动器按登记安装检查所需的工具。各分支、标签和 detached HEAD 使用相同规则。
+首次检出先运行 `mise trust`。每次运行 `mise run harness-setup` 都会为每个已选 Chrono 命令解析最新公开正式版。[模板答案](template-answers.yml) 中的 `tool_install_channels` 为 `stable`，`tool_versions` 为空。要单独固定命令，在 `tool_versions` 指定发行标签并重新生成[安装请求](installer/request.json)。`pinned` 通道读取[固定配方](../.config/mise/conf.d/chrono-harness.toml)。
+
+临时运行 `CHRONO_TOOL_CHANNEL=preview mise run harness-setup` 会安装各自最新测试版，也可以把 `preview` 换成 `stable` 或所有已选命令都提供的精确 `v` 标签。再次运行普通安装即可恢复本仓选择。各分支、标签和 detached HEAD 使用相同规则。CI 按登记的批量安装清单安装检查工具。
 
 安装器把工具版本、平台摘要和两个输入摘要写入 `.chrono-harness/state/tool-selection/versions.toml`。`_chrono_pins_sha256` 对应固定配方，`_chrono_request_sha256` 对应安装请求。更换提交后若两者与当前文件不符，mise 忽略旧选择。重新运行安装并核对 `mise current`。摘要校验失败时保留上次成功的收据。
 
@@ -31,8 +33,6 @@
 宿主检查先构建策略、安装检查和归档扩展，再运行相应验收。工作流可单独选择 `policy`、`archive` 或 `pr`。干净检出仍可用随仓文件离线启动安装器、示例和安装检查。直接使用归档或 PR 入口前，分别运行 `sh .chrono-harness/ci/native.sh archive` 或 `sh .chrono-harness/ci/native.sh pr`。缺少对应程序时，入口会在写入前退出。源码变更后更新相应的输入摘要，先在两平台验证新产物，再更新启动器的固定摘要。
 
 用 `bash .chrono-harness/ci/pr-adoption.sh [PIN BINARY]` 验证已安装的 chrono-pr。零参数时由 mise 选择组件，显式传入时使用指定配方与程序。启动器在运行前核对平台对应的 PR 程序摘要。启动器会拒绝未知构建。
-
-本仓的 chrono-diagnostics 跟随最新正式版；其他命令使用本仓固定配方。每次运行 `mise run harness-setup` 都重新解析 diagnostics 的正式通道。
 
 ## 定位故障
 

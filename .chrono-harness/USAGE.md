@@ -10,7 +10,7 @@ Selected components include `cache`, `ci`, `diagnostics`, `distribution`, `harne
 
 ## Install and select versions
 
-Run `mise trust` then `mise run harness-setup` on first checkout. The default `pinned` channel uses the [fixed recipe](../.config/mise/conf.d/chrono-harness.toml). Set individual release tags with `tool_versions` in the [Copier answers](template-answers.yml). This host resolves chrono-diagnostics from the stable channel on each setup. Other commands use fixed versions.
+Run `mise trust` on first checkout. Each `mise run harness-setup` resolves the latest public stable release of each selected Chrono command. The [Copier answers](template-answers.yml) set `tool_install_channels` to `stable` and leave `tool_versions` empty. To pin a command, set its release tag in `tool_versions` and regenerate the [installer request](installer/request.json). The `pinned` channel reads the [fixed recipe](../.config/mise/conf.d/chrono-harness.toml).
 
 Use `CHRONO_TOOL_CHANNEL=preview mise run harness-setup` for one installation of the latest previews. You can substitute `stable` or an exact `v` tag available for all selected commands. Run ordinary setup again to restore the saved choices. The same policy applies on branches, tags and detached commits. CI uses its registered batch installer for the check tools.
 
