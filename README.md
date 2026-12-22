@@ -17,7 +17,9 @@ python3 -B check.py
 
 Changes to `message.py`, `check.py` or `message.txt` select the example unit. CI configuration selects the harness unit. GitHub Actions reports the combined result, keeps unit evidence for one day and applies the repository retention period to aggregate artifacts.
 
-Run `mise trust` on first checkout. Each `mise run harness-setup` selects the latest public stable release of each [selected Chrono command](.chrono-harness/installer/request.json) for local use with mise. For the registered check, `sh .chrono-harness/ci/install.sh` installs the [batch list](.chrono-harness/ci/batch-install.json) from pinned releases and links the programs into the worktree. Set `CHRONO_EXAMPLE_INSTALL_ROOT` to choose an external installation directory.
+Run `mise trust` on first checkout. Each `mise run harness-setup` selects the latest public stable release of each [selected Chrono command](.chrono-harness/installer/request.json) for local use with mise.
+
+For the registered check, `sh .chrono-harness/ci/install.sh` installs the [batch list](.chrono-harness/ci/batch-install.json) from the fixed recipe. When it links local commands into `.chrono-harness/bin/`, mise can select a different version from a valid setup receipt. Check the link targets to see which programs the check will run. Set `CHRONO_EXAMPLE_INSTALL_ROOT` to choose an external installation directory.
 
 Even on a first offline run, the installer checks storage before reporting missing mise. The launcher selects the shipped Rust installer for Linux x86_64 or macOS arm64 and follows the batch order. Both binaries come from the same [release and SHA256SUMS](https://github.com/chrono-harness/chrono-harness-host-bootstrap/releases/tag/v0.1.20-alpha.1).
 
