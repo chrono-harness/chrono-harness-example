@@ -122,7 +122,7 @@ jobs:
       - name: Install the verified landing checkout
         if: steps.merge.outputs.sha != ''
         id: checkout-tool
-        uses: chrono-harness/chrono-harness-host-release@ba88102ccb654047c538a4514643e162ef95bcb1
+        uses: chrono-harness/chrono-harness-host-release@c2ec4a523aaeb6d529648e54ea0a0b7f68b6d9f2
       - name: Read the action changed in this merge
         if: steps.merge.outputs.sha != ''
         id: pin
@@ -163,7 +163,7 @@ jobs:
         uses: ./.component-action
       - name: Install the verified landing checkout
         id: checkout-tool
-        uses: chrono-harness/chrono-harness-host-release@ba88102ccb654047c538a4514643e162ef95bcb1
+        uses: chrono-harness/chrono-harness-host-release@c2ec4a523aaeb6d529648e54ea0a0b7f68b6d9f2
       - *build_client
       - name: Read actual runs from the landed component commit
         env:
