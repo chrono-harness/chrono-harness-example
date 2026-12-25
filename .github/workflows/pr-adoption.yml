@@ -84,7 +84,7 @@ jobs:
           install: false
       - name: Install the fixed stable component
         id: component
-        uses: chrono-harness/chrono-harness-pr@0ea7a8b87b19e1e20c2571120cd36a61c0b64c61
+        uses: chrono-harness/chrono-harness-pr@a4df034387c874aa868f76e6305b73ccadf56e74
       - *build_client
       - name: Read actual runs with the installed stable component
         env:
