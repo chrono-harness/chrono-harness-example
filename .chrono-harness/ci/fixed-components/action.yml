@@ -11,7 +11,7 @@ runs:
         add_shims_to_path: false
         export_path: false
     - id: pr-client
-      uses: chrono-harness/chrono-harness-pr@0ea7a8b87b19e1e20c2571120cd36a61c0b64c61
+      uses: chrono-harness/chrono-harness-pr@a4df034387c874aa868f76e6305b73ccadf56e74
     - id: ci-client
       shell: bash
       env:
