@@ -5,13 +5,13 @@
   {"requirement":"example/compare-logical-unit","criterion":"e82db43505d09fdccb5ccea8eebc962bcf17f17d","kind":"test","path":"check.py","owner":"example"},
   {"requirement":"example/compare-logical-unit","criterion":"e82db43505d09fdccb5ccea8eebc962bcf17f17d","kind":"rule","rule":"delta.selection","repository":"chrono-harness/chrono-harness-instructions","sha256":"3f854b02922cd2dbedd9bfc577dc5f526c161836032282031cdc178b4372a78c"},
 
-  {"requirement":"example/external-mise-directory","criterion":"3e16fff2bf06b8c505cc440db550108fd8f7741e","kind":"source","path":".chrono-harness/ci/installer_storage.rs","owner":"host"},
+  {"requirement":"example/external-mise-directory","criterion":"3e16fff2bf06b8c505cc440db550108fd8f7741e","kind":"source","path":".chrono-harness/ci/installer_storage.rs","owner":"installer"},
   {"requirement":"example/external-mise-directory","criterion":"3e16fff2bf06b8c505cc440db550108fd8f7741e","kind":"host","path":".chrono-harness/ci/install.sh","owner":"installer"},
   {"requirement":"example/external-mise-directory","criterion":"3e16fff2bf06b8c505cc440db550108fd8f7741e","kind":"test","path":".chrono-harness/ci/check-install-location.py","owner":"harness"},
-  {"requirement":"example/external-mise-directory","criterion":"3e16fff2bf06b8c505cc440db550108fd8f7741e","kind":"rule","rule":"candidate.isolation","repository":"chrono-harness/chrono-harness-instructions","sha256":"f632ce486893b590a310dbff5fa9e3f7e8a9211b6d62b9483540778e14eb511d"},
+  {"requirement":"example/external-mise-directory","criterion":"3e16fff2bf06b8c505cc440db550108fd8f7741e","kind":"rule","rule":"candidate.isolation","repository":"chrono-harness/chrono-harness-instructions","sha256":"8d3750e74830bccf55446fad6c7b62348fe02a03148619f71f8a2a8e407b1cfc"},
 
   {"requirement":"example/fixed-pr-client-adoption","criterion":"9040d83030c0062cbd77425c0191dbb1853d9fa0","kind":"host","path":".github/workflows/pr-adoption.yml","owner":"host"},
-  {"requirement":"example/fixed-pr-client-adoption","criterion":"9040d83030c0062cbd77425c0191dbb1853d9fa0","kind":"source","path":".chrono-harness/ci/pr-adoption/src/driver.rs","owner":"host"},
+  {"requirement":"example/fixed-pr-client-adoption","criterion":"9040d83030c0062cbd77425c0191dbb1853d9fa0","kind":"source","path":".chrono-harness/ci/pr-adoption/src/driver.rs","owner":"installer"},
   {"requirement":"example/fixed-pr-client-adoption","criterion":"9040d83030c0062cbd77425c0191dbb1853d9fa0","kind":"test","path":".chrono-harness/ci/pr-adoption/tests/contract.rs","owner":"host"},
   {"requirement":"example/fixed-pr-client-adoption","criterion":"9040d83030c0062cbd77425c0191dbb1853d9fa0","kind":"rule","rule":"candidate.landing","repository":"chrono-harness/chrono-harness-instructions","sha256":"a536d9b61f625f03410c27cb29b076bca5fb4373e993e7966e3a50631ae9fcfa"},
 
