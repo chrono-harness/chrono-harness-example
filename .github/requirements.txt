@@ -1,2 +1,2 @@
-copier==9.19.2
+copier==9.19.3
 PyYAML==6.0.5
