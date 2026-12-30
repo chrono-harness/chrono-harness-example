@@ -79,12 +79,13 @@ mkdir -p "$HOME/Library/LaunchAgents"
 if launchctl print "gui/$(id -u)/$label" >/dev/null 2>&1; then
   launchctl bootout "gui/$(id -u)/$label"
 fi
-cp .chrono-harness/maintenance.launchd.plist "$job"
-plutil -replace Label -string "$label" "$job"
-plutil -replace WorkingDirectory -string "$root" "$job"
-plutil -replace EnvironmentVariables.PATH -string "$root/.chrono-harness/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin" "$job"
-plutil -replace ProgramArguments.0 -string "$root/.chrono-harness/bin/chrono-worktree" "$job"
-plutil -replace Sockets.Maintenance.SockPathName -string "$root/.chrono-harness/state/maintenance.sock" "$job"
+cp .chrono-harness/maintenance.launchd.plist "$job" &&
+plutil -replace Label -string "$label" "$job" &&
+plutil -replace WorkingDirectory -string "$root" "$job" &&
+plutil -replace EnvironmentVariables.PATH -string "$root/.chrono-harness/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin" "$job" &&
+plutil -remove ProgramArguments.0 "$job" &&
+plutil -insert ProgramArguments.0 -string "$root/.chrono-harness/bin/chrono-worktree" "$job" &&
+plutil -replace Sockets.Maintenance.SockPathName -string "$root/.chrono-harness/state/maintenance.sock" "$job" &&
 launchctl bootstrap "gui/$(id -u)" "$job"
 ```
 
